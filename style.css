@@ -1579,6 +1579,10 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
   display: none;
 }
 
+.pdfjs-page-wrap {
+  flex-shrink: 0;
+}
+
 /* Tablet / iPad & Phone shared touch ergonomics */
 @media (max-width: 1024px) {
   /* Prevent iOS Safari auto-zoom on form focus */
@@ -1721,8 +1725,14 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
 
   .exam-topbar { padding: 10px 12px; gap: 8px; }
   .question-card { padding: 14px; }
-  .q-footer { position: sticky; bottom: calc(68px + env(safe-area-inset-bottom)); background: var(--surface); padding: 10px 0 4px; border-top: 1px solid var(--border); }
+  .q-footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
   .q-footer .btn { flex: 1; }
+
+  .ets-audio-bar, .ets-audio-controls { flex-wrap: wrap; max-width: 100%; }
+  .ets-audio-bar audio { width: 100%; min-width: 0; }
+  .ets-audio-bar .select, .ets-audio-bar select { max-width: 100%; }
+  .pdfjs-container { padding: 8px; }
+  .pdfjs-page-wrap { max-width: 100%; }
 
   .palette-grid { grid-template-columns: repeat(6, 1fr); }
   .ets-row { grid-template-columns: 32px repeat(4, 1fr) 30px; gap: 5px; padding: 6px 0; }

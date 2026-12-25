@@ -2167,7 +2167,7 @@
   function mountEtsPdfViewer(container, testNum, pdfSrcBase, initialPage, onPageChange) {
     if (!container) return null;
     let currentPage = Math.max(1, Number(initialPage) || 1);
-    let zoomScale = 1.25;
+    let zoomScale = window.innerWidth <= 768 ? 1.0 : 1.15;
     let pdfDoc = null;
     let observer = null;
     let destroyed = false;
@@ -2231,41 +2231,61 @@
     };
 
     const renderedPages = new Set();
-    const renderPdfJsPage = async (pageNum, wrap) => {
-      if (!pdfDoc || destroyed || renderedPages.has(pageNum)) return;
-      renderedPages.add(pageNum);
-      try {
-        const page = await pdfDoc.getPage(pageNum);
-        if (destroyed) return;
-        const box = $('.js-pdfjs-box', container);
-        const availWidth = Math.max(300, (box ? box.clientWidth : 720) - 28);
-        const baseVp = page.getViewport({ scale: 1 });
-        const fitScale = (availWidth / baseVp.width) * zoomScale;
-        const vp = page.getViewport({ scale: fitScale });
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const renderingPages = new Set();
+    let renderChain = Promise.resolve();
 
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(vp.width * dpr);
-        canvas.height = Math.floor(vp.height * dpr);
-        canvas.style.width = `${Math.floor(vp.width)}px`;
-        canvas.style.height = `${Math.floor(vp.height)}px`;
-        const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
+    const renderPdfJsPage = (pageNum, wrap) => {
+      if (!pdfDoc || destroyed || renderedPages.has(pageNum) || renderingPages.has(pageNum)) return;
+      renderingPages.add(pageNum);
+      renderChain = renderChain.then(async () => {
+        if (!pdfDoc || destroyed || renderedPages.has(pageNum)) {
+          renderingPages.delete(pageNum);
+          return;
+        }
+        try {
+          const page = await pdfDoc.getPage(pageNum);
+          if (destroyed) return;
+          const box = $('.js-pdfjs-box', container);
+          const availWidth = Math.max(240, (box ? box.clientWidth : 340) - 20);
+          const baseVp = page.getViewport({ scale: 1 });
+          const fitScale = (availWidth / baseVp.width) * zoomScale;
+          const vp = page.getViewport({ scale: fitScale });
+          const maxDpr = window.innerWidth <= 768 ? 1.5 : 2;
+          const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
-        wrap.innerHTML = '';
-        wrap.style.width = `${Math.floor(vp.width)}px`;
-        wrap.style.height = `${Math.floor(vp.height)}px`;
-        wrap.style.minHeight = '0';
-        wrap.appendChild(canvas);
-        const badge = document.createElement('span');
-        badge.className = 'pdfjs-page-badge';
-        badge.textContent = `Trang ${pageNum} / ${pdfDoc.numPages}`;
-        wrap.appendChild(badge);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.floor(vp.width * dpr));
+          canvas.height = Math.max(1, Math.floor(vp.height * dpr));
+          canvas.style.width = `${Math.floor(vp.width)}px`;
+          canvas.style.height = `${Math.floor(vp.height)}px`;
+          const ctx = canvas.getContext('2d', { alpha: false });
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.scale(dpr, dpr);
 
-        await page.render({ canvasContext: ctx, viewport: vp }).promise;
-      } catch {
-        renderedPages.delete(pageNum);
-      }
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          if (destroyed) return;
+
+          wrap.innerHTML = '';
+          wrap.style.width = `${Math.floor(vp.width)}px`;
+          wrap.style.height = `${Math.floor(vp.height)}px`;
+          wrap.style.minHeight = '0';
+          wrap.appendChild(canvas);
+          const badge = document.createElement('span');
+          badge.className = 'pdfjs-page-badge';
+          badge.textContent = `Trang ${pageNum} / ${pdfDoc.numPages}`;
+          wrap.appendChild(badge);
+          renderedPages.add(pageNum);
+        } catch (err) {
+          if (!destroyed && wrap) {
+            wrap.innerHTML = `<div class="small muted" style="padding:16px;text-align:center;">Không tải được trang ${pageNum}. <button type="button" class="btn btn-sm btn-secondary js-retry-pg">Thử lại</button></div><span class="pdfjs-page-badge">Trang ${pageNum} / ${pdfDoc.numPages}</span>`;
+            const retryBtn = wrap.querySelector('.js-retry-pg');
+            if (retryBtn) retryBtn.onclick = () => renderPdfJsPage(pageNum, wrap);
+          }
+        } finally {
+          renderingPages.delete(pageNum);
+        }
+      });
     };
 
     const rebuildPdfJsPages = async (targetPage) => {
@@ -2274,10 +2294,12 @@
       if (!box) return;
       if (observer) observer.disconnect();
       renderedPages.clear();
+      renderingPages.clear();
+      renderChain = Promise.resolve();
       box.innerHTML = '';
 
       const firstPage = await pdfDoc.getPage(1);
-      const availWidth = Math.max(300, (box.clientWidth || 720) - 28);
+      const availWidth = Math.max(240, (box.clientWidth || 340) - 20);
       const baseVp = firstPage.getViewport({ scale: 1 });
       const fitScale = (availWidth / baseVp.width) * zoomScale;
       const estW = Math.floor(baseVp.width * fitScale);
@@ -2290,7 +2312,7 @@
             renderPdfJsPage(pg, ent.target);
           }
         });
-      }, { root: box, rootMargin: '650px 0px' });
+      }, { root: box, rootMargin: '240px 0px' });
 
       const frag = document.createDocumentFragment();
       for (let i = 1; i <= pdfDoc.numPages; i++) {
@@ -2310,6 +2332,8 @@
       if (targetWrap) {
         box.scrollTop = Math.max(0, targetWrap.offsetTop - 8);
         renderPdfJsPage(safeP, targetWrap);
+        const nextWrap = box.querySelector(`.pdfjs-page-wrap[data-page="${safeP + 1}"]`);
+        if (nextWrap) renderPdfJsPage(safeP + 1, nextWrap);
       }
     };
 
@@ -2384,7 +2408,11 @@
     if (engine === 'pdfjs') {
       try {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        window.pdfjsLib.getDocument(pdfSrcBase).promise
+        window.pdfjsLib.getDocument({
+          url: pdfSrcBase,
+          disableRange: true,
+          disableStream: true
+        }).promise
           .then((doc) => {
             if (destroyed) return;
             pdfDoc = doc;
