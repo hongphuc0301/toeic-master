@@ -84,9 +84,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 18px 18px 14px;
+  gap: 10px;
+  height: 72px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .brand-logo {
@@ -186,6 +188,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Desktop collapsible sidebar toggle */
 @media (min-width: 961px) {
+  .topbar {
+    height: 72px;
+    padding: 0 28px;
+  }
+  .app-shell:not(.sidebar-collapsed) .mobile-menu-btn {
+    display: none;
+  }
+  .app-shell.sidebar-collapsed .mobile-menu-btn {
+    display: grid;
+  }
   .app-shell.sidebar-collapsed .sidebar {
     transform: translateX(-100%);
   }
@@ -1628,7 +1640,8 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
 @media (max-width: 960px) {
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     position: fixed;
     left: 0;
     right: 0;
@@ -2277,3 +2290,48 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
 .omr-status-mark.ok { color: #16a34a; }
 .omr-status-mark.bad { color: #dc2626; }
 .omr-status-mark.blank { color: #d97706; }
+
+/* Cloud Sync Pill & Modal */
+.cloud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s;
+}
+.cloud-pill:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.cloud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+.cloud-pill.is-synced .cloud-dot { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+.cloud-pill.is-syncing .cloud-dot { background: #2563eb; animation: cloudPulse 1s infinite; }
+.cloud-pill.is-error .cloud-dot { background: #dc2626; }
+@keyframes cloudPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+.cloud-account-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+@media (max-width: 640px) {
+  .cloud-pill { padding: 6px 10px; font-size: 0.74rem; }
+}

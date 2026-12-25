@@ -2,6 +2,8 @@
   'use strict';
 
   const STORAGE_KEY = 'toeic_master_state_v1';
+  const SUPABASE_URL = 'https://mzykxsqrkypvoomasrjs.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_GvFDUCKsoHBIjL9nQZQKcQ_PNwlrlY2';
   const LETTERS = ['A', 'B', 'C', 'D'];
   const PART_INFO = {
     1: { name: 'Part 1: Photographs', section: 'listening', desc: 'Chọn mô tả đúng nhất cho hình ảnh.', std: 6 },
@@ -36,6 +38,7 @@
     dailyLog: {},
     goal: { targetScore: 750, examDate: '' },
     streak: { count: 0, lastStudyDate: null },
+    updatedAt: 0,
     history: [],
     activePractice: null,
     activeFullTest: null,
@@ -152,11 +155,17 @@
     }
   }
 
-  function saveState() {
+  function saveState(opts = {}) {
+    if (!opts.preserveTimestamp) {
+      state.updatedAt = Date.now();
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
       showToast('Không thể lưu LocalStorage (dung lượng đầy).', 'danger');
+    }
+    if (!opts.skipCloud) {
+      scheduleCloudPush();
     }
   }
 
@@ -322,6 +331,12 @@
   // --- Navigation ---
   function switchView(viewId) {
     if (!VIEW_META[viewId]) return;
+    if (viewId === 'ets2022' && !isCloudApproved()) {
+      showToast('🔒 Vui lòng đăng nhập tài khoản đã được Admin duyệt để mở bộ 10 đề ETS 2022.', 'warning');
+      const m = $('#cloudSyncModal');
+      if (m) { renderCloudModalState(); m.classList.remove('hidden'); }
+      return;
+    }
     if (viewId !== 'ets2022') {
       setFocusMode(false);
       activeEtsReviewId = null;
@@ -1216,11 +1231,11 @@
         cta: 'Vào Booster'
       },
       {
-        title: 'Hoàn thành 1 bài Practice / Đề ETS',
+        title: isCloudApproved() ? 'Hoàn thành 1 bài Practice / Đề ETS' : 'Hoàn thành 1 bài Practice Test',
         cur: Math.min(1, log.exams || 0),
         target: 1,
         unit: 'bài',
-        goto: 'ets2022',
+        goto: isCloudApproved() ? 'ets2022' : 'practice',
         cta: 'Làm đề'
       }
     ];
@@ -4239,9 +4254,437 @@
     window.addEventListener('resize', () => drawAllCharts());
   }
 
+  // --- Supabase Cloud Sync (nihongo-hajime -> public.toeic_progress) ---
+  let sbClient = null;
+  let cloudUser = null;
+  let cloudProfile = null; // { approval_status, is_active, role, display_name }
+  let cloudPushTimer = null;
+  let cloudSyncing = false;
+  let cloudLastSyncedAt = null;
+
+  function isCloudApproved() {
+    return Boolean(cloudUser && cloudProfile && cloudProfile.approval_status === 'approved' && cloudProfile.is_active !== false);
+  }
+
+  async function fetchCloudProfile() {
+    if (!sbClient || !cloudUser) { cloudProfile = null; return null; }
+    try {
+      const { data, error } = await sbClient
+        .from('profiles')
+        .select('approval_status, is_active, role, display_name')
+        .eq('id', cloudUser.id)
+        .maybeSingle();
+      if (error) throw error;
+      cloudProfile = data || { approval_status: 'pending', is_active: true, role: 'student', display_name: '' };
+      return cloudProfile;
+    } catch {
+      cloudProfile = null;
+      return null;
+    }
+  }
+
+  function setCloudUIStatus(status, labelText) {
+    const pill = $('#btnCloudSync');
+    const lbl = $('#cloudStatusLabel');
+    const badge = $('#cloudBadgeState');
+    if (pill) {
+      pill.classList.remove('is-synced', 'is-syncing', 'is-error');
+      if (status === 'synced') pill.classList.add('is-synced');
+      if (status === 'syncing') pill.classList.add('is-syncing');
+      if (status === 'error') pill.classList.add('is-error');
+    }
+    if (lbl) lbl.textContent = labelText;
+    if (badge) {
+      badge.textContent = status === 'synced' ? 'Đã đồng bộ' : status === 'syncing' ? 'Đang đồng bộ...' : status === 'error' ? 'Lỗi đồng bộ' : 'Chưa kết nối';
+      badge.className = `badge ${status === 'synced' ? 'badge-mastered' : status === 'error' ? 'badge-danger' : 'badge-learning'}`;
+    }
+  }
+
+  function syncEtsMenuVisibility() {
+    const allowed = isCloudApproved();
+    $$('.nav-item[data-view="ets2022"], .mbn-item[data-mobile-view="ets2022"]').forEach((el) => {
+      el.classList.toggle('hidden', !allowed);
+    });
+    const prefetchBtn = $('#btnPrefetchPdfs');
+    if (prefetchBtn) prefetchBtn.classList.toggle('hidden', !allowed);
+    if (!allowed && $('#view-ets2022')?.classList.contains('active')) {
+      switchView('dashboard');
+    }
+    renderDailyPlan();
+  }
+
+  function renderCloudModalState() {
+    syncEtsMenuVisibility();
+    const authBox = $('#cloudAuthBox');
+    const accBox = $('#cloudAccountBox');
+    const emailEl = $('#cloudUserEmail');
+    const lastEl = $('#cloudLastSyncText');
+    const noticeEl = $('#cloudPendingNotice');
+    const syncBtn = $('#btnCloudSyncNow');
+    const manualRow = $('#cloudManualRow');
+    const badge = $('#cloudBadgeState');
+    if (!authBox || !accBox) return;
+
+    if (cloudUser) {
+      authBox.classList.add('hidden');
+      accBox.classList.remove('hidden');
+      if (emailEl) emailEl.textContent = cloudUser.email || cloudUser.id;
+
+      const approved = isCloudApproved();
+      const status = cloudProfile ? cloudProfile.approval_status : 'pending';
+      const active = cloudProfile ? cloudProfile.is_active !== false : true;
+
+      if (!approved) {
+        if (noticeEl) {
+          noticeEl.classList.remove('hidden');
+          if (!active || status === 'rejected') {
+            noticeEl.innerHTML = '⛔ <strong>Tài khoản chưa được cấp quyền hoặc đã bị từ chối.</strong> Vui lòng liên hệ Admin để kích hoạt đồng bộ Cloud. Bạn vẫn có thể học cục bộ trên máy này.';
+          } else {
+            noticeEl.innerHTML = '⏳ <strong>Tài khoản đang chờ Admin duyệt.</strong> Sau khi Admin phê duyệt trên hệ thống <code>nihongo-hajime</code>, bấm nút bên dưới để kích hoạt đồng bộ Cloud.';
+          }
+        }
+        if (manualRow) manualRow.classList.add('hidden');
+        if (syncBtn) syncBtn.textContent = '🔄 Kiểm tra lại trạng thái duyệt';
+        if (lastEl) lastEl.textContent = 'Đồng bộ Cloud tạm khóa cho đến khi Admin duyệt.';
+        if (badge) {
+          badge.textContent = !active || status === 'rejected' ? 'Chưa cấp quyền' : 'Chờ Admin duyệt';
+          badge.className = `badge ${!active || status === 'rejected' ? 'badge-danger' : 'badge-learning'}`;
+        }
+        setCloudUIStatus(!active || status === 'rejected' ? 'error' : 'idle', !active || status === 'rejected' ? '☁ Bị khóa' : '☁ Chờ duyệt');
+        return;
+      }
+
+      if (noticeEl) noticeEl.classList.add('hidden');
+      if (manualRow) manualRow.classList.remove('hidden');
+      if (syncBtn) syncBtn.textContent = '🔄 Đồng bộ tự động ngay';
+      if (lastEl) {
+        lastEl.textContent = cloudLastSyncedAt
+          ? `Đồng bộ gần nhất: ${new Date(cloudLastSyncedAt).toLocaleString('vi-VN')}`
+          : 'Đã được duyệt — sẵn sàng đồng bộ tự động.';
+      }
+    } else {
+      authBox.classList.remove('hidden');
+      accBox.classList.add('hidden');
+      setCloudUIStatus('idle', '☁ Sync');
+    }
+  }
+
+  function buildCloudPayload() {
+    const {
+      theme, speechRate, practiceTranscript, vocabProgress, customVocab,
+      grammarMastered, boosterStats, dailyLog, goal, streak, history,
+      etsNotes, etsKeys, etsPdfEngine, updatedAt
+    } = state;
+    const scored = (history || []).filter((h) => h.totalScore !== null).map((h) => h.totalScore);
+    const bestScore = scored.length ? Math.max(...scored) : 0;
+    const masteredCount = Object.values(vocabProgress || {}).filter((p) => p && p.status === 'mastered').length;
+    return {
+      user_id: cloudUser.id,
+      state_data: {
+        theme, speechRate, practiceTranscript, vocabProgress, customVocab,
+        grammarMastered, boosterStats, dailyLog, goal, streak, history,
+        etsNotes, etsKeys, etsPdfEngine, updatedAt: updatedAt || Date.now()
+      },
+      best_score: Math.min(990, Math.max(0, Number(bestScore) || 0)),
+      streak_days: Math.max(0, Number(streak?.count) || 0),
+      mastered_vocab_count: masteredCount,
+      client_updated_at: updatedAt || Date.now(),
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function hasMeaningfulLocalProgress() {
+    const vCount = Object.keys(state.vocabProgress || {}).length;
+    const hCount = (state.history || []).length;
+    const gCount = (state.grammarMastered || []).length;
+    return vCount > 0 || hCount > 0 || gCount > 0 || (state.customVocab || []).length > 0;
+  }
+
+  function applyCloudState(cloudStateData, cloudTs) {
+    if (!cloudStateData || typeof cloudStateData !== 'object') return;
+    state = {
+      ...defaultState(),
+      ...state,
+      ...cloudStateData,
+      updatedAt: Number(cloudTs) || Number(cloudStateData.updatedAt) || Date.now()
+    };
+    saveState({ skipCloud: true, preserveTimestamp: true });
+    document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+    $('#themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    syncVocabList();
+    populateTopicFilters();
+    rebuildFlashcardDeck(false);
+    renderAll();
+  }
+
+  async function pushStateToCloud(silent = false) {
+    if (!sbClient || !cloudUser || !isCloudApproved()) return false;
+    if (!navigator.onLine) {
+      setCloudUIStatus('idle', '☁ Offline');
+      return false;
+    }
+    cloudSyncing = true;
+    setCloudUIStatus('syncing', '☁ Đang lưu...');
+    try {
+      const payload = buildCloudPayload();
+      const { error } = await sbClient
+        .from('toeic_progress')
+        .upsert(payload, { onConflict: 'user_id' });
+      if (error) throw error;
+      cloudLastSyncedAt = Date.now();
+      setCloudUIStatus('synced', '☁ Đã đồng bộ');
+      renderCloudModalState();
+      if (!silent) showToast('☁ Đã đẩy tiến độ lên Cloud!', 'success');
+      return true;
+    } catch (err) {
+      setCloudUIStatus('error', '☁ Lỗi sync');
+      if (!silent) showToast(`Lỗi đẩy Cloud: ${err.message || 'Thử lại sau'}`, 'danger');
+      return false;
+    } finally {
+      cloudSyncing = false;
+    }
+  }
+
+  async function pullStateFromCloud(silent = false) {
+    if (!sbClient || !cloudUser || !isCloudApproved()) return false;
+    if (!navigator.onLine) {
+      setCloudUIStatus('idle', '☁ Offline');
+      return false;
+    }
+    cloudSyncing = true;
+    setCloudUIStatus('syncing', '☁ Đang tải...');
+    try {
+      const { data, error } = await sbClient
+        .from('toeic_progress')
+        .select('state_data, client_updated_at, updated_at')
+        .eq('user_id', cloudUser.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data || !data.state_data) {
+        if (!silent) showToast('Trên Cloud chưa có dữ liệu TOEIC nào.', 'warning');
+        setCloudUIStatus('synced', '☁ Đã đồng bộ');
+        return false;
+      }
+      applyCloudState(data.state_data, data.client_updated_at);
+      cloudLastSyncedAt = Date.now();
+      setCloudUIStatus('synced', '☁ Đã đồng bộ');
+      renderCloudModalState();
+      if (!silent) showToast('☁ Đã tải tiến độ từ Cloud về máy!', 'success');
+      return true;
+    } catch (err) {
+      setCloudUIStatus('error', '☁ Lỗi sync');
+      if (!silent) showToast(`Lỗi tải Cloud: ${err.message || 'Thử lại sau'}`, 'danger');
+      return false;
+    } finally {
+      cloudSyncing = false;
+    }
+  }
+
+  async function smartCloudSync(silent = true) {
+    if (!sbClient || !cloudUser || cloudSyncing) return;
+    await fetchCloudProfile();
+    if (!isCloudApproved()) {
+      renderCloudModalState();
+      if (!silent) showToast('⏳ Tài khoản đang chờ Admin duyệt — chưa thể đồng bộ Cloud.', 'warning');
+      return;
+    }
+    if (!navigator.onLine) {
+      setCloudUIStatus('idle', '☁ Offline');
+      return;
+    }
+    cloudSyncing = true;
+    setCloudUIStatus('syncing', '☁ Đang đồng bộ...');
+    try {
+      const { data, error } = await sbClient
+        .from('toeic_progress')
+        .select('state_data, client_updated_at, updated_at')
+        .eq('user_id', cloudUser.id)
+        .maybeSingle();
+      if (error) throw error;
+
+      const localTs = Number(state.updatedAt) || 0;
+      const cloudTs = data ? Number(data.client_updated_at || 0) : 0;
+
+      if (!data) {
+        cloudSyncing = false;
+        await pushStateToCloud(silent);
+        return;
+      }
+
+      if (cloudTs > localTs || (!hasMeaningfulLocalProgress() && data.state_data)) {
+        applyCloudState(data.state_data, cloudTs);
+        cloudLastSyncedAt = Date.now();
+        setCloudUIStatus('synced', '☁ Đã đồng bộ');
+        renderCloudModalState();
+        if (!silent) showToast('☁ Đã cập nhật tiến độ mới nhất từ Cloud!', 'success');
+      } else if (localTs > cloudTs) {
+        cloudSyncing = false;
+        await pushStateToCloud(silent);
+        return;
+      } else {
+        cloudLastSyncedAt = Date.now();
+        setCloudUIStatus('synced', '☁ Đã đồng bộ');
+        renderCloudModalState();
+        if (!silent) showToast('☁ Tiến độ đã đồng bộ mới nhất!', 'success');
+      }
+    } catch (err) {
+      setCloudUIStatus('error', '☁ Lỗi sync');
+      if (!silent) showToast(`Lỗi đồng bộ: ${err.message || 'Thử lại sau'}`, 'danger');
+    } finally {
+      cloudSyncing = false;
+    }
+  }
+
+  function scheduleCloudPush() {
+    if (!sbClient || !cloudUser || !isCloudApproved()) return;
+    if (cloudPushTimer) clearTimeout(cloudPushTimer);
+    cloudPushTimer = setTimeout(() => {
+      pushStateToCloud(true);
+    }, 1500);
+  }
+
+  function bindCloudEvents() {
+    const openModal = () => {
+      renderCloudModalState();
+      const errEl = $('#cloudAuthError');
+      if (errEl) errEl.classList.add('hidden');
+      $('#cloudSyncModal').classList.remove('hidden');
+    };
+    const closeModal = () => $('#cloudSyncModal').classList.add('hidden');
+
+    const btnTop = $('#btnCloudSync');
+    if (btnTop) btnTop.onclick = openModal;
+    const btnSet = $('#btnOpenCloudFromSettings');
+    if (btnSet) btnSet.onclick = openModal;
+    const btnClose = $('#btnCloudClose');
+    if (btnClose) btnClose.onclick = closeModal;
+
+    const showAuthErr = (msg) => {
+      const el = $('#cloudAuthError');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    };
+
+    const btnSignIn = $('#btnCloudSignIn');
+    if (btnSignIn) {
+      btnSignIn.onclick = async () => {
+        if (!sbClient) { showAuthErr('Không tải được Supabase SDK (kiểm tra kết nối mạng).'); return; }
+        const email = ($('#inpCloudEmail').value || '').trim();
+        const password = $('#inpCloudPassword').value || '';
+        if (!email || !password) { showAuthErr('Vui lòng nhập đầy đủ Email và Mật khẩu.'); return; }
+        btnSignIn.disabled = true;
+        try {
+          const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          cloudUser = data.user;
+          $('#cloudAuthError').classList.add('hidden');
+          await fetchCloudProfile();
+          renderCloudModalState();
+          if (isCloudApproved()) {
+            await smartCloudSync(false);
+          } else {
+            showToast('⏳ Đăng nhập thành công — tài khoản đang chờ Admin duyệt để bật Cloud Sync.', 'warning');
+          }
+        } catch (err) {
+          showAuthErr(err.message || 'Đăng nhập thất bại. Kiểm tra lại email/mật khẩu.');
+        } finally {
+          btnSignIn.disabled = false;
+        }
+      };
+    }
+
+    const btnSignUp = $('#btnCloudSignUp');
+    if (btnSignUp) {
+      btnSignUp.onclick = async () => {
+        if (!sbClient) { showAuthErr('Không tải được Supabase SDK.'); return; }
+        const email = ($('#inpCloudEmail').value || '').trim();
+        const password = $('#inpCloudPassword').value || '';
+        if (!email || password.length < 6) { showAuthErr('Nhập Email hợp lệ và Mật khẩu tối thiểu 6 ký tự.'); return; }
+        btnSignUp.disabled = true;
+        try {
+          const { data, error } = await sbClient.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: window.location.origin + window.location.pathname }
+          });
+          if (error) throw error;
+          if (data.session && data.user) {
+            cloudUser = data.user;
+            await fetchCloudProfile();
+            renderCloudModalState();
+            if (isCloudApproved()) {
+              await smartCloudSync(false);
+            } else {
+              showToast('Đã đăng ký! Tài khoản của bạn đang chờ Admin phê duyệt.', 'success');
+            }
+          } else {
+            showToast('Đã tạo tài khoản! Hãy xác nhận email (nếu có) và chờ Admin duyệt.', 'success');
+          }
+        } catch (err) {
+          showAuthErr(err.message || 'Không thể đăng ký tài khoản.');
+        } finally {
+          btnSignUp.disabled = false;
+        }
+      };
+    }
+
+    const btnSyncNow = $('#btnCloudSyncNow');
+    if (btnSyncNow) btnSyncNow.onclick = () => smartCloudSync(false);
+    const btnForcePush = $('#btnCloudForcePush');
+    if (btnForcePush) btnForcePush.onclick = () => pushStateToCloud(false);
+    const btnForcePull = $('#btnCloudForcePull');
+    if (btnForcePull) btnForcePull.onclick = async () => {
+      const ok = await confirmDialog('Tải từ Cloud về?', 'Dữ liệu cục bộ trên máy này sẽ được thay bằng bản lưu trên Cloud.', 'Tải về');
+      if (ok) pullStateFromCloud(false);
+    };
+    const btnSignOut = $('#btnCloudSignOut');
+    if (btnSignOut) btnSignOut.onclick = async () => {
+      if (sbClient) await sbClient.auth.signOut();
+      cloudUser = null;
+      cloudProfile = null;
+      cloudLastSyncedAt = null;
+      renderCloudModalState();
+      showToast('Đã đăng xuất Cloud Sync (tiến độ cục bộ vẫn được giữ).', 'warning');
+    };
+
+    window.addEventListener('online', () => { if (cloudUser) smartCloudSync(true); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && cloudUser) smartCloudSync(true);
+    });
+  }
+
+  async function initCloudSync() {
+    bindCloudEvents();
+    if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
+      setCloudUIStatus('idle', '☁ Offline');
+      return;
+    }
+    try {
+      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const { data } = await sbClient.auth.getSession();
+      if (data && data.session && data.session.user) {
+        cloudUser = data.session.user;
+        await fetchCloudProfile();
+        renderCloudModalState();
+        if (isCloudApproved()) await smartCloudSync(true);
+      } else {
+        renderCloudModalState();
+      }
+      sbClient.auth.onAuthStateChange(async (_event, session) => {
+        cloudUser = session ? session.user : null;
+        if (cloudUser) await fetchCloudProfile(); else cloudProfile = null;
+        renderCloudModalState();
+      });
+    } catch {
+      setCloudUIStatus('idle', '☁ Sync');
+    }
+  }
+
   // --- Boot ---
   applyTheme(state.theme);
   bindEvents();
   initData();
+  initCloudSync();
   registerServiceWorker();
 })();

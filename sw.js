@@ -1,12 +1,12 @@
 /* TOEIC Master — Service Worker (PWA & Offline Support) */
-const SHELL_CACHE = 'toeic-master-shell-v14';
+const SHELL_CACHE = 'toeic-master-shell-v18';
 const PDF_CACHE = 'toeic-master-pdfs-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './style.css?v=14',
-  './app.js?v=10',
+  './style.css?v=17',
+  './app.js?v=13',
   './manifest.json',
   './icon.svg',
   './icon-180.png',
@@ -50,8 +50,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   const isSameOrigin = url.origin === self.location.origin;
   const isPdfJsCdn = url.hostname === 'cdnjs.cloudflare.com' && url.pathname.includes('/pdf.js/');
+  const isSupabaseCdn = url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/@supabase/supabase-js');
 
-  if (!isSameOrigin && !isPdfJsCdn) return;
+  // Never intercept Supabase API calls (*.supabase.co)
+  if (!isSameOrigin && !isPdfJsCdn && !isSupabaseCdn) return;
 
   // 1. ETS PDF files: Cache-first (on-demand cache as user opens or prefetches each test)
   if (isSameOrigin && url.pathname.toLowerCase().endsWith('.pdf')) {
@@ -69,8 +71,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. PDF.js CDN & static icons: Cache-first
-  if (isPdfJsCdn || /\.(png|svg|ico)$/i.test(url.pathname)) {
+  // 2. PDF.js & Supabase CDN scripts & static icons: Cache-first
+  if (isPdfJsCdn || isSupabaseCdn || /\.(png|svg|ico)$/i.test(url.pathname)) {
     event.respondWith(
       caches.open(SHELL_CACHE).then(async (cache) => {
         const cached = await cache.match(req);

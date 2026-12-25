@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=17" />
 </head>
 <body>
   <div class="app-shell">
@@ -56,7 +56,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.4 3.6 2.1-1 1.7L11 13.5V7h2v5.4z"/></svg>
           <span>Full TOEIC Test</span>
         </button>
-        <button class="nav-item" data-view="ets2022">
+        <button class="nav-item hidden" data-view="ets2022">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
           <span>ETS 2022 (10 Đề)</span>
         </button>
@@ -91,6 +91,10 @@
           </div>
         </div>
         <div class="topbar-right">
+          <button class="cloud-pill" id="btnCloudSync" type="button" title="Đồng bộ đám mây Supabase (PC · iPad · Điện thoại)">
+            <span class="cloud-dot" id="cloudStatusDot"></span>
+            <span id="cloudStatusLabel">☁ Sync</span>
+          </button>
           <span class="badge-sample" title="Bộ câu hỏi mẫu phục vụ học tập">Đề mẫu luyện tập</span>
           <button class="icon-btn" id="btnThemeToggle" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
             <span id="themeIcon">🌙</span>
@@ -555,7 +559,8 @@
               <h3>Sao lưu &amp; Import dữ liệu</h3>
               <p class="small muted">Mọi tiến độ học từ vựng, lịch sử thi và bài làm dở đều lưu trong <code>LocalStorage</code>.</p>
               <div class="stack-actions">
-                <button class="btn btn-primary" id="btnExportData">⬇ Export toàn bộ tiến độ (JSON)</button>
+                <button class="btn btn-primary" id="btnOpenCloudFromSettings" type="button">☁ Đồng bộ Cloud (PC · iPad · Điện thoại)</button>
+                <button class="btn btn-secondary" id="btnExportData">⬇ Export toàn bộ tiến độ (JSON)</button>
                 <label class="btn btn-secondary file-label">
                   ⬆ Import tiến độ (JSON)
                   <input type="file" id="inpImportData" accept=".json,application/json" hidden />
@@ -694,6 +699,57 @@
     </div>
   </div>
 
+  <!-- Cloud Sync Modal (Supabase nihongo-hajime -> public.toeic_progress) -->
+  <div class="modal-backdrop hidden" id="cloudSyncModal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+    <div class="modal" style="max-width:450px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <h3 id="cloudModalTitle" style="margin:0;">☁ Đồng bộ tiến độ Cloud</h3>
+        <button type="button" class="icon-btn" id="btnCloudClose" aria-label="Đóng" style="width:32px;height:32px;">✕</button>
+      </div>
+
+      <!-- Signed Out Form -->
+      <div id="cloudAuthBox">
+        <p class="small muted" style="margin:0 0 12px;">
+          Đăng nhập bằng <strong>chính tài khoản app tiếng Nhật (<code>nihongo-hajime</code>)</strong> để tự động đồng bộ giữa PC, iPad và Điện thoại. Tài khoản đăng ký mới cần <strong>Admin duyệt</strong> trước khi kích hoạt đồng bộ Cloud.
+        </p>
+        <div style="margin-bottom:10px;">
+          <label class="small muted"><strong>Email</strong></label>
+          <input type="email" id="inpCloudEmail" class="input" placeholder="email@example.com" autocomplete="email" style="width:100%;margin-top:4px;" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="small muted"><strong>Mật khẩu</strong></label>
+          <input type="password" id="inpCloudPassword" class="input" placeholder="••••••••" autocomplete="current-password" style="width:100%;margin-top:4px;" />
+        </div>
+        <div id="cloudAuthError" class="small text-danger hidden" style="margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="btnCloudSignIn" style="flex:1;">Đăng nhập &amp; Đồng bộ</button>
+          <button type="button" class="btn btn-secondary" id="btnCloudSignUp">Đăng ký mới</button>
+        </div>
+      </div>
+
+      <!-- Signed In Status -->
+      <div id="cloudAccountBox" class="hidden">
+        <div class="cloud-account-banner">
+          <div>
+            <div class="small muted">Đang đồng bộ tài khoản</div>
+            <strong id="cloudUserEmail">—</strong>
+          </div>
+          <span class="badge badge-mastered" id="cloudBadgeState">Đã kết nối</span>
+        </div>
+        <div id="cloudPendingNotice" class="info-callout card hidden" style="margin:10px 0;padding:12px;font-size:0.85rem;"></div>
+        <div class="small muted" id="cloudLastSyncText" style="margin:10px 0 14px;">Chưa đồng bộ lần nào trong phiên này.</div>
+        <div class="stack-actions">
+          <button type="button" class="btn btn-primary" id="btnCloudSyncNow">🔄 Đồng bộ tự động ngay</button>
+          <div style="display:flex;gap:8px;" id="cloudManualRow">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCloudForcePush" style="flex:1;">⬆ Đẩy máy này lên</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCloudForcePull" style="flex:1;">⬇ Tải từ Cloud về</button>
+          </div>
+          <button type="button" class="btn btn-danger-soft" id="btnCloudSignOut">Đăng xuất Cloud</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Goal & Exam Date Modal -->
   <div class="modal-backdrop hidden" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
     <div class="modal" style="max-width:440px;">
@@ -739,7 +795,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
       <span>Booster</span>
     </button>
-    <button class="mbn-item" data-mobile-view="ets2022">
+    <button class="mbn-item hidden" data-mobile-view="ets2022">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
       <span>10 Đề</span>
     </button>
@@ -752,7 +808,8 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="app.js?v=10" defer></script>
+  <script src="app.js?v=13" defer></script>
 </body>
 </html>
