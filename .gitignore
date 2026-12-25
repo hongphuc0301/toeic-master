@@ -1,0 +1,10 @@
+# Ignore large archive / combined raw PDF (GitHub 100 MB file limit)
+Full 10 Test ETS 2022 Raw-1.pdf
+*.zip
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

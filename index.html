@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TOEIC Master — Flashcards &amp; Mock Test</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TOEIC Master" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="stylesheet" href="style.css?v=7" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">T</div>
+        <div class="brand-text">
+          <strong>TOEIC Master</strong>
+          <span>Flashcards &amp; Mock Test</span>
+        </div>
+        <button class="icon-btn mobile-close" id="btnCloseSidebar" aria-label="Đóng menu">✕</button>
+      </div>
+
+      <nav class="nav-list" id="mainNav">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="flashcards">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v8h16V8H4zm2 2h6v2H6v-2zm0 3h10v1.5H6V13z"/></svg>
+          <span>Flashcards</span>
+        </button>
+        <button class="nav-item" data-view="vocabulary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v13a1 1 0 0 1-1.5.86L12 18l-4.5 2.86A1 1 0 0 1 6 20V7a3 3 0 0 1 3-3H4zm4 2a1 1 0 0 0-1 1v11.1l5-3.17 5 3.17V7a1 1 0 0 0-1-1H8z"/></svg>
+          <span>Vocabulary</span>
+        </button>
+        <button class="nav-item" data-view="grammar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM9 6h6v2H9V6zm0 4h6v2H9v-2zm0 4h4v2H9v-2z"/></svg>
+          <span>Grammar &amp; Rules</span>
+        </button>
+        <button class="nav-item" data-view="booster">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          <span>TOEIC Booster</span>
+        </button>
+        <button class="nav-item" data-view="practice">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-8 14-4-4 1.4-1.4L11 14.2l5.6-5.6L18 10l-7 7z"/></svg>
+          <span>Practice Test</span>
+        </button>
+        <button class="nav-item" data-view="fulltest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.4 3.6 2.1-1 1.7L11 13.5V7h2v5.4z"/></svg>
+          <span>Full TOEIC Test</span>
+        </button>
+        <button class="nav-item" data-view="ets2022">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+          <span>ETS 2022 (10 Đề)</span>
+        </button>
+        <button class="nav-item" data-view="results">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3v-2zm2-4h3v3H5v-3zm5-5h3v8h-3v-8zm5-4h3v12h-3V6z"/></svg>
+          <span>Result &amp; Statistics</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.4 7.4 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.28 7.28 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54a7.28 7.28 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.4 7.4 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.54a.5.5 0 0 0 .49.42h3.84a.5.5 0 0 0 .49-.42l.36-2.54c.58-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 3.5-3.5 3.5 3.5 0 0 1-3.5 3.5z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="streak-pill" id="sidebarStreak">🔥 Chuỗi học: <strong>1 ngày</strong></div>
+        <div class="disclaimer-mini">Dữ liệu luyện tập mẫu · Lưu cục bộ LocalStorage</div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="btnOpenSidebar" aria-label="Mở menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Tổng quan tiến độ học tập và luyện thi TOEIC của bạn</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="badge-sample" title="Bộ câu hỏi mẫu phục vụ học tập">Đề mẫu luyện tập</span>
+          <button class="icon-btn" id="btnThemeToggle" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content" id="mainContent">
+        <!-- View 1: Dashboard -->
+        <section class="view active" id="view-dashboard" data-view-panel="dashboard">
+          <div class="hero-banner">
+            <div>
+              <h2>Sẵn sàng bứt phá điểm TOEIC?</h2>
+              <p>Ôn tập từ vựng bằng Flashcards lặp lại ngắt quãng (SM-2) và luyện đủ 7 Part Listening &amp; Reading với chấm điểm chi tiết.</p>
+              <div class="hero-actions">
+                <button class="btn btn-white" data-goto="flashcards">Học Flashcards ngay</button>
+                <button class="btn btn-outline-white" data-goto="fulltest">Thi thử Full TOEIC</button>
+              </div>
+            </div>
+            <div class="hero-stat-ring">
+              <div class="ring-value" id="dashGoalPct">0%</div>
+              <div class="ring-label">Mức độ thuộc từ</div>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="dashboardStats">
+            <div class="stat-card">
+              <div class="stat-label">Từ đã học</div>
+              <div class="stat-value" id="statLearned">0</div>
+              <div class="stat-sub" id="statTotalVocab">/ 120 từ vựng</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Từ đã thuộc</div>
+              <div class="stat-value text-success" id="statMastered">0</div>
+              <div class="stat-sub">Trạng thái: Đã thuộc</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Chuỗi ngày học</div>
+              <div class="stat-value text-warning" id="statStreak">1</div>
+              <div class="stat-sub">Ngày liên tiếp</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Tổng số đề đã thi</div>
+              <div class="stat-value" id="statTests">0</div>
+              <div class="stat-sub">Lần nộp bài đã lưu</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Điểm TOEIC cao nhất</div>
+              <div class="stat-value text-primary" id="statBestScore">—</div>
+              <div class="stat-sub">Ước lượng (10–990)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Điểm trung bình</div>
+              <div class="stat-value" id="statAvgScore">—</div>
+              <div class="stat-sub">Các lần Full/Practice</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Biểu đồ tiến bộ điểm số</h3>
+                <span class="muted small">Điểm ước lượng theo lịch sử thi</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="dashScoreChart" height="220"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Độ chính xác từng Part (%)</h3>
+                <span class="muted small">Tổng hợp từ lịch sử làm bài</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="dashPartChart" height="220"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Từ vựng cần ôn tập ưu tiên</h3>
+              <button class="btn btn-sm btn-ghost" data-goto="flashcards">Ôn ngay →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Từ vựng</th>
+                    <th>Nghĩa</th>
+                    <th>Chủ đề</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                  </tr>
+                </thead>
+                <tbody id="dashReviewWords"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 2: Flashcards -->
+        <section class="view" id="view-flashcards" data-view-panel="flashcards">
+          <div class="fc-mode-bar">
+            <div class="fc-mode-tabs">
+              <button type="button" class="btn btn-sm btn-primary" id="btnFcTabDeck">🃏 Thẻ ghi nhớ (SM-2)</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btnFcTabQuiz">⚡ Trắc nghiệm nhanh (Quiz)</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" id="btnQuickAddVocabFc">+ Thêm từ mới</button>
+          </div>
+
+          <div id="fcDeckArea">
+          <div class="card filter-bar">
+            <div class="filter-group">
+              <input type="search" id="fcSearch" class="input" placeholder="Tìm từ tiếng Anh hoặc nghĩa..." />
+              <select id="fcTopic" class="select" aria-label="Lọc chủ đề"></select>
+              <select id="fcStatus" class="select" aria-label="Lọc trạng thái">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="due">Cần ôn hôm nay</option>
+                <option value="new">Chưa học</option>
+                <option value="learning">Đang học</option>
+                <option value="mastered">Đã thuộc</option>
+                <option value="favorite">★ Yêu thích</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button class="btn btn-secondary btn-sm" id="btnFcShuffle">🔀 Xáo trộn</button>
+              <button class="btn btn-ghost btn-sm" id="btnFcResetFilter">Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="fc-progress-row">
+            <div class="progress-track"><div class="progress-fill" id="fcProgressFill"></div></div>
+            <span class="small muted" id="fcCounter">0 / 0</span>
+          </div>
+
+          <div class="fc-stage">
+            <div class="flashcard-wrapper" id="fcCardWrap" role="button" tabindex="0" aria-label="Click hoặc nhấn Space để lật thẻ">
+              <div class="flashcard-inner" id="fcCardInner">
+                <div class="flashcard-face flashcard-front">
+                  <div class="fc-top-meta">
+                    <span class="badge" id="fcFrontTopic">Office</span>
+                    <span class="badge badge-status" id="fcFrontStatus">Chưa học</span>
+                    <button class="icon-btn fav-btn" id="btnFcFav" title="Đánh dấu yêu thích" aria-label="Đánh dấu yêu thích">☆</button>
+                  </div>
+                  <div class="fc-word" id="fcWord">deadline</div>
+                  <div class="fc-ipa" id="fcIpa">/ˈded.laɪn/</div>
+                  <div class="fc-pos" id="fcPos">Noun</div>
+                  <div class="fc-audio-row">
+                    <button class="btn btn-sm btn-primary-soft" id="btnFcSpeak" type="button">🔊 Nghe phát âm</button>
+                  </div>
+                  <div class="fc-hint">Chạm vào thẻ (hoặc Space) để lật · Vuốt trái/phải đổi thẻ</div>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <div class="fc-top-meta">
+                    <span class="badge" id="fcBackTopic">Office</span>
+                    <span class="badge badge-outline" id="fcBackPos">Noun</span>
+                  </div>
+                  <div class="fc-meaning" id="fcMeaning">Hạn chót</div>
+                  <div class="fc-example-box">
+                    <p class="fc-example-en" id="fcExampleEn"></p>
+                    <p class="fc-example-vi" id="fcExampleVi"></p>
+                  </div>
+                  <div class="fc-meta-srs small muted" id="fcSrsMeta"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-controls">
+            <button class="btn btn-secondary" id="btnFcPrev">← Trước</button>
+            <button class="btn btn-primary" id="btnFcFlip">Lật thẻ</button>
+            <button class="btn btn-secondary" id="btnFcNext">Sau →</button>
+          </div>
+
+          <div class="srs-panel card">
+            <div class="srs-label">Đánh giá mức độ ghi nhớ (Spaced Repetition):</div>
+            <div class="srs-buttons">
+              <button class="btn srs-btn srs-again" data-rate="again">Again<span>Ôn ngay</span></button>
+              <button class="btn srs-btn srs-hard" data-rate="hard">Hard<span>1 ngày</span></button>
+              <button class="btn srs-btn srs-good" data-rate="good">Good<span>3 ngày+</span></button>
+              <button class="btn srs-btn srs-easy" data-rate="easy">Easy<span>7 ngày+</span></button>
+            </div>
+          </div>
+          </div>
+
+          <!-- Vocab Quiz Panel -->
+          <div id="fcQuizArea" class="hidden">
+            <div class="card quiz-setup-card" id="quizSetupCard">
+              <h3 style="margin:0 0 8px;">⚡ Trắc nghiệm từ vựng nhanh</h3>
+              <p class="small muted" style="margin:0 0 12px;">Ôn nhanh từ vựng bằng trắc nghiệm 4 đáp án (có chế độ nghe phát âm chọn từ). Trả lời đúng sẽ tự động cộng tiến độ SRS.</p>
+              <div class="quiz-setup-grid">
+                <div>
+                  <label class="small muted">Chủ đề / Đề ETS</label>
+                  <select id="quizTopic" class="select"></select>
+                </div>
+                <div>
+                  <label class="small muted">Chế độ hỏi</label>
+                  <select id="quizMode" class="select">
+                    <option value="en-vi">Anh → Việt (Chọn nghĩa đúng)</option>
+                    <option value="vi-en">Việt → Anh (Chọn từ tiếng Anh)</option>
+                    <option value="audio-en">🎧 Nghe phát âm → Chọn từ</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="small muted">Số câu hỏi</label>
+                  <select id="quizCount" class="select">
+                    <option value="10">10 câu</option>
+                    <option value="20" selected>20 câu</option>
+                    <option value="30">30 câu</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:14px;">
+                <button type="button" class="btn btn-primary" id="btnStartVocabQuiz">▶ Bắt đầu Quiz</button>
+              </div>
+            </div>
+            <div id="quizRunnerArea" class="hidden"></div>
+          </div>
+        </section>
+
+        <!-- View 3: Vocabulary List -->
+        <section class="view" id="view-vocabulary" data-view-panel="vocabulary">
+          <div class="card filter-bar">
+            <div class="filter-group">
+              <input type="search" id="vocSearch" class="input" placeholder="Tìm từ, nghĩa hoặc ví dụ..." />
+              <select id="vocTopic" class="select"></select>
+              <select id="vocStatus" class="select">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="new">Chưa học</option>
+                <option value="learning">Đang học</option>
+                <option value="mastered">Đã thuộc</option>
+                <option value="favorite">★ Yêu thích</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <span class="small muted" id="vocCount">0 từ</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>★</th>
+                    <th>Từ vựng &amp; IPA</th>
+                    <th>Loại từ</th>
+                    <th>Nghĩa tiếng Việt</th>
+                    <th>Chủ đề</th>
+                    <th>Trạng thái</th>
+                    <th>Âm thanh</th>
+                  </tr>
+                </thead>
+                <tbody id="vocTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 3b: Grammar & TOEIC Rules -->
+        <section class="view" id="view-grammar" data-view-panel="grammar">
+          <div class="card filter-bar">
+            <div class="filter-group">
+              <input type="search" id="gramSearch" class="input" placeholder="Tìm thì, quy tắc, dấu hiệu (vd: since, despite, passive)..." />
+              <div class="gram-tabs" id="gramCatTabs">
+                <button class="btn btn-sm btn-primary" data-gram-cat="all">Tất cả</button>
+                <button class="btn btn-sm btn-secondary" data-gram-cat="tenses">Các thì TOEIC</button>
+                <button class="btn btn-sm btn-secondary" data-gram-cat="rules">Quy tắc vàng</button>
+                <button class="btn btn-sm btn-secondary" data-gram-cat="listening_tips">🎧 Bí kíp Listening</button>
+                <button class="btn btn-sm btn-secondary" data-gram-cat="unmastered">Chưa thuộc</button>
+              </div>
+            </div>
+            <div class="filter-actions">
+              <span class="small muted" id="gramProgressText">Đã nắm vững: 0 / 0</span>
+            </div>
+          </div>
+
+          <div class="grammar-layout">
+            <aside class="grammar-list card" id="grammarList"></aside>
+            <div class="grammar-detail" id="grammarDetail"></div>
+          </div>
+        </section>
+
+        <!-- View 3c: TOEIC Booster (Paraphrase, Bẫy Part 1-2, Dictation, Collocations) -->
+        <section class="view" id="view-booster" data-view-panel="booster">
+          <div class="card booster-tabbar" id="boosterTabBar">
+            <button class="btn btn-primary" data-booster-tab="paraphrase">🔁 1. Paraphrase</button>
+            <button class="btn btn-secondary" data-booster-tab="traps">🎧 2. Bẫy Part 1–2</button>
+            <button class="btn btn-secondary" data-booster-tab="dictation">✍️ 3. Nghe Chép (Dictation)</button>
+            <button class="btn btn-secondary" data-booster-tab="collocations">🧩 4. Collocations</button>
+          </div>
+          <div id="boosterContent"></div>
+        </section>
+
+        <!-- View 4: Practice Test -->
+        <section class="view" id="view-practice" data-view-panel="practice">
+          <div id="practicePicker">
+            <div class="card info-callout">
+              <strong>Lưu ý về ngân hàng câu hỏi mẫu:</strong> Các câu hỏi dưới đây được biên soạn phục vụ luyện tập theo cấu trúc 7 Part TOEIC (không phải đề thi chính thức của ETS). Bạn có thể import thêm đề JSON tối đa 200 câu ở mục <em>Settings</em>.
+            </div>
+            <div class="part-section-title">Listening (Nghe hiểu)</div>
+            <div class="parts-grid" id="practiceListeningParts"></div>
+            <div class="part-section-title">Reading (Đọc hiểu)</div>
+            <div class="parts-grid" id="practiceReadingParts"></div>
+          </div>
+          <div id="practiceRunner" class="hidden"></div>
+        </section>
+
+        <!-- View 5: Full TOEIC Test -->
+        <section class="view" id="view-fulltest" data-view-panel="fulltest">
+          <div id="fulltestIntro" class="card fulltest-intro">
+            <h2>Thi thử Full TOEIC (2 kỹ năng)</h2>
+            <p class="muted">Cấu hình chuẩn thời gian: <strong>Listening 45 phút</strong> → tự động chuyển sang <strong>Reading 75 phút</strong> (tổng 120 phút). Cảnh báo khi còn 10 phút và 5 phút. Tự động nộp bài khi hết giờ.</p>
+            <div class="exam-spec-grid">
+              <div class="exam-spec">
+                <span>Listening</span>
+                <strong id="ftSpecListening">34 câu mẫu · 45 phút</strong>
+                <small>Parts 1, 2, 3, 4 (Chuẩn ETS: 100 câu)</small>
+              </div>
+              <div class="exam-spec">
+                <span>Reading</span>
+                <strong id="ftSpecReading">33 câu mẫu · 75 phút</strong>
+                <small>Parts 5, 6, 7 (Chuẩn ETS: 100 câu)</small>
+              </div>
+              <div class="exam-spec">
+                <span>Thang điểm ước lượng</span>
+                <strong>10 – 990</strong>
+                <small>Bảng quy đổi phi tuyến của đề mẫu</small>
+              </div>
+            </div>
+            <div class="hero-actions center">
+              <button class="btn btn-primary btn-lg" id="btnStartFullTest">Bắt đầu thi thử ngay</button>
+              <button class="btn btn-secondary btn-lg hidden" id="btnResumeFullTest">Tiếp tục bài đang làm dở</button>
+            </div>
+          </div>
+          <div id="fulltestRunner" class="hidden"></div>
+        </section>
+
+        <!-- View 5b: ETS 2022 (10 Đề PDF + Answer Sheet) -->
+        <section class="view" id="view-ets2022" data-view-panel="ets2022">
+          <div id="etsMenu">
+            <div class="card info-callout">
+              <strong>Bộ 10 đề ETS 2022 (đã tách riêng 10 file PDF trong <code>ets2022/</code>):</strong> Chọn chế độ/Part bên dưới rồi bấm <strong>Làm đề</strong> ở bất kỳ đề <strong>Test 1 – Test 10</strong> để mở PDF song song với phiếu trả lời &amp; Audio Listening.
+              <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <label class="btn btn-sm btn-secondary file-label">
+                  📄 Chọn file PDF khác từ máy (tuỳ chọn)
+                  <input type="file" id="inpEtsPdf" accept=".pdf,application/pdf" hidden />
+                </label>
+                <span class="small muted" id="etsPdfStatus">Đang dùng tự động: ets2022/ETS-2022-Test-01.pdf … ETS-2022-Test-10.pdf</span>
+              </div>
+            </div>
+            <div class="card ets-scope-card">
+              <div class="ets-scope-top">
+                <strong class="small">Chọn Part muốn làm:</strong>
+                <div class="ets-scope-presets">
+                  <button type="button" class="btn btn-sm btn-secondary" data-ets-preset="all">Full (200)</button>
+                  <button type="button" class="btn btn-sm btn-secondary" data-ets-preset="listening">Listening (P1–P4)</button>
+                  <button type="button" class="btn btn-sm btn-secondary" data-ets-preset="reading">Reading (P5–P7)</button>
+                </div>
+              </div>
+              <div class="ets-scope-chips" id="etsScopeChips"></div>
+              <div class="small muted" id="etsScopeSummary">Đang chọn: Full Test (200 câu · 120 phút)</div>
+            </div>
+            <div id="etsMistakePanel" class="hidden"></div>
+            <div class="ets-grid" id="etsTestsGrid"></div>
+          </div>
+          <div id="etsRunner" class="hidden"></div>
+          <div id="etsReviewPane" class="hidden"></div>
+        </section>
+
+        <!-- View 6: Result & Statistics -->
+        <section class="view" id="view-results" data-view-panel="results">
+          <div id="latestResultArea"></div>
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header"><h3>Biểu đồ điểm số các lần thi</h3></div>
+              <div class="chart-wrap"><canvas id="resScoreChart" height="230"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Độ chính xác tích lũy từng Part</h3></div>
+              <div class="chart-wrap"><canvas id="resPartChart" height="230"></canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Lịch sử làm bài</h3></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Chế độ</th>
+                    <th>Đúng / Tổng</th>
+                    <th>Chính xác</th>
+                    <th>Điểm ước lượng</th>
+                    <th>Xem lại</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 7: Settings -->
+        <section class="view" id="view-settings" data-view-panel="settings">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Giao diện &amp; Học tập</h3>
+              <div class="setting-row">
+                <div>
+                  <strong>Chế độ tối (Dark Mode)</strong>
+                  <p class="small muted">Giảm mỏi mắt khi học buổi tối.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="chkDarkMode" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Tốc độ đọc Audio TTS</strong>
+                  <p class="small muted">Áp dụng khi phát âm bằng Web Speech API (nếu không có file audio URL).</p>
+                </div>
+                <select id="selSpeechRate" class="select select-sm">
+                  <option value="0.8">0.8x (Chậm)</option>
+                  <option value="0.95">0.95x (Vừa)</option>
+                  <option value="1.0" selected>1.0x (Chuẩn)</option>
+                  <option value="1.15">1.15x (Nhanh)</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Hiển thị Transcript khi luyện Listening</strong>
+                  <p class="small muted">Cho phép mở lời thoại khi làm Practice Test (Full Test luôn ẩn đến khi nộp bài).</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="chkPracticeTranscript" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Sao lưu &amp; Import dữ liệu</h3>
+              <p class="small muted">Mọi tiến độ học từ vựng, lịch sử thi và bài làm dở đều lưu trong <code>LocalStorage</code>.</p>
+              <div class="stack-actions">
+                <button class="btn btn-primary" id="btnExportData">⬇ Export toàn bộ tiến độ (JSON)</button>
+                <label class="btn btn-secondary file-label">
+                  ⬆ Import tiến độ (JSON)
+                  <input type="file" id="inpImportData" accept=".json,application/json" hidden />
+                </label>
+                <label class="btn btn-secondary file-label">
+                  📚 Import ngân hàng câu hỏi (JSON)
+                  <input type="file" id="inpImportQuestions" accept=".json,application/json" hidden />
+                </label>
+                <button class="btn btn-danger-soft" id="btnResetData">🗑 Reset toàn bộ dữ liệu</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Chế độ Offline &amp; PWA (iPad / Điện thoại)</h3>
+            <p class="small muted" id="swStatusText">Đang kiểm tra trạng thái Service Worker...</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnPrefetchPdfs">📥 Tải sẵn 10 đề PDF Offline</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnClearSwCache">🧹 Xóa cache Offline</button>
+              <span class="small muted" id="swPdfCount">Đã lưu Offline: 0 / 10 đề PDF</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Trạng thái ngân hàng dữ liệu &amp; Hướng dẫn chạy</h3>
+            <div class="info-grid" id="dataStatusGrid"></div>
+            <div class="guide-box">
+              <strong>Cách chạy trên máy tính:</strong>
+              <ol>
+                <li>Khuyến nghị chạy bằng máy chủ cục bộ để trình duyệt cho phép đọc <code>data/vocabulary.json</code> và <code>data/questions.json</code>: mở terminal tại thư mục dự án và chạy <code>python -m http.server 8000</code> (sau đó truy cập <code>http://localhost:8000</code>), hoặc dùng tiện ích <strong>Live Server</strong> trong VS Code.</li>
+                <li>Nếu mở trực tiếp file <code>index.html</code> (giao thức <code>file://</code>), trình duyệt có thể chặn <code>fetch()</code> — ứng dụng sẽ cung cấp nút chọn 2 file JSON thủ công để bạn vẫn dùng bình thường.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h3 id="confirmTitle">Xác nhận</h3>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="confirmCancel">Hủy</button>
+        <button class="btn btn-primary" id="confirmOk">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline JSON Fallback Modal -->
+  <div class="modal-backdrop hidden" id="offlineModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>Không thể tải file JSON tự động</h3>
+      <p class="muted small">Trình duyệt đang chặn <code>fetch()</code> (thường do mở trực tiếp <code>file://</code>). Hãy chạy qua Live Server / <code>python -m http.server</code>, hoặc chọn thủ công 2 file dữ liệu bên dưới:</p>
+      <div class="stack-actions">
+        <label class="btn btn-secondary file-label">
+          Chọn data/vocabulary.json
+          <input type="file" id="offlineVocabInput" accept=".json" hidden />
+        </label>
+        <label class="btn btn-secondary file-label">
+          Chọn data/questions.json
+          <input type="file" id="offlineQuestionsInput" accept=".json" hidden />
+        </label>
+        <button class="btn btn-primary" id="btnOfflineClose">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ETS Answer Key Modal -->
+  <div class="modal-backdrop hidden" id="etsKeyModal" role="dialog" aria-modal="true" aria-labelledby="etsKeyTitle">
+    <div class="modal" style="max-width:560px;">
+      <h3 id="etsKeyTitle">Nhập Answer Key — Test 1</h3>
+      <p class="muted small" style="margin:0 0 10px;">Dán danh sách đáp án (1–200) từ cuối file PDF. Hỗ trợ các dạng: <code>1.A 2.B 3.C...</code>, <code>ABCD...</code> hoặc mỗi dòng 1 đáp án.</p>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+        <label class="small" style="white-space:nowrap;"><strong>Trang bắt đầu PDF:</strong></label>
+        <input type="number" id="etsKeyStartPage" class="input" min="1" placeholder="Ví dụ: 1" style="width:120px;" />
+        <span class="small muted" id="etsKeyDetected">Nhận diện: 0 / 200</span>
+      </div>
+      <textarea id="etsKeyTextarea" class="input" rows="8" style="width:100%;font-family:monospace;resize:vertical;" placeholder="Ví dụ: 1.A 2.C 3.B 4.D ... hoặc dán 200 ký tự A/B/C/D"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-danger-soft" id="btnEtsKeyClear" style="margin-right:auto;">Xóa đáp án</button>
+        <button class="btn btn-secondary" id="btnEtsKeyCancel">Hủy</button>
+        <button class="btn btn-primary" id="btnEtsKeySave">Lưu Answer Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Add Vocabulary Modal -->
+  <div class="modal-backdrop hidden" id="addVocabModal" role="dialog" aria-modal="true" aria-labelledby="addVocabTitle">
+    <div class="modal-card" style="max-width:520px;">
+      <h3 id="addVocabTitle">+ Thêm từ vựng mới vào Flashcards</h3>
+      <p class="muted small" style="margin:0 0 12px;">Lưu nhanh từ gặp trong đề ETS vào bộ Flashcards cá nhân (tự đồng bộ khi Export JSON).</p>
+      <div class="form-grid-2">
+        <div>
+          <label class="small muted">Từ tiếng Anh *</label>
+          <input type="text" id="avWord" class="input" placeholder="vd: itinerary" />
+        </div>
+        <div>
+          <label class="small muted">Loại từ</label>
+          <select id="avPos" class="select">
+            <option value="Noun">Noun</option>
+            <option value="Verb">Verb</option>
+            <option value="Adjective">Adjective</option>
+            <option value="Adverb">Adverb</option>
+            <option value="Phrase">Phrase</option>
+          </select>
+        </div>
+        <div>
+          <label class="small muted">Phiên âm IPA (tuỳ chọn)</label>
+          <input type="text" id="avIpa" class="input" placeholder="vd: /aɪˈtɪn.ər.ər.i/" />
+        </div>
+        <div>
+          <label class="small muted">Chủ đề / Đề ETS</label>
+          <input type="text" id="avTopic" class="input" list="avTopicList" placeholder="ETS 2022 Test 1" />
+          <datalist id="avTopicList"></datalist>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label class="small muted">Nghĩa tiếng Việt *</label>
+        <input type="text" id="avMeaning" class="input" placeholder="vd: Lịch trình chuyến đi" />
+      </div>
+      <div style="margin-top:8px;">
+        <label class="small muted">Câu ví dụ (tuỳ chọn)</label>
+        <input type="text" id="avExample" class="input" placeholder="The travel agent emailed our updated itinerary." />
+      </div>
+      <div style="margin-top:8px;">
+        <label class="small muted">Dịch câu ví dụ (tuỳ chọn)</label>
+        <input type="text" id="avExampleVi" class="input" placeholder="Đại lý du lịch đã gửi email lịch trình mới." />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btnAvCancel">Hủy</button>
+        <button type="button" class="btn btn-primary" id="btnAvSave">Lưu vào Flashcards</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile & iPad Bottom Navigation -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Điều hướng nhanh">
+    <button class="mbn-item active" data-mobile-view="dashboard">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="mbn-item" data-mobile-view="flashcards">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v8h16V8H4zm2 2h6v2H6v-2zm0 3h10v1.5H6V13z"/></svg>
+      <span>Cards</span>
+    </button>
+    <button class="mbn-item" data-mobile-view="grammar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM9 6h6v2H9V6zm0 4h6v2H9v-2zm0 4h4v2H9v-2z"/></svg>
+      <span>Ngữ pháp</span>
+    </button>
+    <button class="mbn-item" data-mobile-view="booster">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      <span>Booster</span>
+    </button>
+    <button class="mbn-item" data-mobile-view="ets2022">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+      <span>10 Đề</span>
+    </button>
+    <button class="mbn-item" id="btnMobileMore" aria-label="Mở thêm mục">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+      <span>Thêm</span>
+    </button>
+  </nav>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="app.js?v=6" defer></script>
+</body>
+</html>

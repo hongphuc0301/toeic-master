@@ -1,0 +1,1177 @@
+{
+  "meta": {
+    "title": "TOEIC Practice Sample Set 01 (Đề luyện tập mẫu)",
+    "version": "1.0.0",
+    "isOfficial": false,
+    "disclaimer": "Đây là ngân hàng câu hỏi luyện tập mẫu phục vụ học tập cá nhân, KHÔNG phải đề thi TOEIC chính thức của ETS. Điểm TOEIC hiển thị là điểm ước lượng dựa trên bảng quy đổi mẫu của bộ đề này.",
+    "standardCounts": {
+      "1": 6, "2": 25, "3": 39, "4": 30,
+      "5": 30, "6": 16, "7": 54
+    },
+    "sectionTimeMinutes": {
+      "listening": 45,
+      "reading": 75
+    }
+  },
+  "scoreConversion": {
+    "note": "Bảng quy đổi phi tuyến mẫu theo tỷ lệ phần trăm câu đúng (%), ước lượng thang điểm 5–495 cho từng kỹ năng (bước 5 điểm). Không phải thang điểm chính thức của ETS.",
+    "listening": [
+      {"minPct": 0, "score": 5}, {"minPct": 5, "score": 20}, {"minPct": 10, "score": 40},
+      {"minPct": 15, "score": 60}, {"minPct": 20, "score": 85}, {"minPct": 25, "score": 110},
+      {"minPct": 30, "score": 135}, {"minPct": 35, "score": 160}, {"minPct": 40, "score": 185},
+      {"minPct": 45, "score": 215}, {"minPct": 50, "score": 245}, {"minPct": 55, "score": 270},
+      {"minPct": 60, "score": 295}, {"minPct": 65, "score": 325}, {"minPct": 70, "score": 355},
+      {"minPct": 75, "score": 385}, {"minPct": 80, "score": 415}, {"minPct": 85, "score": 440},
+      {"minPct": 90, "score": 465}, {"minPct": 95, "score": 485}, {"minPct": 100, "score": 495}
+    ],
+    "reading": [
+      {"minPct": 0, "score": 5}, {"minPct": 5, "score": 15}, {"minPct": 10, "score": 30},
+      {"minPct": 15, "score": 50}, {"minPct": 20, "score": 70}, {"minPct": 25, "score": 95},
+      {"minPct": 30, "score": 120}, {"minPct": 35, "score": 145}, {"minPct": 40, "score": 175},
+      {"minPct": 45, "score": 200}, {"minPct": 50, "score": 230}, {"minPct": 55, "score": 255},
+      {"minPct": 60, "score": 285}, {"minPct": 65, "score": 310}, {"minPct": 70, "score": 340},
+      {"minPct": 75, "score": 370}, {"minPct": 80, "score": 400}, {"minPct": 85, "score": 430},
+      {"minPct": 90, "score": 455}, {"minPct": 95, "score": 480}, {"minPct": 100, "score": 495}
+    ]
+  },
+  "groups": [
+    {
+      "id": "g_p3_1",
+      "part": 3,
+      "title": "Conversation 1: Scheduling a Client Meeting",
+      "audioUrl": "",
+      "transcript": "W: Hi Daniel, did Mr. Sato confirm the time for tomorrow's product demonstration?\nM: Actually, he called ten minutes ago to say his morning flight was delayed. He won't arrive until noon.\nW: Oh, then our 10:30 meeting won't work. Should we move it to 2:00 P.M. in Conference Room B?\nM: That room is already booked for the HR training. Let's reserve the third-floor boardroom instead and email him the updated itinerary.\nW: Sounds good. I'll send the revised invitation right away."
+    },
+    {
+      "id": "g_p3_2",
+      "part": 3,
+      "title": "Conversation 2: Office Printer Malfunction",
+      "audioUrl": "",
+      "transcript": "M: Lisa, have you tried printing the quarterly budget handouts yet? The color printer near accounting keeps showing a paper jam error.\nW: Yes, I cleared the tray earlier, but the roller still isn't pulling the paper properly. I already submitted a ticket to IT support.\nM: How soon can they come up? We need forty copies before the 3:00 P.M. briefing.\nW: A technician said she'd be here after lunch. In the meantime, you can send the job to the black-and-white photocopier on the fifth floor."
+    },
+    {
+      "id": "g_p3_3",
+      "part": 3,
+      "title": "Conversation 3: Hotel Conference Registration",
+      "audioUrl": "",
+      "transcript": "W: Good afternoon, I'm calling to register three team members for next month's marketing summit at the Harbor View Hotel.\nM: Certainly. The early-bird rate of $250 per person ends this Friday, so you're calling at the right time.\nW: Great. Does that fee include lunch and access to all breakout workshops?\nM: Yes, both lunch and morning refreshments are complimentary, and attendees will receive digital copies of every slide deck after the event."
+    },
+    {
+      "id": "g_p4_1",
+      "part": 4,
+      "title": "Talk 1: Airport Departure Announcement",
+      "audioUrl": "",
+      "transcript": "Attention passengers flying on SkyLine Flight 408 to Osaka. Due to severe weather conditions in the area, boarding has been postponed by approximately forty-five minutes. Our new departure time is 5:15 P.M. from Gate 14 instead of Gate 12. Passengers who require assistance or have tight connecting flights are invited to visit the customer service counter next to the food court. Thank you for your patience."
+    },
+    {
+      "id": "g_p4_2",
+      "part": 4,
+      "title": "Talk 2: Voicemail About a Catering Order",
+      "audioUrl": "",
+      "transcript": "Hello, this is Marcus calling from FreshBite Catering regarding order number 782 for your Friday awards banquet. I'm calling to confirm the final headcount of eighty-five guests and check whether you need any additional vegetarian meals. Currently, we have ten vegetarian entrees listed on your invoice. Please call me back at extension 312 before 4:00 P.M. today so our kitchen can finalize the ingredients."
+    },
+    {
+      "id": "g_p4_3",
+      "part": 4,
+      "title": "Talk 3: Employee Orientation Welcome",
+      "audioUrl": "",
+      "transcript": "Welcome everyone to your first day at Northstar Logistics. Before we begin our tour of the warehouse, please make sure you have picked up your temporary security badge at the reception desk. This morning's session will cover company safety regulations, followed by a Q&A with your department mentors at noon. Don't forget that your official photo ID cards will be ready for pickup next Monday."
+    },
+    {
+      "id": "g_p6_1",
+      "part": 6,
+      "title": "Internal Memo: Parking Garage Renovation",
+      "passage": "MEMORANDUM\nTo: All Staff\nFrom: Facilities Management\nSubject: West Garage Renovation\n\nPlease be advised that the West Parking Garage will be closed for repaving from May 12 through May 16. During this period, employees are encouraged to use the East Lot, which is located directly behind Building C. A complimentary shuttle bus will [1] between the East Lot and the main entrance every ten minutes during peak commuting hours.\n\nTo avoid congestion, we ask that staff who live nearby consider using public transportation. [2] Please display your company parking permit clearly on your dashboard. Failure to do so may [3] in your vehicle being towed at the owner's expense. We appreciate your [4] while we improve our campus facilities."
+    },
+    {
+      "id": "g_p6_2",
+      "part": 6,
+      "title": "Email: Updated Product Warranty Policy",
+      "passage": "Dear Valued Customer,\n\nThank you for purchasing the AeroClean Pro Vacuum from HomeTech Direct. We are writing to inform you that your product is now covered under our [1] two-year manufacturer warranty. Previously, standard coverage lasted only twelve months from the date of delivery.\n\nIf your appliance begins to malfunction, simply register your claim online using your original [2] number. [3] Once our technicians confirm the issue, we will either repair the unit free of charge or ship a replacement within five business days. Should you have any questions, please reply to this email or call our support team [4] Monday and Friday, 9:00 A.M. to 6:00 P.M."
+    },
+    {
+      "id": "g_p7_1",
+      "part": 7,
+      "title": "Single Passage: Notice — Library Extended Hours",
+      "passage": "NOTICE: CENTRAL CITY LIBRARY — EXTENDED SUMMER HOURS\n\nEffective June 1 through August 31, the Central City Library will extend its operating hours to better serve students and remote workers. From Monday to Thursday, the reading rooms and computer lab will remain open until 9:30 P.M., ninety minutes later than usual. Weekend hours remain unchanged (Saturday 9:00 A.M. – 6:00 P.M.; Sunday 11:00 A.M. – 5:00 P.M.).\n\nPlease note that the quiet study wing on the second floor will be closed on July 10–11 for air-conditioning maintenance. Patrons may reserve private meeting booths online up to seven days in advance using a valid library card."
+    },
+    {
+      "id": "g_p7_2",
+      "part": 7,
+      "title": "Double Passage: Email & Reply — Conference Catering",
+      "passage": "[Email 1]\nFrom: Hannah Park <hpark@brightmedia.example>\nTo: catering@greenleafbistro.example\nDate: March 4\nSubject: Inquiry for Workshop Lunch\n\nHello,\nWe are hosting a staff training workshop on March 18 for 40 attendees and would like to order boxed lunches. Could you send us your current menu and pricing? Roughly eight people in our group require vegetarian options, and two are allergic to nuts.\nBest regards,\nHannah Park\n\n[Email 2]\nFrom: Leo Cruz <lcruz@greenleafbistro.example>\nTo: hpark@brightmedia.example\nDate: March 5\nSubject: Re: Inquiry for Workshop Lunch\n\nHi Hannah,\nThank you for reaching out! Our boxed lunch package is $14 per person, which includes a sandwich, seasonal salad, fruit cup, and bottled beverage. We can easily prepare 8 vegetarian boxes and label all meals clearly to avoid nut allergens. Orders over $500 qualify for free delivery within the downtown district. Please confirm your selections by March 13 so we can secure the ingredients.\nRegards,\nLeo Cruz"
+    },
+    {
+      "id": "g_p7_3",
+      "part": 7,
+      "title": "Single Passage: Business Article — Remote Work Survey",
+      "passage": "SURVEY SHOWS GROWING DEMAND FOR HYBRID SCHEDULES\n\nAccording to a recent survey of 1,200 office professionals conducted by Metro Work Institute, 68 percent of respondents prefer a hybrid work schedule consisting of three days in the office and two days working remotely. Only 12 percent favored working full-time on site, while the remaining 20 percent preferred fully remote arrangements.\n\nEmployers who adopted flexible schedules reported a 22 percent decrease in employee turnover over the past twelve months. However, managers also noted that maintaining clear communication across teams requires investing in reliable video-conferencing software and structured weekly briefings."
+    }
+  ],
+  "questions": [
+    {
+      "id": "p1_q1", "part": 1, "section": "listening", "groupId": null,
+      "question": "Look at the image and choose the statement that best describes it.",
+      "options": ["A woman is typing on a laptop at a desk.", "A man is painting the office wall.", "Several chairs are stacked outside.", "The desk is completely empty."],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "",
+      "imageUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 260'%3E%3Crect width='480' height='260' fill='%23eef2ff'/%3E%3Crect x='40' y='165' width='400' height='14' rx='4' fill='%2394a3b8'/%3E%3Crect x='70' y='179' width='16' height='65' fill='%2364748b'/%3E%3Crect x='394' y='179' width='16' height='65' fill='%2364748b'/%3E%3Crect x='175' y='105' width='130' height='58' rx='6' fill='%231e293b'/%3E%3Crect x='183' y='113' width='114' height='42' rx='3' fill='%2360a5fa'/%3E%3Crect x='155' y='160' width='170' height='6' rx='3' fill='%23334155'/%3E%3Ccircle cx='120' cy='82' r='22' fill='%23f5cba7'/%3E%3Cpath d='M96 142 C96 108 144 108 144 142 L152 165 L88 165 Z' fill='%232563eb'/%3E%3Crect x='345' y='133' width='28' height='32' rx='4' fill='%23ffffff' stroke='%2364748b' stroke-width='2'/%3E%3Ctext x='240' y='242' font-family='Arial' font-size='13' fill='%23475569' text-anchor='middle'%3E[Minh h%E1%BB%8Da Part 1: Nh%C3%A2n vi%C3%AAn l%C3%A0m vi%E1%BB%87c v%E1%BB%9Bi laptop t%E1%BA%A1i b%C3%A0n]%3C/text%3E%3C/svg%3E",
+      "transcript": "(A) A woman is typing on a laptop at a desk. (B) A man is painting the office wall. (C) Several chairs are stacked outside. (D) The desk is completely empty.",
+      "reviewKeywords": ["typing", "laptop", "desk"]
+    },
+    {
+      "id": "p1_q2", "part": 1, "section": "listening", "groupId": null,
+      "question": "Look at the image and choose the statement that best describes it.",
+      "options": ["Cargo is being loaded onto a ship.", "People are gathered around a conference table.", "A chef is slicing vegetables in a kitchen.", "Passengers are waiting on a subway platform."],
+      "difficulty": "easy", "topic": "Meeting", "audioUrl": "",
+      "imageUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 260'%3E%3Crect width='480' height='260' fill='%23f8fafc'/%3E%3Crect x='145' y='28' width='190' height='80' rx='6' fill='%23e2e8f0' stroke='%2394a3b8' stroke-width='3'/%3E%3Cline x1='165' y1='52' x2='285' y2='52' stroke='%232563eb' stroke-width='4'/%3E%3Cline x1='165' y1='70' x2='255' y2='70' stroke='%2360a5fa' stroke-width='4'/%3E%3Cellipse cx='240' cy='168' rx='150' ry='28' fill='%23cbd5e1' stroke='%2364748b' stroke-width='2'/%3E%3Ccircle cx='120' cy='125' r='16' fill='%23f5cba7'/%3E%3Ccircle cx='195' cy='118' r='16' fill='%23d4a373'/%3E%3Ccircle cx='285' cy='118' r='16' fill='%23f5cba7'/%3E%3Ccircle cx='360' cy='125' r='16' fill='%23c68642'/%3E%3Ctext x='240' y='242' font-family='Arial' font-size='13' fill='%23475569' text-anchor='middle'%3E[Minh h%E1%BB%8Da Part 1: M%E1%BB%8Di ng%C6%B0%E1%BB%9Di h%E1%BB%8Dp quanh b%C3%A0n h%E1%BB%99i ngh%E1%BB%8B]%3C/text%3E%3C/svg%3E",
+      "transcript": "(A) Cargo is being loaded onto a ship. (B) People are gathered around a conference table. (C) A chef is slicing vegetables in a kitchen. (D) Passengers are waiting on a subway platform.",
+      "reviewKeywords": ["gathered around", "conference table"]
+    },
+    {
+      "id": "p1_q3", "part": 1, "section": "listening", "groupId": null,
+      "question": "Look at the image and choose the statement that best describes it.",
+      "options": ["Books are piled on the floor.", "A plane is parked near the terminal gate.", "Cups and plates are arranged on a table.", "A cyclist is riding across a bridge."],
+      "difficulty": "easy", "topic": "Restaurant", "audioUrl": "",
+      "imageUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 260'%3E%3Crect width='480' height='260' fill='%23fefce8'/%3E%3Crect x='70' y='150' width='340' height='20' rx='6' fill='%2392400e'/%3E%3Crect x='110' y='170' width='18' height='55' fill='%2378350f'/%3E%3Crect x='352' y='170' width='18' height='55' fill='%2378350f'/%3E%3Cellipse cx='165' cy='144' rx='36' ry='10' fill='%23ffffff' stroke='%2394a3b8' stroke-width='2'/%3E%3Cellipse cx='315' cy='144' rx='36' ry='10' fill='%23ffffff' stroke='%2394a3b8' stroke-width='2'/%3E%3Crect x='224' y='112' width='32' height='36' rx='6' fill='%233b82f6'/%3E%3Cpath d='M256 120 Q272 128 256 138' fill='none' stroke='%233b82f6' stroke-width='4'/%3E%3Ctext x='240' y='244' font-family='Arial' font-size='13' fill='%23475569' text-anchor='middle'%3E[Minh h%E1%BB%8Da Part 1: C%E1%BB%91c v%C3%A0 %C4%91%C4%A9a %C4%91%C6%B0%E1%BB%A3c s%E1%BA%AFp x%E1%BA%BFp tr%C3%AAn b%C3%A0n]%3C/text%3E%3C/svg%3E",
+      "transcript": "(A) Books are piled on the floor. (B) A plane is parked near the terminal gate. (C) Cups and plates are arranged on a table. (D) A cyclist is riding across a bridge.",
+      "reviewKeywords": ["cups and plates", "arranged"]
+    },
+    {
+      "id": "p1_q4", "part": 1, "section": "listening", "groupId": null,
+      "question": "Look at the image and choose the statement that best describes it.",
+      "options": ["Some suitcases have been placed near a bench.", "A train is crossing a river.", "Workers are repairing a traffic light.", "Shoppers are lining up at a cashier."],
+      "difficulty": "medium", "topic": "Travel", "audioUrl": "",
+      "imageUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 260'%3E%3Crect width='480' height='260' fill='%23eff6ff'/%3E%3Crect x='90' y='130' width='300' height='18' rx='4' fill='%23b45309'/%3E%3Crect x='90' y='96' width='300' height='22' rx='4' fill='%23d97706'/%3E%3Crect x='110' y='148' width='12' height='55' fill='%23475569'/%3E%3Crect x='358' y='148' width='12' height='55' fill='%23475569'/%3E%3Crect x='165' y='152' width='52' height='60' rx='6' fill='%232563eb'/%3E%3Crect x='182' y='136' width='18' height='16' fill='none' stroke='%231e3a8a' stroke-width='4'/%3E%3Crect x='232' y='162' width='44' height='50' rx='6' fill='%23ef4444'/%3E%3Ctext x='240' y='242' font-family='Arial' font-size='13' fill='%23475569' text-anchor='middle'%3E[Minh h%E1%BB%8Da Part 1: Vali %C4%91%C6%B0%E1%BB%A3c %C4%91%E1%BA%B7t g%E1%BA%A7n gh%E1%BA%BF d%C3%A0i]%3C/text%3E%3C/svg%3E",
+      "transcript": "(A) Some suitcases have been placed near a bench. (B) A train is crossing a river. (C) Workers are repairing a traffic light. (D) Shoppers are lining up at a cashier.",
+      "reviewKeywords": ["suitcases", "bench"]
+    },
+    {
+      "id": "p1_q5", "part": 1, "section": "listening", "groupId": null,
+      "question": "Look at the image and choose the statement that best describes it.",
+      "options": ["The shelves are completely empty.", "Vehicles are parked in front of a store.", "A speaker is standing behind a podium.", "Trees are blocking the entire roadway."],
+      "difficulty": "medium", "topic": "Transportation", "audioUrl": "",
+      "imageUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 260'%3E%3Crect width='480' height='260' fill='%23f1f5f9'/%3E%3Crect x='70' y='45' width='340' height='110' fill='%23cbd5e1' stroke='%2364748b' stroke-width='2'/%3E%3Crect x='175' y='62' width='130' height='28' rx='4' fill='%232563eb'/%3E%3Ctext x='240' y='81' font-family='Arial' font-size='14' fill='%23ffffff' font-weight='bold' text-anchor='middle'%3ESTORE%3C/text%3E%3Crect x='100' y='168' width='120' height='36' rx='10' fill='%23ef4444'/%3E%3Ccircle cx='128' cy='208' r='12' fill='%231e293b'/%3E%3Ccircle cx='192' cy='208' r='12' fill='%231e293b'/%3E%3Crect x='260' y='168' width='120' height='36' rx='10' fill='%233b82f6'/%3E%3Ccircle cx='288' cy='208' r='12' fill='%231e293b'/%3E%3Ccircle cx='352' cy='208' r='12' fill='%231e293b'/%3E%3Ctext x='240' y='244' font-family='Arial' font-size='13' fill='%23475569' text-anchor='middle'%3E[Minh h%E1%BB%8Da Part 1: C%C3%A1c ph%C6%B0%C6%A1ng ti%E1%BB%87n %C4%91%E1%BB%97 tr%C6%B0%E1%BB%9Bc c%E1%BB%ADa h%C3%A0ng]%3C/text%3E%3C/svg%3E",
+      "transcript": "(A) The shelves are completely empty. (B) Vehicles are parked in front of a store. (C) A speaker is standing behind a podium. (D) Trees are blocking the entire roadway.",
+      "reviewKeywords": ["vehicles", "parked"]
+    },
+    {
+      "id": "p1_q6", "part": 1, "section": "listening", "groupId": null,
+      "question": "Look at the image and choose the statement that best describes it.",
+      "options": ["Snow is covering the entire street.", "Boxes are stacked on shelves inside a warehouse.", "A musician is playing the violin on stage.", "Sailboats are anchored along the beach."],
+      "difficulty": "medium", "topic": "Shopping", "audioUrl": "",
+      "imageUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 260'%3E%3Crect width='480' height='260' fill='%23f8fafc'/%3E%3Cline x1='80' y1='90' x2='400' y2='90' stroke='%23475569' stroke-width='6'/%3E%3Cline x1='80' y1='150' x2='400' y2='150' stroke='%23475569' stroke-width='6'/%3E%3Cline x1='80' y1='210' x2='400' y2='210' stroke='%23475569' stroke-width='6'/%3E%3Crect x='110' y='52' width='55' height='36' fill='%23d97706'/%3E%3Crect x='175' y='52' width='55' height='36' fill='%23b45309'/%3E%3Crect x='275' y='112' width='60' height='36' fill='%23d97706'/%3E%3Crect x='120' y='172' width='65' height='36' fill='%2392400e'/%3E%3Crect x='200' y='172' width='55' height='36' fill='%23d97706'/%3E%3Crect x='290' y='172' width='70' height='36' fill='%23b45309'/%3E%3Ctext x='240' y='244' font-family='Arial' font-size='13' fill='%23475569' text-anchor='middle'%3E[Minh h%E1%BB%8Da Part 1: C%C3%A1c th%C3%B9ng h%C3%A0ng x%E1%BA%BFp tr%C3%AAn k%E1%BB%87 trong kho]%3C/text%3E%3C/svg%3E",
+      "transcript": "(A) Snow is covering the entire street. (B) Boxes are stacked on shelves inside a warehouse. (C) A musician is playing the violin on stage. (D) Sailboats are anchored along the beach.",
+      "reviewKeywords": ["boxes", "stacked on shelves"]
+    },
+
+    {
+      "id": "p2_q1", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["Yes, I signed up for the workshop yesterday.", "In Conference Room A on the third floor.", "About twenty-five minutes by taxi.", "No, the shipment hasn't been delivered yet."],
+      "difficulty": "easy", "topic": "Meeting", "audioUrl": "",
+      "transcript": "Where will tomorrow's product briefing be held?",
+      "reviewKeywords": ["Where", "Conference Room"]
+    },
+    {
+      "id": "p2_q2", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["Because the projector is broken.", "Yes, I met him last quarter.", "By the end of the week.", "I usually take the subway."],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "",
+      "transcript": "When is the updated financial report due?",
+      "reviewKeywords": ["When", "By the end of the week"]
+    },
+    {
+      "id": "p2_q3", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["Ms. Nguyen from the marketing team.", "At the main reception desk.", "Yes, it was very affordable.", "Two round-trip tickets to Seoul."],
+      "difficulty": "easy", "topic": "Marketing", "audioUrl": "",
+      "transcript": "Who is leading the social media campaign this quarter?",
+      "reviewKeywords": ["Who", "Ms. Nguyen"]
+    },
+    {
+      "id": "p2_q4", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["Because I had a dentist appointment.", "Next Monday morning.", "Please leave it on my desk.", "Yes, the coffee tastes great."],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "",
+      "transcript": "Why did you leave the staff meeting early?",
+      "reviewKeywords": ["Why", "Because"]
+    },
+    {
+      "id": "p2_q5", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["I'd rather take the express train.", "The hotel is fully booked tonight.", "Yes, I ordered two boxes of envelopes.", "Around fifteen dollars per hour."],
+      "difficulty": "medium", "topic": "Transportation", "audioUrl": "",
+      "transcript": "Would you like to drive to the client's office or take the train?",
+      "reviewKeywords": ["or", "rather take"]
+    },
+    {
+      "id": "p2_q6", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["Yes, the warranty lasts two years.", "Sure, I'll check the invoice right now.", "She's on vacation until Friday.", "It opens at 8:30 A.M."],
+      "difficulty": "medium", "topic": "Finance", "audioUrl": "",
+      "transcript": "Could you confirm the total amount on our supplier's invoice?",
+      "reviewKeywords": ["Could you", "confirm"]
+    },
+    {
+      "id": "p2_q7", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["No, thanks, I already had lunch.", "To finalize the lease agreement.", "Three blocks east of the station.", "Not yet, I'm waiting for the manager's approval."],
+      "difficulty": "medium", "topic": "Business", "audioUrl": "",
+      "transcript": "Have you sent the signed contract to the legal department yet?",
+      "reviewKeywords": ["Have you", "Not yet"]
+    },
+    {
+      "id": "p2_q8", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["About forty-five dollars each.", "The store closes at nine.", "Every Wednesday afternoon.", "Yes, you can pay by credit card."],
+      "difficulty": "easy", "topic": "Shopping", "audioUrl": "",
+      "transcript": "How much does the wireless keyboard cost?",
+      "reviewKeywords": ["How much", "dollars"]
+    },
+    {
+      "id": "p2_q9", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["Yes, we need to reschedule it for Thursday.", "It's made of recycled aluminum.", "He works in the IT department.", "On the top shelf."],
+      "difficulty": "medium", "topic": "Hotel", "audioUrl": "",
+      "transcript": "Wasn't the hotel banquet supposed to start at six?",
+      "reviewKeywords": ["negative question", "reschedule"]
+    },
+    {
+      "id": "p2_q10", "part": 2, "section": "listening", "groupId": null,
+      "question": "Listen to the question and choose the best response.",
+      "options": ["I'll ask the concierge to call a cab.", "Yes, the flight arrived early.", "My password is on the sticky note.", "Because the menu changed yesterday."],
+      "difficulty": "medium", "topic": "Travel", "audioUrl": "",
+      "transcript": "How are we getting from the hotel to the airport tomorrow morning?",
+      "reviewKeywords": ["How", "call a cab"]
+    },
+    {
+      "id": "p2_eb07", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q7] Listen to the question and choose the best response.",
+      "options": ["That's a good choice.", "The ones on this table.", "I checked her résumé."],
+      "difficulty": "easy", "topic": "Shopping", "audioUrl": "",
+      "transcript": "Which shoes are on sale this weekend?",
+      "reviewKeywords": ["Which", "The ones"]
+    },
+    {
+      "id": "p2_eb08", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q8] Listen to the question and choose the best response.",
+      "options": ["Chocolate, please.", "Actually, none of them were.", "I'll pay now."],
+      "difficulty": "easy", "topic": "Shopping", "audioUrl": "",
+      "transcript": "Would you like to pay for the cake now or when it's delivered?",
+      "reviewKeywords": ["or", "pay now"]
+    },
+    {
+      "id": "p2_eb09", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q9] Listen to the question and choose the best response.",
+      "options": ["It was working fine earlier.", "Someone from the day shift is out sick today.", "Let's clean the warehouse."],
+      "difficulty": "hard", "topic": "Office", "audioUrl": "",
+      "transcript": "Doesn't Thomas usually work the evening shift?",
+      "reviewKeywords": ["negative question", "indirect"]
+    },
+    {
+      "id": "p2_eb10", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q10] Listen to the question and choose the best response.",
+      "options": ["Just a few.", "One of our marketing assistants.", "Probably next month."],
+      "difficulty": "easy", "topic": "Marketing", "audioUrl": "",
+      "transcript": "Who came up with the idea for the new commercial?",
+      "reviewKeywords": ["Who", "marketing assistants"]
+    },
+    {
+      "id": "p2_eb11", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q11] Listen to the question and choose the best response.",
+      "options": ["Sure, at what time?", "About ten employees.", "Thanks, I learned a lot."],
+      "difficulty": "easy", "topic": "Meeting", "audioUrl": "",
+      "transcript": "Could we start the orientation meeting a bit later?",
+      "reviewKeywords": ["Could we", "Sure"]
+    },
+    {
+      "id": "p2_eb12", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q12] Listen to the question and choose the best response.",
+      "options": ["Because the bank is closed.", "No, did you?", "This Friday."],
+      "difficulty": "easy", "topic": "Finance", "audioUrl": "",
+      "transcript": "When are we getting our paychecks?",
+      "reviewKeywords": ["When", "This Friday"]
+    },
+    {
+      "id": "p2_eb13", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q13] Listen to the question and choose the best response.",
+      "options": ["This meal is delicious.", "In alphabetical order.", "We're expecting a big group of people."],
+      "difficulty": "hard", "topic": "Restaurant", "audioUrl": "",
+      "transcript": "Did we decide on the large catering order or the small one?",
+      "reviewKeywords": ["large = big group", "indirect"]
+    },
+    {
+      "id": "p2_eb14", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q14] Listen to the question and choose the best response.",
+      "options": ["Walking or running is OK.", "You fill out a form online.", "Through the park."],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "",
+      "transcript": "How do I sign up for the ten-kilometer race?",
+      "reviewKeywords": ["How", "fill out a form"]
+    },
+    {
+      "id": "p2_eb15", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q15] Listen to the question and choose the best response.",
+      "options": ["The website was very interesting.", "You did, last week.", "More than five hundred dollars."],
+      "difficulty": "medium", "topic": "Recruitment", "audioUrl": "",
+      "transcript": "Didn't I submit my references online?",
+      "reviewKeywords": ["Didn't I", "You did"]
+    },
+    {
+      "id": "p2_eb16", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q16] Listen to the question and choose the best response.",
+      "options": ["That information's in the event program.", "Could you turn the volume down?", "About two weeks ago, I think."],
+      "difficulty": "medium", "topic": "Meeting", "audioUrl": "",
+      "transcript": "What will the keynote speaker talk about at the conference?",
+      "reviewKeywords": ["What", "event program"]
+    },
+    {
+      "id": "p2_eb17", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q17] Listen to the question and choose the best response.",
+      "options": ["Her brother is a farmer.", "On the weekend.", "There's one by the bus station."],
+      "difficulty": "easy", "topic": "Transportation", "audioUrl": "",
+      "transcript": "Where is the closest pharmacy?",
+      "reviewKeywords": ["Where", "by the bus station"]
+    },
+    {
+      "id": "p2_eb18", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q18] Listen to the question and choose the best response.",
+      "options": ["They were all sold out.", "I'll tell her you said hi.", "Maria approved the budget."],
+      "difficulty": "hard", "topic": "Travel", "audioUrl": "",
+      "transcript": "Why are your travel expenses so high?",
+      "reviewKeywords": ["Why", "indirect", "high/hi trap"]
+    },
+    {
+      "id": "p2_eb19", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q19] Listen to the question and choose the best response.",
+      "options": ["I've been in meetings all morning.", "Sure, I'll cover the furniture.", "Your appointment's booked."],
+      "difficulty": "hard", "topic": "Office", "audioUrl": "",
+      "transcript": "Have you looked at the designs for the book cover?",
+      "reviewKeywords": ["indirect", "cover/book trap"]
+    },
+    {
+      "id": "p2_eb20", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q20] Listen to the question and choose the best response.",
+      "options": ["Three years of experience.", "They'll be here tomorrow afternoon.", "The same salary as before."],
+      "difficulty": "easy", "topic": "Recruitment", "audioUrl": "",
+      "transcript": "When are the new employees starting?",
+      "reviewKeywords": ["When", "tomorrow afternoon"]
+    },
+    {
+      "id": "p2_eb21", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q21] Listen to the question and choose the best response.",
+      "options": ["Seven hours.", "OK, that should be fine.", "Take the morning flight."],
+      "difficulty": "easy", "topic": "Travel", "audioUrl": "",
+      "transcript": "Should I go on the morning flight or wait until the afternoon?",
+      "reviewKeywords": ["or", "morning flight"]
+    },
+    {
+      "id": "p2_eb22", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q22] Listen to the question and choose the best response.",
+      "options": ["An overnight stay.", "Your reservation's confirmed.", "It's time to replace it anyway."],
+      "difficulty": "hard", "topic": "Hotel", "audioUrl": "",
+      "transcript": "I saw a stain on the carpet in room 29.",
+      "reviewKeywords": ["statement", "replace it"]
+    },
+    {
+      "id": "p2_eb23", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q23] Listen to the question and choose the best response.",
+      "options": ["It's already there.", "Sounds good to me.", "Because it fits you well."],
+      "difficulty": "medium", "topic": "Meeting", "audioUrl": "",
+      "transcript": "Why don't we meet at the fitness center around seven thirty?",
+      "reviewKeywords": ["Why don't we", "Sounds good"]
+    },
+    {
+      "id": "p2_eb24", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q24] Listen to the question and choose the best response.",
+      "options": ["I'll call maintenance.", "You can send it by e-mail.", "The beauty salon on the corner."],
+      "difficulty": "hard", "topic": "Office", "audioUrl": "",
+      "transcript": "Could you find me a hammer and some nails?",
+      "reviewKeywords": ["Could you", "call maintenance"]
+    },
+    {
+      "id": "p2_eb25", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q25] Listen to the question and choose the best response.",
+      "options": ["I noticed that it was messy, too.", "Sure, I could use a break.", "How did you make this dessert?"],
+      "difficulty": "hard", "topic": "Office", "audioUrl": "",
+      "transcript": "Who was in the break room last?",
+      "reviewKeywords": ["indirect", "break trap"]
+    },
+    {
+      "id": "p2_eb26", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q26] Listen to the question and choose the best response.",
+      "options": ["Yes, the electricity bill was really low.", "The shirt on the sales rack.", "I have had this computer for a long time."],
+      "difficulty": "hard", "topic": "Shopping", "audioUrl": "",
+      "transcript": "There's a sale on electronics tomorrow.",
+      "reviewKeywords": ["statement", "electronics/electricity trap"]
+    },
+    {
+      "id": "p2_eb27", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q27] Listen to the question and choose the best response.",
+      "options": ["Several eight-hour shifts.", "A shipment to Toronto.", "Because a machine is broken."],
+      "difficulty": "easy", "topic": "Business", "audioUrl": "",
+      "transcript": "Why hasn't production started yet?",
+      "reviewKeywords": ["Why", "Because"]
+    },
+    {
+      "id": "p2_eb28", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q28] Listen to the question and choose the best response.",
+      "options": ["We shop there too.", "Please arrange them according to color.", "Production is going well."],
+      "difficulty": "medium", "topic": "Shopping", "audioUrl": "",
+      "transcript": "How do you want me to display the new products?",
+      "reviewKeywords": ["How", "arrange them"]
+    },
+    {
+      "id": "p2_eb29", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q29] Listen to the question and choose the best response.",
+      "options": ["In the file cabinet.", "On Saturday.", "The marketing conference."],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "",
+      "transcript": "Where's the instruction manual for the videoconferencing software?",
+      "reviewKeywords": ["Where", "file cabinet"]
+    },
+    {
+      "id": "p2_eb30", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q30] Listen to the question and choose the best response.",
+      "options": ["You're a better decorator than I am.", "I don't think I have any.", "A brand new vacuum cleaner."],
+      "difficulty": "hard", "topic": "Office", "audioUrl": "",
+      "transcript": "This mirror would look good in the corner, don't you think?",
+      "reviewKeywords": ["tag question", "indirect"]
+    },
+    {
+      "id": "p2_eb31", "part": 2, "section": "listening", "groupId": null,
+      "question": "[Ebook Q31] Listen to the question and choose the best response.",
+      "options": ["Yes, here's the spreadsheet.", "The beginning of October.", "About twelve."],
+      "difficulty": "easy", "topic": "Meeting", "audioUrl": "",
+      "transcript": "You're creating a schedule for the Madrid convention, right?",
+      "reviewKeywords": ["tag question", "Yes"]
+    },
+
+    {
+      "id": "p3_q1", "part": 3, "section": "listening", "groupId": "g_p3_1",
+      "question": "Why must the speakers change the meeting time?",
+      "options": ["The client's flight was delayed.", "The presenter is sick.", "The projector stopped working.", "The office is closing early."],
+      "difficulty": "easy", "topic": "Meeting", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["flight was delayed"]
+    },
+    {
+      "id": "p3_q2", "part": 3, "section": "listening", "groupId": "g_p3_1",
+      "question": "Where will the rescheduled meeting take place?",
+      "options": ["Conference Room B", "The third-floor boardroom", "The lobby cafe", "Mr. Sato's hotel"],
+      "difficulty": "medium", "topic": "Meeting", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["third-floor boardroom"]
+    },
+    {
+      "id": "p3_q3", "part": 3, "section": "listening", "groupId": "g_p3_1",
+      "question": "What does the woman say she will do next?",
+      "options": ["Cancel the catering order", "Call the airline", "Send a revised invitation", "Print extra handouts"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["revised invitation"]
+    },
+    {
+      "id": "p3_q4", "part": 3, "section": "listening", "groupId": "g_p3_2",
+      "question": "What problem does the man mention?",
+      "options": ["A computer lost Wi-Fi access.", "A printer shows a paper jam error.", "A meeting room is locked.", "A budget spreadsheet is missing."],
+      "difficulty": "easy", "topic": "Technology", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["paper jam error"]
+    },
+    {
+      "id": "p3_q5", "part": 3, "section": "listening", "groupId": "g_p3_2",
+      "question": "How many copies does the man need?",
+      "options": ["Fifteen", "Twenty-five", "Forty", "Fifty"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["forty copies"]
+    },
+    {
+      "id": "p3_q6", "part": 3, "section": "listening", "groupId": "g_p3_2",
+      "question": "What solution does the woman suggest in the meantime?",
+      "options": ["Delaying the 3:00 P.M. briefing", "Using the photocopier on the fifth floor", "Ordering prints from a local shop", "Emailing the slides instead"],
+      "difficulty": "medium", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["photocopier on the fifth floor"]
+    },
+    {
+      "id": "p3_q7", "part": 3, "section": "listening", "groupId": "g_p3_3",
+      "question": "Why is the woman calling?",
+      "options": ["To reserve guest rooms", "To register staff for a summit", "To request a refund", "To apply for a job"],
+      "difficulty": "easy", "topic": "Marketing", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["register three team members"]
+    },
+    {
+      "id": "p3_q8", "part": 3, "section": "listening", "groupId": "g_p3_3",
+      "question": "When does the early-bird registration rate end?",
+      "options": ["Tomorrow", "This Friday", "Next Monday", "Next month"],
+      "difficulty": "easy", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["ends this Friday"]
+    },
+    {
+      "id": "p3_q9", "part": 3, "section": "listening", "groupId": "g_p3_3",
+      "question": "What is included in the registration fee?",
+      "options": ["Airport shuttle service", "One night at the hotel", "Lunch and morning refreshments", "Printed textbooks"],
+      "difficulty": "medium", "topic": "Hotel", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["lunch", "refreshments"]
+    },
+
+    {
+      "id": "p4_q1", "part": 4, "section": "listening", "groupId": "g_p4_1",
+      "question": "Where is Flight 408 heading?",
+      "options": ["Tokyo", "Osaka", "Seoul", "Singapore"],
+      "difficulty": "easy", "topic": "Travel", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["Osaka"]
+    },
+    {
+      "id": "p4_q2", "part": 4, "section": "listening", "groupId": "g_p4_1",
+      "question": "What has changed about the flight?",
+      "options": ["Both the departure time and gate", "Only the aircraft type", "Only the arrival terminal", "The flight has been canceled"],
+      "difficulty": "medium", "topic": "Travel", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["5:15 P.M.", "Gate 14"]
+    },
+    {
+      "id": "p4_q3", "part": 4, "section": "listening", "groupId": "g_p4_1",
+      "question": "Where should passengers with tight connections go?",
+      "options": ["To the baggage claim area", "To Gate 12", "To the customer service counter near the food court", "To the parking garage"],
+      "difficulty": "medium", "topic": "Travel", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["customer service counter"]
+    },
+    {
+      "id": "p4_q4", "part": 4, "section": "listening", "groupId": "g_p4_2",
+      "question": "What type of business is Marcus calling from?",
+      "options": ["A printing company", "A catering service", "A travel agency", "A hotel chain"],
+      "difficulty": "easy", "topic": "Restaurant", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["FreshBite Catering"]
+    },
+    {
+      "id": "p4_q5", "part": 4, "section": "listening", "groupId": "g_p4_2",
+      "question": "How many vegetarian meals are currently listed on the invoice?",
+      "options": ["Eight", "Ten", "Fifteen", "Eighty-five"],
+      "difficulty": "easy", "topic": "Restaurant", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["ten vegetarian entrees"]
+    },
+    {
+      "id": "p4_q6", "part": 4, "section": "listening", "groupId": "g_p4_2",
+      "question": "What does Marcus ask the listener to do before 4:00 P.M.?",
+      "options": ["Pay a deposit online", "Pick up the order", "Call back at extension 312", "Send a map of the venue"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["extension 312"]
+    },
+    {
+      "id": "p4_q7", "part": 4, "section": "listening", "groupId": "g_p4_3",
+      "question": "Who is the speaker most likely addressing?",
+      "options": ["New employees", "Tourists", "Building inspectors", "Shareholders"],
+      "difficulty": "easy", "topic": "Recruitment", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["first day", "orientation"]
+    },
+    {
+      "id": "p4_q8", "part": 4, "section": "listening", "groupId": "g_p4_3",
+      "question": "What should listeners have picked up at the reception desk?",
+      "options": ["Safety helmets", "A temporary security badge", "A company laptop", "Parking vouchers"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["temporary security badge"]
+    },
+    {
+      "id": "p4_q9", "part": 4, "section": "listening", "groupId": "g_p4_3",
+      "question": "When will official photo ID cards be ready?",
+      "options": ["This afternoon", "Tomorrow morning", "Next Monday", "Next month"],
+      "difficulty": "easy", "topic": "Recruitment", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["next Monday"]
+    },
+
+    {
+      "id": "p5_q1", "part": 5, "section": "reading", "groupId": null,
+      "question": "The accounting team must finish the audit ______ Friday afternoon.",
+      "options": ["by", "during", "since", "among"],
+      "difficulty": "easy", "topic": "Finance", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["by + deadline"]
+    },
+    {
+      "id": "p5_q2", "part": 5, "section": "reading", "groupId": null,
+      "question": "Ms. Tran spoke very ______ during the negotiation with our overseas supplier.",
+      "options": ["confident", "confidence", "confidently", "confide"],
+      "difficulty": "easy", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["adverb modifying verb"]
+    },
+    {
+      "id": "p5_q3", "part": 5, "section": "reading", "groupId": null,
+      "question": "All new hires are required to ______ the cybersecurity training session next week.",
+      "options": ["attend", "attendance", "attending", "attentive"],
+      "difficulty": "easy", "topic": "Technology", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["to + V1"]
+    },
+    {
+      "id": "p5_q4", "part": 5, "section": "reading", "groupId": null,
+      "question": "The marketing department decided to ______ the product launch until the packaging is ready.",
+      "options": ["postpone", "expand", "refund", "endorse"],
+      "difficulty": "easy", "topic": "Marketing", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["postpone"]
+    },
+    {
+      "id": "p5_q5", "part": 5, "section": "reading", "groupId": null,
+      "question": "______ heavy rain, the outdoor company banquet started on schedule.",
+      "options": ["Although", "Because", "Despite", "Unless"],
+      "difficulty": "medium", "topic": "Restaurant", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["Despite + noun phrase"]
+    },
+    {
+      "id": "p5_q6", "part": 5, "section": "reading", "groupId": null,
+      "question": "Customers who keep their original ______ may exchange defective items within 14 days.",
+      "options": ["receipt", "brochure", "itinerary", "slogan"],
+      "difficulty": "easy", "topic": "Shopping", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["receipt"]
+    },
+    {
+      "id": "p5_q7", "part": 5, "section": "reading", "groupId": null,
+      "question": "The newly upgraded software is fully ______ with both Windows and macOS devices.",
+      "options": ["compatible", "complimentary", "unanimous", "punctual"],
+      "difficulty": "medium", "topic": "Technology", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["compatible with"]
+    },
+    {
+      "id": "p5_q8", "part": 5, "section": "reading", "groupId": null,
+      "question": "If the train ______ on time, we will arrive at the conference hall before 9:00 A.M.",
+      "options": ["arrives", "arrived", "will arrive", "arriving"],
+      "difficulty": "easy", "topic": "Transportation", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["First conditional"]
+    },
+    {
+      "id": "p5_q9", "part": 5, "section": "reading", "groupId": null,
+      "question": "Please review the attached contract and return it with ______ signature.",
+      "options": ["you", "your", "yours", "yourself"],
+      "difficulty": "easy", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["possessive adjective"]
+    },
+    {
+      "id": "p5_q10", "part": 5, "section": "reading", "groupId": null,
+      "question": "Annual ______ grew by 15 percent after the company entered two new markets.",
+      "options": ["revenue", "luggage", "pedestrian", "gratuity"],
+      "difficulty": "easy", "topic": "Finance", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["revenue"]
+    },
+    {
+      "id": "p5_q11", "part": 5, "section": "reading", "groupId": null,
+      "question": "The board approved the hiring of five additional engineers to ______ the development team.",
+      "options": ["strength", "strong", "strengthen", "strongly"],
+      "difficulty": "medium", "topic": "Recruitment", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["strengthen (verb)"]
+    },
+    {
+      "id": "p5_q12", "part": 5, "section": "reading", "groupId": null,
+      "question": "Hotel guests are entitled to a ______ breakfast buffet every morning.",
+      "options": ["complimentary", "confidential", "defective", "temporary"],
+      "difficulty": "medium", "topic": "Hotel", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["complimentary"]
+    },
+    {
+      "id": "p5_q13", "part": 5, "section": "reading", "groupId": null,
+      "question": "The director sent a memo ______ employees about the updated travel reimbursement policy.",
+      "options": ["notify", "notifying", "notified", "notification"],
+      "difficulty": "medium", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["reduced relative clause"]
+    },
+    {
+      "id": "p5_q14", "part": 5, "section": "reading", "groupId": null,
+      "question": "Neither the regional manager ______ his assistant could attend Friday's briefing.",
+      "options": ["or", "and", "nor", "but"],
+      "difficulty": "easy", "topic": "Meeting", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["neither ... nor"]
+    },
+    {
+      "id": "p5_q15", "part": 5, "section": "reading", "groupId": null,
+      "question": "Because the airline lost his ______, Mr. Kim received a voucher for essential clothing.",
+      "options": ["luggage", "dividend", "consensus", "bandwidth"],
+      "difficulty": "easy", "topic": "Travel", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["luggage"]
+    },
+    {
+      "id": "p5_b101", "part": 5, "section": "reading", "groupId": null,
+      "question": "______ request will be sent to the personnel director once he returns from his business trip.",
+      "options": ["You", "Your", "Yours", "Yourselves"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["possessive adjective"]
+    },
+    {
+      "id": "p5_b102", "part": 5, "section": "reading", "groupId": null,
+      "question": "The company implemented a strict security measure to ______ the unauthorized use of the new equipment.",
+      "options": ["dispose", "prevent", "protect", "ignore"],
+      "difficulty": "easy", "topic": "Technology", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["prevent unauthorized use"]
+    },
+    {
+      "id": "p5_b103", "part": 5, "section": "reading", "groupId": null,
+      "question": "The organization experienced a ______ in the number of volunteers who took part in the charity event.",
+      "options": ["decrease", "decreases", "decreasingly", "decreased"],
+      "difficulty": "easy", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["a + singular noun"]
+    },
+    {
+      "id": "p5_b104", "part": 5, "section": "reading", "groupId": null,
+      "question": "Dr. Wilson will see you ______ 2 P.M. tomorrow.",
+      "options": ["in", "on", "as", "at"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["at + clock time"]
+    },
+    {
+      "id": "p5_b105", "part": 5, "section": "reading", "groupId": null,
+      "question": "Health Yoga has developed a more ______ way to lose weight that no one has ever imagined before.",
+      "options": ["effective", "effects", "effectively", "effect"],
+      "difficulty": "easy", "topic": "Marketing", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["a more + adj + noun"]
+    },
+    {
+      "id": "p5_b106", "part": 5, "section": "reading", "groupId": null,
+      "question": "At the weekly meetings, our CEO ______ emphasizes the importance of communication between employees.",
+      "options": ["finally", "frequently", "previously", "inadvertently"],
+      "difficulty": "easy", "topic": "Meeting", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["frequently"]
+    },
+    {
+      "id": "p5_b107", "part": 5, "section": "reading", "groupId": null,
+      "question": "Mr. Chang ______ the potential buyer to the facility while Ms. Law is away on business.",
+      "options": ["will escort", "escorted", "to escort", "is escorted"],
+      "difficulty": "medium", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["while + present -> future"]
+    },
+    {
+      "id": "p5_b108", "part": 5, "section": "reading", "groupId": null,
+      "question": "We are ______ that our customers will surely be satisfied with the measures we have taken.",
+      "options": ["hopeful", "impressive", "honorable", "cheerful"],
+      "difficulty": "medium", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["be hopeful that"]
+    },
+    {
+      "id": "p5_b109", "part": 5, "section": "reading", "groupId": null,
+      "question": "______ you give permission to use either your story or the photos taken during the interview, you will be paid $200.",
+      "options": ["As soon as", "Still", "Meanwhile", "For instance"],
+      "difficulty": "medium", "topic": "Marketing", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["As soon as + S + V"]
+    },
+    {
+      "id": "p5_b110", "part": 5, "section": "reading", "groupId": null,
+      "question": "Swimming pools at local hotels are ______ two meters deep.",
+      "options": ["normal", "normally", "normalize", "normalization"],
+      "difficulty": "easy", "topic": "Hotel", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["adverb before adjective"]
+    },
+    {
+      "id": "p5_b111", "part": 5, "section": "reading", "groupId": null,
+      "question": "Michael Johnson, the owner of the critically acclaimed Batali Bistro, is the ______ of this year's tasty food award.",
+      "options": ["recipient", "client", "member", "visitor"],
+      "difficulty": "medium", "topic": "Restaurant", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["recipient of an award"]
+    },
+    {
+      "id": "p5_b112", "part": 5, "section": "reading", "groupId": null,
+      "question": "According to Dr. Amaretti, even those ______ frequently work out can catch diseases.",
+      "options": ["what", "why", "who", "whose"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["those who"]
+    },
+    {
+      "id": "p5_b113", "part": 5, "section": "reading", "groupId": null,
+      "question": "If you are ______ in learning more about us, you are welcome to contact us 24/7.",
+      "options": ["interest", "interesting", "interested", "interests"],
+      "difficulty": "easy", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["be interested in"]
+    },
+    {
+      "id": "p5_b114", "part": 5, "section": "reading", "groupId": null,
+      "question": "CG Graphics has seen a remarkable sales increase heading ______ the third quarter.",
+      "options": ["during", "among", "into", "below"],
+      "difficulty": "medium", "topic": "Finance", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["head into"]
+    },
+    {
+      "id": "p5_b115", "part": 5, "section": "reading", "groupId": null,
+      "question": "Our insurance policy can provide emergency funds in case an unexpected financial crisis ______.",
+      "options": ["occur", "occurs", "had occurred", "occurring"],
+      "difficulty": "medium", "topic": "Finance", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["in case + present simple"]
+    },
+    {
+      "id": "p5_b116", "part": 5, "section": "reading", "groupId": null,
+      "question": "According to the regional meteorological office, last summer was the hottest ______ beginning weather observations there.",
+      "options": ["above", "past", "until", "since"],
+      "difficulty": "medium", "topic": "Travel", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["since + V-ing"]
+    },
+    {
+      "id": "p5_b117", "part": 5, "section": "reading", "groupId": null,
+      "question": "The gold medalist said he was greatly ______ to sing the national anthem at the awards ceremony.",
+      "options": ["honor", "honorable", "honors", "honored"],
+      "difficulty": "medium", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["be honored to V"]
+    },
+    {
+      "id": "p5_b118", "part": 5, "section": "reading", "groupId": null,
+      "question": "We ask you to contact the manufacturer ______ if you have any mechanical problems when using the machine.",
+      "options": ["extremely", "carefully", "directly", "largely"],
+      "difficulty": "easy", "topic": "Technology", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["contact directly"]
+    },
+    {
+      "id": "p5_b119", "part": 5, "section": "reading", "groupId": null,
+      "question": "With the updated tracking system, you can receive alerts ______ once your order has been shipped.",
+      "options": ["automate", "automatic", "automated", "automatically"],
+      "difficulty": "easy", "topic": "Shopping", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["adverb modifying verb"]
+    },
+    {
+      "id": "p5_b120", "part": 5, "section": "reading", "groupId": null,
+      "question": "The spacious conference room ______ the Adore Hotel provides a separate area for team meetings with full video capability.",
+      "options": ["along", "aside", "inside", "alone"],
+      "difficulty": "easy", "topic": "Hotel", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["inside + place"]
+    },
+    {
+      "id": "p5_b121", "part": 5, "section": "reading", "groupId": null,
+      "question": "The company developed a unique technique to prevent mobile phones from suffering ______ dust and water damage.",
+      "options": ["significant", "deep", "broken", "fragile"],
+      "difficulty": "medium", "topic": "Technology", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["significant damage"]
+    },
+    {
+      "id": "p5_b122", "part": 5, "section": "reading", "groupId": null,
+      "question": "By developing budget renovation ______, Space Interior Builders intends to regain its former status in the market.",
+      "options": ["projected", "projects", "projecting", "projectors"],
+      "difficulty": "medium", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["compound noun"]
+    },
+    {
+      "id": "p5_b123", "part": 5, "section": "reading", "groupId": null,
+      "question": "Only those who made a reservation beforehand are ______ in the seats near the window.",
+      "options": ["won", "shared", "permitted", "delighted"],
+      "difficulty": "medium", "topic": "Restaurant", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["be permitted"]
+    },
+    {
+      "id": "p5_b124", "part": 5, "section": "reading", "groupId": null,
+      "question": "Deli Food Mart has ______ to offer free delivery during the summer sale event.",
+      "options": ["promptly", "after", "promised", "due"],
+      "difficulty": "easy", "topic": "Shopping", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["has + V3", "promise to V"]
+    },
+    {
+      "id": "p5_b125", "part": 5, "section": "reading", "groupId": null,
+      "question": "______ the test results on your first day of work, you may be assigned a different task.",
+      "options": ["Since", "Depending on", "While", "In order for"],
+      "difficulty": "medium", "topic": "Recruitment", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["Depending on + noun phrase"]
+    },
+    {
+      "id": "p5_b126", "part": 5, "section": "reading", "groupId": null,
+      "question": "The LED used in communications devices has a tiny cell structure yet a ______ fast response time.",
+      "options": ["remark", "remarks", "remarking", "remarkably"],
+      "difficulty": "medium", "topic": "Technology", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["adv + adj + noun"]
+    },
+    {
+      "id": "p5_b127", "part": 5, "section": "reading", "groupId": null,
+      "question": "After working in show business for quite a long time, Mr. Sun ______ gained popularity.",
+      "options": ["meticulously", "eventually", "clearly", "already"],
+      "difficulty": "medium", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["eventually"]
+    },
+    {
+      "id": "p5_b128", "part": 5, "section": "reading", "groupId": null,
+      "question": "A recent study on the ______ of horses to read human emotions surprised many who had never shown any interest in the animals.",
+      "options": ["ability", "able", "abled", "ably"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["the + noun + of"]
+    },
+    {
+      "id": "p5_b129", "part": 5, "section": "reading", "groupId": null,
+      "question": "During the strategic meeting, the CEO ______ the importance of the successful launch of our new line of products.",
+      "options": ["reserved", "emphasized", "dominated", "released"],
+      "difficulty": "easy", "topic": "Meeting", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["emphasize the importance"]
+    },
+    {
+      "id": "p5_b130", "part": 5, "section": "reading", "groupId": null,
+      "question": "The company announced that the new building is currently in the final ______ of construction and will be open to the public next month.",
+      "options": ["range", "result", "stage", "exam"],
+      "difficulty": "easy", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["in the final stage"]
+    },
+
+    {
+      "id": "p6_q1", "part": 6, "section": "reading", "groupId": "g_p6_1",
+      "question": "Choose the best word for blank [1].",
+      "options": ["operate", "operates", "operating", "operational"],
+      "difficulty": "easy", "topic": "Transportation", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["will + V1"]
+    },
+    {
+      "id": "p6_q2", "part": 6, "section": "reading", "groupId": "g_p6_1",
+      "question": "Choose the best sentence for blank [2].",
+      "options": ["Employees who drive must park only in designated spaces.", "The cafeteria menu will feature vegetarian pasta on Tuesday.", "Please submit your vacation requests two months early.", "The annual sales conference has been moved to Tokyo."],
+      "difficulty": "medium", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["context sentence"]
+    },
+    {
+      "id": "p6_q3", "part": 6, "section": "reading", "groupId": "g_p6_1",
+      "question": "Choose the best word for blank [3].",
+      "options": ["cause", "result", "lead", "bring"],
+      "difficulty": "medium", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["result in"]
+    },
+    {
+      "id": "p6_q4", "part": 6, "section": "reading", "groupId": "g_p6_1",
+      "question": "Choose the best word for blank [4].",
+      "options": ["cooperate", "cooperative", "cooperation", "cooperatively"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["your + noun"]
+    },
+    {
+      "id": "p6_q5", "part": 6, "section": "reading", "groupId": "g_p6_2",
+      "question": "Choose the best word for blank [1].",
+      "options": ["extended", "extending", "extension", "extensively"],
+      "difficulty": "medium", "topic": "Shopping", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["extended warranty"]
+    },
+    {
+      "id": "p6_q6", "part": 6, "section": "reading", "groupId": "g_p6_2",
+      "question": "Choose the best word for blank [2].",
+      "options": ["order", "aisle", "wage", "detour"],
+      "difficulty": "easy", "topic": "Shopping", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["order number"]
+    },
+    {
+      "id": "p6_q7", "part": 6, "section": "reading", "groupId": "g_p6_2",
+      "question": "Choose the best sentence for blank [3].",
+      "options": ["Our store opens new branches every summer.", "No additional proof of purchase is required.", "Please turn off your monitor before leaving.", "Employees may park on the lower level."],
+      "difficulty": "medium", "topic": "Shopping", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["context sentence"]
+    },
+    {
+      "id": "p6_q8", "part": 6, "section": "reading", "groupId": "g_p6_2",
+      "question": "Choose the best word for blank [4].",
+      "options": ["from", "during", "between", "since"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["between ... and ..."]
+    },
+
+    {
+      "id": "p7_q1", "part": 7, "section": "reading", "groupId": "g_p7_1",
+      "question": "What is the main purpose of the notice?",
+      "options": ["To announce new library membership fees", "To inform patrons of longer summer weekday hours", "To advertise a job opening for librarians", "To cancel all weekend activities"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["extended operating hours"]
+    },
+    {
+      "id": "p7_q2", "part": 7, "section": "reading", "groupId": "g_p7_1",
+      "question": "Why will the quiet study wing be closed on July 10–11?",
+      "options": ["For book inventory", "For a private conference", "For air-conditioning maintenance", "For a public holiday"],
+      "difficulty": "easy", "topic": "Office", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["air-conditioning maintenance"]
+    },
+    {
+      "id": "p7_q3", "part": 7, "section": "reading", "groupId": "g_p7_1",
+      "question": "How far in advance can patrons reserve a private meeting booth?",
+      "options": ["Two days", "Five days", "Seven days", "Fourteen days"],
+      "difficulty": "easy", "topic": "Meeting", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["seven days in advance"]
+    },
+    {
+      "id": "p7_q4", "part": 7, "section": "reading", "groupId": "g_p7_2",
+      "question": "What is the total cost of the boxed lunches for 40 attendees (before delivery)?",
+      "options": ["$400", "$500", "$560", "$640"],
+      "difficulty": "medium", "topic": "Restaurant", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["40 * $14 = $560"]
+    },
+    {
+      "id": "p7_q5", "part": 7, "section": "reading", "groupId": "g_p7_2",
+      "question": "Based on Leo's reply, does Hannah's order qualify for free delivery?",
+      "options": ["Yes, because the total exceeds $500.", "No, because there are fewer than 50 attendees.", "No, because vegetarian meals cost extra.", "It is not mentioned."],
+      "difficulty": "medium", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["over $500"]
+    },
+    {
+      "id": "p7_q6", "part": 7, "section": "reading", "groupId": "g_p7_2",
+      "question": "By what date must Hannah confirm her selections?",
+      "options": ["March 4", "March 5", "March 13", "March 18"],
+      "difficulty": "easy", "topic": "Restaurant", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["by March 13"]
+    },
+    {
+      "id": "p7_q7", "part": 7, "section": "reading", "groupId": "g_p7_2",
+      "question": "Why does Hannah mention nut allergies?",
+      "options": ["To ask for a discount", "To request clear labeling on meals", "To cancel the salad option", "To change the event date"],
+      "difficulty": "easy", "topic": "Restaurant", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["avoid nut allergens"]
+    },
+    {
+      "id": "p7_q8", "part": 7, "section": "reading", "groupId": "g_p7_3",
+      "question": "What percentage of respondents preferred a hybrid schedule?",
+      "options": ["12 percent", "20 percent", "22 percent", "68 percent"],
+      "difficulty": "easy", "topic": "Business", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["68 percent"]
+    },
+    {
+      "id": "p7_q9", "part": 7, "section": "reading", "groupId": "g_p7_3",
+      "question": "What benefit did employers with flexible schedules report?",
+      "options": ["Higher office rent", "Lower employee turnover", "Longer commute times", "Fewer software licenses"],
+      "difficulty": "medium", "topic": "Recruitment", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["decrease in employee turnover"]
+    },
+    {
+      "id": "p7_q10", "part": 7, "section": "reading", "groupId": "g_p7_3",
+      "question": "What did managers say is needed to maintain clear team communication?",
+      "options": ["Longer working hours", "Daily printed memos", "Reliable video-conferencing software and weekly briefings", "Eliminating remote work completely"],
+      "difficulty": "medium", "topic": "Technology", "audioUrl": "", "transcript": "",
+      "reviewKeywords": ["video-conferencing software", "weekly briefings"]
+    }
+  ],
+  "answerKeys": {
+    "p1_q1": "A", "p1_q2": "B", "p1_q3": "C", "p1_q4": "A", "p1_q5": "B", "p1_q6": "B",
+    "p2_q1": "B", "p2_q2": "C", "p2_q3": "A", "p2_q4": "A", "p2_q5": "A",
+    "p2_q6": "B", "p2_q7": "D", "p2_q8": "A", "p2_q9": "A", "p2_q10": "A",
+    "p2_eb07": "B", "p2_eb08": "C", "p2_eb09": "B", "p2_eb10": "B", "p2_eb11": "A",
+    "p2_eb12": "C", "p2_eb13": "C", "p2_eb14": "B", "p2_eb15": "B", "p2_eb16": "A",
+    "p2_eb17": "C", "p2_eb18": "C", "p2_eb19": "A", "p2_eb20": "B", "p2_eb21": "C",
+    "p2_eb22": "C", "p2_eb23": "B", "p2_eb24": "A", "p2_eb25": "A", "p2_eb26": "C",
+    "p2_eb27": "C", "p2_eb28": "B", "p2_eb29": "A", "p2_eb30": "A", "p2_eb31": "A",
+    "p3_q1": "A", "p3_q2": "B", "p3_q3": "C", "p3_q4": "B", "p3_q5": "C",
+    "p3_q6": "B", "p3_q7": "B", "p3_q8": "B", "p3_q9": "C",
+    "p4_q1": "B", "p4_q2": "A", "p4_q3": "C", "p4_q4": "B", "p4_q5": "B",
+    "p4_q6": "C", "p4_q7": "A", "p4_q8": "B", "p4_q9": "C",
+    "p5_q1": "A", "p5_q2": "C", "p5_q3": "A", "p5_q4": "A", "p5_q5": "C",
+    "p5_q6": "A", "p5_q7": "A", "p5_q8": "A", "p5_q9": "B", "p5_q10": "A",
+    "p5_q11": "C", "p5_q12": "A", "p5_q13": "B", "p5_q14": "C", "p5_q15": "A",
+    "p5_b101": "B", "p5_b102": "B", "p5_b103": "A", "p5_b104": "D", "p5_b105": "A",
+    "p5_b106": "B", "p5_b107": "A", "p5_b108": "A", "p5_b109": "A", "p5_b110": "B",
+    "p5_b111": "A", "p5_b112": "C", "p5_b113": "C", "p5_b114": "C", "p5_b115": "B",
+    "p5_b116": "D", "p5_b117": "D", "p5_b118": "C", "p5_b119": "D", "p5_b120": "C",
+    "p5_b121": "A", "p5_b122": "B", "p5_b123": "C", "p5_b124": "C", "p5_b125": "B",
+    "p5_b126": "D", "p5_b127": "B", "p5_b128": "A", "p5_b129": "B", "p5_b130": "C",
+    "p6_q1": "A", "p6_q2": "A", "p6_q3": "B", "p6_q4": "C",
+    "p6_q5": "A", "p6_q6": "A", "p6_q7": "B", "p6_q8": "C",
+    "p7_q1": "B", "p7_q2": "C", "p7_q3": "C", "p7_q4": "C", "p7_q5": "A",
+    "p7_q6": "C", "p7_q7": "B", "p7_q8": "D", "p7_q9": "B", "p7_q10": "C"
+  },
+  "explanations": {
+    "p1_q1": {"correctReason": "Hình ảnh cho thấy một người phụ nữ đang ngồi gõ laptop tại bàn làm việc.", "wrongReasons": {"B": "Không có người đàn ông đang sơn tường.", "C": "Không có ghế xếp chồng ngoài trời.", "D": "Trên bàn có laptop và cốc nước, không hề trống."}, "grammarVocabNote": "Hiện tại tiếp diễn bị động/chủ động (is typing) thường dùng trong Part 1."},
+    "p1_q2": {"correctReason": "Bốn người đang ngồi họp quanh bàn hội nghị có bảng trình bày phía sau.", "wrongReasons": {"A": "Không có cảnh tàu chở hàng.", "C": "Không phải bối cảnh nhà bếp.", "D": "Không phải sân ga tàu điện ngầm."}, "grammarVocabNote": "be gathered around = tụ họp xung quanh."},
+    "p1_q3": {"correctReason": "Cốc và đĩa được bày gọn gàng trên mặt bàn.", "wrongReasons": {"A": "Không có sách trên sàn.", "B": "Không có máy bay.", "D": "Không có người đi xe đạp."}, "grammarVocabNote": "are arranged = được sắp xếp (trạng thái tĩnh)."},
+    "p1_q4": {"correctReason": "Hai chiếc vali được đặt cạnh ghế dài chờ ở sân bay/nhà ga.", "wrongReasons": {"B": "Không có tàu qua sông.", "C": "Không có công nhân sửa đèn giao thông.", "D": "Không có quầy thu ngân."}, "grammarVocabNote": "have been placed = đã được đặt ở đó."},
+    "p1_q5": {"correctReason": "Hai chiếc xe đang đỗ ngay phía trước cửa hàng.", "wrongReasons": {"A": "Không thấy kệ hàng trống.", "C": "Không có diễn giả đứng bục.", "D": "Không có cây chắn đường."}, "grammarVocabNote": "be parked = đang đỗ xe."},
+    "p1_q6": {"correctReason": "Nhiều thùng hàng được xếp trên các tầng kệ trong nhà kho.", "wrongReasons": {"A": "Không có tuyết.", "C": "Không có sân khấu/nhạc công.", "D": "Không có thuyền buồm."}, "grammarVocabNote": "be stacked on shelves = được xếp chồng lên kệ."},
+
+    "p2_q1": {"correctReason": "Câu hỏi bắt đầu bằng 'Where' (ở đâu) nên đáp án chỉ địa điểm 'In Conference Room A on the third floor.' là phù hợp nhất.", "wrongReasons": {"A": "Trả lời Yes/No không hợp với câu hỏi Wh-.", "C": "Chỉ thời lượng di chuyển.", "D": "Nói về lô hàng giao nhận, lạc đề."}, "grammarVocabNote": "Where -> trả lời bằng giới từ chỉ nơi chốn (in/at/on)."},
+    "p2_q2": {"correctReason": "Câu hỏi 'When' (khi nào đến hạn) khớp với mốc thời gian 'By the end of the week.'", "wrongReasons": {"A": "Trả lời lý do (Because).", "B": "Trả lời Yes/No không phù hợp.", "D": "Nói về phương tiện đi lại."}, "grammarVocabNote": "due = đến hạn; by + mốc thời gian = trước/tính đến."},
+    "p2_q3": {"correctReason": "'Who' hỏi người phụ trách -> 'Ms. Nguyen from the marketing team.'", "wrongReasons": {"B": "Chỉ địa điểm.", "C": "Trả lời Yes/No.", "D": "Nói về vé máy bay."}, "grammarVocabNote": "Who -> tên người, chức danh hoặc phòng ban."},
+    "p2_q4": {"correctReason": "'Why' hỏi lý do -> 'Because I had a dentist appointment.'", "wrongReasons": {"B": "Trả lời thời gian.", "C": "Đề nghị đặt đồ vật lên bàn.", "D": "Trả lời Yes/No về cà phê."}, "grammarVocabNote": "Why -> lý do (because / due to / to + V)."},
+    "p2_q5": {"correctReason": "Câu hỏi lựa chọn (drive OR take the train) -> chọn một phương án 'I'd rather take the express train.'", "wrongReasons": {"B": "Nói về khách sạn.", "C": "Trả lời Yes/No sai với câu hỏi lựa chọn.", "D": "Nói về mức lương theo giờ."}, "grammarVocabNote": "would rather + V1 = thích làm gì hơn."},
+    "p2_q6": {"correctReason": "'Could you confirm...?' là lời nhờ vả lịch sự -> 'Sure, I'll check the invoice right now.'", "wrongReasons": {"A": "Nói về bảo hành sản phẩm.", "C": "Nhắc đến một cô gái khác không liên quan.", "D": "Nói về giờ mở cửa."}, "grammarVocabNote": "invoice = hóa đơn yêu cầu thanh toán."},
+    "p2_q7": {"correctReason": "'Have you ... yet?' hỏi hoàn thành chưa -> 'Not yet, I'm waiting for the manager's approval.'", "wrongReasons": {"A": "Từ chối bữa trưa.", "B": "Trả lời mục đích.", "C": "Chỉ đường."}, "grammarVocabNote": "Not yet = chưa xong (rất hay gặp với thì hiện tại hoàn thành)."},
+    "p2_q8": {"correctReason": "'How much' hỏi giá -> 'About forty-five dollars each.'", "wrongReasons": {"B": "Nói về giờ đóng cửa.", "C": "Chỉ tần suất.", "D": "Trả lời Yes/No về thẻ tín dụng."}, "grammarVocabNote": "each = mỗi chiếc."},
+    "p2_q9": {"correctReason": "Câu hỏi phủ định 'Wasn't ... supposed to start at six?' -> xác nhận và giải thích 'Yes, we need to reschedule it for Thursday.'", "wrongReasons": {"B": "Nói về chất liệu.", "C": "Giới thiệu nơi làm việc.", "D": "Chỉ vị trí đồ vật."}, "grammarVocabNote": "be supposed to = dự kiến/được cho là; reschedule = đổi lịch."},
+    "p2_q10": {"correctReason": "'How are we getting...?' hỏi phương thức di chuyển -> 'I'll ask the concierge to call a cab.'", "wrongReasons": {"B": "Trả lời Yes/No về chuyến bay.", "C": "Nói về mật khẩu.", "D": "Trả lời lý do thực đơn thay đổi."}, "grammarVocabNote": "concierge = nhân viên hỗ trợ tại khách sạn."},
+    "p2_eb07": {"correctReason": "Câu hỏi 'Which shoes...?' → chọn 'The ones on this table.' (Những đôi trên bàn này).", "wrongReasons": {"A": "Không hợp nghĩa câu hỏi.", "C": "Nói về sơ yếu lý lịch, lạc đề."}, "grammarVocabNote": "Mẹo Ebook: Câu hỏi 'Which...' thường chọn 'The one / The ones...'."},
+    "p2_eb08": {"correctReason": "Câu hỏi lựa chọn (now OR when it's delivered) → chọn 1 trong 2 phương án: 'I'll pay now.'", "wrongReasons": {"A": "Nói về hương vị bánh (không hỏi vị).", "B": "Không hợp nghĩa."}, "grammarVocabNote": "Câu hỏi 'or' → chọn 1 trong 2 vế, Either, Neither hoặc phương án thứ 3."},
+    "p2_eb09": {"correctReason": "Giải thích gián tiếp lý do hôm nay Thomas làm ca khác: 'Someone from the day shift is out sick today.'", "wrongReasons": {"A": "Bẫy lặp từ 'work/working'.", "C": "Không hợp nghĩa."}, "grammarVocabNote": "Câu nâng cao 600+: chú ý bẫy lặp từ và nghĩa ngầm."},
+    "p2_eb10": {"correctReason": "Câu hỏi 'Who' → chọn chức vụ/người: 'One of our marketing assistants.'", "wrongReasons": {"A": "Trả lời cho How many.", "C": "Trả lời cho When."}, "grammarVocabNote": "Who → Tên người / Chức vụ / Phòng ban."},
+    "p2_eb11": {"correctReason": "Lời đề nghị lịch sự 'Could we...?' → đồng ý 'Sure, at what time?'", "wrongReasons": {"B": "Trả lời cho How many.", "C": "Không hợp nghĩa."}, "grammarVocabNote": "Could we/you...? → Sure / Certainly / No problem."},
+    "p2_eb12": {"correctReason": "Câu hỏi 'When' → chọn mốc thời gian 'This Friday.'", "wrongReasons": {"A": "Trả lời cho Why.", "B": "Câu hỏi Wh- không trả lời Yes/No."}, "grammarVocabNote": "When → Thứ / Ngày / Tháng / Before / As soon as."},
+    "p2_eb13": {"correctReason": "Paraphrase 'large' = 'expecting a big group of people' (chọn đơn lớn vì đón nhóm đông).", "wrongReasons": {"A": "Bẫy từ cùng chủ đề (catering ↔ meal).", "B": "Bẫy lặp từ 'order'."}, "grammarVocabNote": "Loại ngay đáp án lặp từ và từ cùng chủ đề."},
+    "p2_eb14": {"correctReason": "Câu hỏi 'How do I sign up...?' hỏi cách thức → 'You fill out a form online.'", "wrongReasons": {"A": "Không hợp nghĩa cách đăng ký.", "C": "Chỉ nơi chốn (Where)."}, "grammarVocabNote": "How → cách thức thực hiện (by V-ing / fill out a form)."},
+    "p2_eb15": {"correctReason": "Câu hỏi phủ định 'Didn't I submit...?' → xác nhận 'You did, last week.'", "wrongReasons": {"A": "Bẫy cùng chủ đề (online ↔ website).", "C": "Trả lời cho How much."}, "grammarVocabNote": "submit online ↔ website là bẫy cùng chủ đề."},
+    "p2_eb16": {"correctReason": "Trả lời gián tiếp chỉ nguồn thông tin: 'That information's in the event program.'", "wrongReasons": {"B": "Không hợp nghĩa.", "C": "Trả lời cho When."}, "grammarVocabNote": "Đáp án chỉ nguồn thông tin (program/email/schedule) rất hay đúng."},
+    "p2_eb17": {"correctReason": "Câu hỏi 'Where' → chỉ địa điểm 'There's one by the bus station.'", "wrongReasons": {"A": "Bẫy gần âm 'pharmacy' ↔ 'farmer'.", "B": "Trả lời cho When."}, "grammarVocabNote": "Cảnh giác bẫy phát âm gần giống pharmacy/farmer."},
+    "p2_eb18": {"correctReason": "Trả lời gián tiếp cho 'Why': 'Maria approved the budget.' (Maria đã duyệt ngân sách rồi).", "wrongReasons": {"A": "Không hợp nghĩa.", "B": "Bẫy lặp âm 'high' ↔ 'hi'."}, "grammarVocabNote": "high /haɪ/ ↔ hi /haɪ/ là bẫy đồng âm kinh điển."},
+    "p2_eb19": {"correctReason": "Trả lời gián tiếp 'chưa xem vì bận họp cả sáng': 'I've been in meetings all morning.'", "wrongReasons": {"B": "Bẫy lặp từ 'cover'.", "C": "Bẫy lặp âm 'book' ↔ 'booked'."}, "grammarVocabNote": "Loại lặp từ (cover) và lặp âm (book/booked)."},
+    "p2_eb20": {"correctReason": "Câu hỏi 'When' → mốc thời gian 'They'll be here tomorrow afternoon.'", "wrongReasons": {"A": "Không hợp nghĩa.", "C": "Không hợp nghĩa."}, "grammarVocabNote": "When → tomorrow afternoon."},
+    "p2_eb21": {"correctReason": "Câu hỏi lựa chọn (or) → chọn 1 phương án 'Take the morning flight.'", "wrongReasons": {"A": "Trả lời cho How long.", "B": "Bẫy lặp từ 'should'."}, "grammarVocabNote": "Loại bẫy lặp từ 'should'."},
+    "p2_eb22": {"correctReason": "Câu trần thuật phàn nàn về vết ố trên thảm → đáp lại hợp lý 'It's time to replace it anyway.'", "wrongReasons": {"A": "Bẫy cùng chủ đề khách sạn (room ↔ stay).", "B": "Không hợp nghĩa."}, "grammarVocabNote": "Câu trần thuật cần nghe hiểu bối cảnh."},
+    "p2_eb23": {"correctReason": "'Why don't we...?' là lời đề nghị → 'Sounds good to me.'", "wrongReasons": {"A": "Không hợp nghĩa.", "C": "Bẫy 'Because' và lặp âm 'fitness' ↔ 'fits'."}, "grammarVocabNote": "Why don't we / What about / Let's → Sounds good / That's a good idea."},
+    "p2_eb24": {"correctReason": "Hỏi tìm búa và đinh → chuyển sang bộ phận bảo trì 'I'll call maintenance.'", "wrongReasons": {"B": "Bẫy gần âm 'nails' ↔ 'e-mail'.", "C": "Trả lời cho Where."}, "grammarVocabNote": "nails ↔ e-mail là bẫy phát âm gần giống."},
+    "p2_eb25": {"correctReason": "Câu hỏi ẩn ý phòng nghỉ bừa bộn → đáp gián tiếp 'I noticed that it was messy, too.'", "wrongReasons": {"B": "Bẫy lặp từ 'break'.", "C": "Không hợp nghĩa."}, "grammarVocabNote": "Loại ngay bẫy lặp từ 'break'."},
+    "p2_eb26": {"correctReason": "Nghe tin mai giảm giá đồ điện tử → ngụ ý muốn mua máy mới: 'I have had this computer for a long time.'", "wrongReasons": {"A": "Bẫy lặp âm 'electronics' ↔ 'electricity'.", "B": "Bẫy lặp từ 'sale/sales'."}, "grammarVocabNote": "Loại bẫy lặp âm (electronics/electricity) và lặp từ (sale)."},
+    "p2_eb27": {"correctReason": "Câu hỏi 'Why' → lý do 'Because a machine is broken.'", "wrongReasons": {"A": "Không trả lời lý do.", "B": "Không trả lời lý do."}, "grammarVocabNote": "Why → Because... (khi đúng nghĩa)."},
+    "p2_eb28": {"correctReason": "Câu hỏi 'How' hỏi cách trưng bày sản phẩm → 'Please arrange them according to color.'", "wrongReasons": {"A": "Không hợp nghĩa.", "C": "Bẫy lặp âm 'products' ↔ 'production'."}, "grammarVocabNote": "Loại bẫy cùng gốc từ/âm products ↔ production."},
+    "p2_eb29": {"correctReason": "Câu hỏi 'Where' → địa điểm 'In the file cabinet.'", "wrongReasons": {"B": "Trả lời cho When.", "C": "Không hợp nghĩa."}, "grammarVocabNote": "Where → In the file cabinet."},
+    "p2_eb30": {"correctReason": "Hỏi ý kiến trang trí gương → khen gián tiếp 'You're a better decorator than I am.'", "wrongReasons": {"B": "Bẫy lặp từ 'think'.", "C": "Không hợp nghĩa."}, "grammarVocabNote": "Loại bẫy lặp từ 'think'."},
+    "p2_eb31": {"correctReason": "Câu hỏi đuôi (..., right?) xác nhận lịch hội nghị → 'Yes, here's the spreadsheet.'", "wrongReasons": {"B": "Trả lời cho When.", "C": "Trả lời cho How many."}, "grammarVocabNote": "Câu hỏi đuôi trả lời được bằng Yes/No."},
+
+    "p3_q1": {"correctReason": "Daniel nói: 'his morning flight was delayed. He won't arrive until noon.'", "wrongReasons": {"B": "Không nhắc đến việc bị ốm.", "C": "Không có lỗi máy chiếu.", "D": "Văn phòng không đóng cửa sớm."}, "grammarVocabNote": "flight delayed = chuyến bay bị hoãn."},
+    "p3_q2": {"correctReason": "Vì phòng B đã kín nên Daniel nói: 'Let's reserve the third-floor boardroom instead.'", "wrongReasons": {"A": "Conference Room B đã bị đặt cho buổi đào tạo HR.", "C": "Không đề cập quán cà phê.", "D": "Không họp ở khách sạn."}, "grammarVocabNote": "reserve ... instead = đặt ... thay thế."},
+    "p3_q3": {"correctReason": "Cuối đoạn hội thoại, người phụ nữ nói: 'I'll send the revised invitation right away.'", "wrongReasons": {"A": "Không có tiệc catering.", "B": "Không gọi hãng bay.", "D": "Không in tài liệu."}, "grammarVocabNote": "revised invitation = thư mời đã chỉnh sửa."},
+    "p3_q4": {"correctReason": "Người đàn ông nói: 'The color printer near accounting keeps showing a paper jam error.'", "wrongReasons": {"A": "Không nhắc đến Wi-Fi.", "C": "Phòng họp không bị khóa.", "D": "Không mất bảng tính."}, "grammarVocabNote": "paper jam = kẹt giấy."},
+    "p3_q5": {"correctReason": "Người đàn ông nói rõ: 'We need forty copies before the 3:00 P.M. briefing.'", "wrongReasons": {"A": "Sai số lượng.", "B": "Sai số lượng.", "D": "Sai số lượng."}, "grammarVocabNote": "briefing = buổi họp ngắn phổ biến thông tin."},
+    "p3_q6": {"correctReason": "Lisa gợi ý: 'you can send the job to the black-and-white photocopier on the fifth floor.'", "wrongReasons": {"A": "Không hoãn cuộc họp.", "C": "Không ra tiệm in ngoài.", "D": "Không nói gửi email slide."}, "grammarVocabNote": "in the meantime = trong lúc chờ đợi."},
+    "p3_q7": {"correctReason": "Người phụ nữ mở đầu: 'I'm calling to register three team members for next month's marketing summit.'", "wrongReasons": {"A": "Không đặt phòng ngủ.", "C": "Không xin hoàn tiền.", "D": "Không xin việc."}, "grammarVocabNote": "register for = đăng ký tham gia."},
+    "p3_q8": {"correctReason": "Người đàn ông nói: 'The early-bird rate ... ends this Friday.'", "wrongReasons": {"A": "Không phải ngày mai.", "C": "Không phải thứ Hai tới.", "D": "Không phải tháng tới."}, "grammarVocabNote": "early-bird rate = giá ưu đãi đăng ký sớm."},
+    "p3_q9": {"correctReason": "Anh ấy xác nhận: 'both lunch and morning refreshments are complimentary.'", "wrongReasons": {"A": "Không có xe đưa đón.", "B": "Không bao gồm đêm nghỉ khách sạn.", "D": "Chỉ có bản slide kỹ thuật số, không phải sách in."}, "grammarVocabNote": "complimentary = miễn phí, tặng kèm."},
+
+    "p4_q1": {"correctReason": "Thông báo nói: 'SkyLine Flight 408 to Osaka.'", "wrongReasons": {"A": "Không đi Tokyo.", "C": "Không đi Seoul.", "D": "Không đi Singapore."}, "grammarVocabNote": "Flight X to Y = chuyến bay X đi đến Y."},
+    "p4_q2": {"correctReason": "Giờ khởi hành đổi thành 5:15 P.M. và cổng đổi từ Gate 12 sang Gate 14.", "wrongReasons": {"B": "Không nói đổi loại máy bay.", "C": "Không nói nhà ga đến.", "D": "Chuyến bay chỉ bị hoãn, không bị hủy."}, "grammarVocabNote": "postponed = bị hoãn."},
+    "p4_q3": {"correctReason": "Thông báo mời hành khách có chuyến nối gấp đến 'the customer service counter next to the food court.'", "wrongReasons": {"A": "Không nhắc khu nhận hành lý.", "B": "Gate 12 là cổng cũ.", "D": "Không nhắc bãi đỗ xe."}, "grammarVocabNote": "tight connecting flights = chuyến nối chuyến gấp."},
+    "p4_q4": {"correctReason": "Marcus tự giới thiệu đến từ 'FreshBite Catering'.", "wrongReasons": {"A": "Không phải công ty in ấn.", "C": "Không phải đại lý du lịch.", "D": "Không phải chuỗi khách sạn."}, "grammarVocabNote": "catering = dịch vụ tiệc/suất ăn."},
+    "p4_q5": {"correctReason": "Marcus nói: 'Currently, we have ten vegetarian entrees listed on your invoice.'", "wrongReasons": {"A": "Sai con số.", "C": "Sai con số.", "D": "85 là tổng số khách."}, "grammarVocabNote": "headcount = tổng số người tham dự."},
+    "p4_q6": {"correctReason": "Cuối lời nhắn: 'Please call me back at extension 312 before 4:00 P.M. today.'", "wrongReasons": {"A": "Không yêu cầu đặt cọc online.", "B": "Không yêu cầu đến lấy.", "D": "Không xin bản đồ."}, "grammarVocabNote": "extension = số máy lẻ nội bộ."},
+    "p4_q7": {"correctReason": "Câu đầu: 'Welcome everyone to your first day at Northstar Logistics.'", "wrongReasons": {"B": "Không phải khách du lịch.", "C": "Không phải thanh tra.", "D": "Không phải cổ đông."}, "grammarVocabNote": "orientation = buổi định hướng nhân viên mới."},
+    "p4_q8": {"correctReason": "Người nói nhắc: 'make sure you have picked up your temporary security badge at the reception desk.'", "wrongReasons": {"A": "Không nhắc mũ bảo hộ.", "C": "Không nhắc laptop.", "D": "Không nhắc phiếu đỗ xe."}, "grammarVocabNote": "security badge = thẻ ra vào bảo mật."},
+    "p4_q9": {"correctReason": "Câu cuối: 'your official photo ID cards will be ready for pickup next Monday.'", "wrongReasons": {"A": "Sai thời điểm.", "B": "Sai thời điểm.", "D": "Sai thời điểm."}, "grammarVocabNote": "be ready for pickup = sẵn sàng để nhận."},
+
+    "p5_q1": {"correctReason": "'by + mốc thời gian' diễn tả hạn chót (trước hoặc muộn nhất là chiều thứ Sáu).", "wrongReasons": {"B": "'during' đi với khoảng thời gian.", "C": "'since' dùng với thì hoàn thành.", "D": "'among' dùng cho nơi chốn/nhóm."}, "grammarVocabNote": "finish by + deadline."},
+    "p5_q2": {"correctReason": "Cần trạng từ (adverb) 'confidently' để bổ nghĩa cho động từ 'spoke'.", "wrongReasons": {"A": "Tính từ không bổ nghĩa trực tiếp cho động từ thường.", "B": "Danh từ.", "D": "Động từ."}, "grammarVocabNote": "V + adv (spoke confidently)."},
+    "p5_q3": {"correctReason": "Sau 'required to' phải dùng động từ nguyên thể (V1) 'attend'.", "wrongReasons": {"B": "Danh từ.", "C": "Dạng V-ing.", "D": "Tính từ (chú tâm)."}, "grammarVocabNote": "be required to + V1."},
+    "p5_q4": {"correctReason": "'postpone' (hoãn lại) hợp nghĩa với vế 'until the packaging is ready'.", "wrongReasons": {"B": "expand = mở rộng.", "C": "refund = hoàn tiền.", "D": "endorse = chứng thực."}, "grammarVocabNote": "postpone the launch = hoãn ngày ra mắt."},
+    "p5_q5": {"correctReason": "'Despite' + cụm danh từ (heavy rain) diễn tả sự tương phản.", "wrongReasons": {"A": "'Although' phải đi với mệnh đề S+V.", "B": "'Because' mang nghĩa nguyên nhân.", "D": "'Unless' mang nghĩa điều kiện."}, "grammarVocabNote": "Despite / In spite of + Noun phrase."},
+    "p5_q6": {"correctReason": "'receipt' (biên lai mua hàng) là giấy tờ cần thiết để đổi hàng lỗi.", "wrongReasons": {"B": "brochure = tờ rơi.", "C": "itinerary = lịch trình.", "D": "slogan = khẩu hiệu."}, "grammarVocabNote": "keep your original receipt."},
+    "p5_q7": {"correctReason": "Cụm từ cố định 'be compatible with' = tương thích với.", "wrongReasons": {"B": "complimentary = miễn phí.", "C": "unanimous = nhất trí.", "D": "punctual = đúng giờ."}, "grammarVocabNote": "compatible with + OS/device."},
+    "p5_q8": {"correctReason": "Câu điều kiện loại 1: If + S + V(hiện tại đơn), S + will + V1.", "wrongReasons": {"B": "Quá khứ đơn sai cấu trúc.", "C": "Không dùng 'will' trong mệnh đề If loại 1.", "D": "V-ing thiếu động từ chính."}, "grammarVocabNote": "If the train arrives (chủ ngữ số ít)."},
+    "p5_q9": {"correctReason": "Trước danh từ 'signature' cần tính từ sở hữu 'your'.", "wrongReasons": {"A": "Đại từ chủ ngữ.", "C": "Đại từ sở hữu (không đứng trước N).", "D": "Đại từ phản thân."}, "grammarVocabNote": "your + noun."},
+    "p5_q10": {"correctReason": "'revenue' (doanh thu) phù hợp với ngữ cảnh tăng 15% khi mở rộng thị trường.", "wrongReasons": {"B": "luggage = hành lý.", "C": "pedestrian = người đi bộ.", "D": "gratuity = tiền tip."}, "grammarVocabNote": "annual revenue = doanh thu hàng năm."},
+    "p5_q11": {"correctReason": "Sau 'to' cần động từ nguyên thể 'strengthen' (củng cố, làm mạnh thêm).", "wrongReasons": {"A": "Danh từ.", "B": "Tính từ.", "D": "Trạng từ."}, "grammarVocabNote": "strength (N) -> strengthen (V)."},
+    "p5_q12": {"correctReason": "'complimentary breakfast' = bữa sáng miễn phí tặng kèm.", "wrongReasons": {"B": "confidential = bảo mật.", "C": "defective = bị lỗi.", "D": "temporary = tạm thời."}, "grammarVocabNote": "complimentary hay gặp ở chủ đề Hotel."},
+    "p5_q13": {"correctReason": "Rút gọn mệnh đề quan hệ mang nghĩa chủ động: 'a memo (which notifies) notifying employees'.", "wrongReasons": {"A": "Động từ nguyên mẫu không phù hợp.", "C": "Bị động sai nghĩa (memo chủ động thông báo).", "D": "Danh từ không nối trực tiếp được."}, "grammarVocabNote": "V-ing rút gọn mệnh đề quan hệ chủ động."},
+    "p5_q14": {"correctReason": "Cấu trúc tương quan 'Neither A nor B' (cả A lẫn B đều không).", "wrongReasons": {"A": "or đi với either.", "B": "and đi với both.", "D": "but không đi với neither."}, "grammarVocabNote": "neither ... nor ..."},
+    "p5_q15": {"correctReason": "'luggage' (hành lý) hợp nghĩa với 'airline lost' và 'clothing voucher'.", "wrongReasons": {"B": "dividend = cổ tức.", "C": "consensus = sự đồng thuận.", "D": "bandwidth = băng thông."}, "grammarVocabNote": "lose luggage = thất lạc hành lý."},
+    "p5_b101": {"correctReason": "Trước danh từ 'request' cần tính từ sở hữu 'Your'.", "wrongReasons": {"A": "Đại từ chủ ngữ.", "C": "Đại từ sở hữu không đứng trước N.", "D": "Đại từ phản thân."}, "grammarVocabNote": "Your + Noun."},
+    "p5_b102": {"correctReason": "'prevent' (ngăn chặn) hợp nghĩa với 'strict security measure' và 'unauthorized use'.", "wrongReasons": {"A": "dispose (of) = vứt bỏ.", "C": "protect = bảo vệ (không bảo vệ việc dùng trái phép).", "D": "ignore = phớt lờ."}, "grammarVocabNote": "prevent unauthorized use = ngăn chặn sử dụng trái phép."},
+    "p5_b103": {"correctReason": "Sau mạo từ 'a' và trước giới từ 'in' cần danh từ số ít 'decrease'.", "wrongReasons": {"B": "Danh từ số nhiều/động từ ngôi 3.", "C": "Trạng từ.", "D": "Tính từ/V-ed."}, "grammarVocabNote": "a decrease in = sự sụt giảm về."},
+    "p5_b104": {"correctReason": "Giới từ 'at' đi với mốc giờ cụ thể (at 2 P.M.).", "wrongReasons": {"A": "in dùng cho tháng/năm/buổi.", "B": "on dùng cho ngày/thứ.", "C": "as không chỉ giờ."}, "grammarVocabNote": "at + clock time."},
+    "p5_b105": {"correctReason": "Cấu trúc 'a more + Adj + Noun (way)' → cần tính từ 'effective'.", "wrongReasons": {"B": "Danh từ số nhiều.", "C": "Trạng từ không đứng trực tiếp bổ nghĩa cho danh từ 'way'.", "D": "Danh từ số ít."}, "grammarVocabNote": "a more effective way."},
+    "p5_b106": {"correctReason": "'frequently' (thường xuyên) hợp nghĩa với 'At the weekly meetings'.", "wrongReasons": {"A": "finally = cuối cùng.", "C": "previously = trước đây (không hợp hiện tại đơn).", "D": "inadvertently = vô tình."}, "grammarVocabNote": "frequently + Hiện tại đơn."},
+    "p5_b107": {"correctReason": "Mệnh đề 'while Ms. Law is away' nói về kế hoạch sắp tới + sau chỗ trống có tân ngữ 'the potential buyer' → chia Tương lai đơn chủ động 'will escort'.", "wrongReasons": {"B": "Quá khứ đơn không khớp với 'is away'.", "C": "Thiếu động từ chính chia thì.", "D": "Bị động sai vì có tân ngữ ngay sau."}, "grammarVocabNote": "escort someone to = hộ tống / dẫn ai tới."},
+    "p5_b108": {"correctReason": "'be hopeful that + S + V' = hy vọng rằng khách hàng sẽ hài lòng.", "wrongReasons": {"B": "impressive = ấn tượng.", "C": "honorable = đáng kính.", "D": "cheerful = vui vẻ."}, "grammarVocabNote": "be hopeful that..."},
+    "p5_b109": {"correctReason": "Cần liên từ nối hai mệnh đề S+V → 'As soon as' (ngay khi).", "wrongReasons": {"B": "Trạng từ, không nối 2 mệnh đề.", "C": "Trạng từ nối, cần dấu chấm/chấm phẩy.", "D": "Cụm trạng từ (ví dụ)."}, "grammarVocabNote": "As soon as + HTĐ, Tương lai đơn."},
+    "p5_b110": {"correctReason": "Cần trạng từ 'normally' đứng trước cụm tính từ 'two meters deep'.", "wrongReasons": {"A": "Tính từ.", "C": "Động từ.", "D": "Danh từ."}, "grammarVocabNote": "be + adv + measurement + adj."},
+    "p5_b111": {"correctReason": "'recipient of ... award' = người nhận giải thưởng.", "wrongReasons": {"B": "client = khách hàng.", "C": "member = thành viên.", "D": "visitor = khách tham quan."}, "grammarVocabNote": "award recipient = người nhận giải."},
+    "p5_b112": {"correctReason": "'those who + V' = những người mà (chỉ người, làm chủ ngữ mệnh đề quan hệ).", "wrongReasons": {"A": "what không làm đại từ quan hệ sau 'those'.", "B": "why chỉ lý do.", "D": "whose phải có danh từ theo sau."}, "grammarVocabNote": "those who = những người mà."},
+    "p5_b113": {"correctReason": "Cụm cố định 'be interested in + V-ing' = quan tâm đến việc gì.", "wrongReasons": {"A": "Danh từ/động từ.", "B": "interesting dùng mô tả sự vật thú vị.", "D": "Động từ ngôi 3/danh từ nhiều."}, "grammarVocabNote": "be interested in learning."},
+    "p5_b114": {"correctReason": "Cụm 'head into + giai đoạn/quý' = bước vào quý ba.", "wrongReasons": {"A": "during không đi với 'head'.", "B": "among = ở giữa nhiều đối tượng.", "D": "below = bên dưới."}, "grammarVocabNote": "heading into the third quarter."},
+    "p5_b115": {"correctReason": "Trong mệnh đề 'in case' (phòng trường hợp), dùng Hiện tại đơn; chủ ngữ số ít 'financial crisis' → 'occurs'.", "wrongReasons": {"A": "Sai chia số ít.", "C": "Quá khứ hoàn thành sai thì.", "D": "V-ing thiếu động từ chia thì."}, "grammarVocabNote": "in case + S + V(hiện tại đơn)."},
+    "p5_b116": {"correctReason": "'so sánh nhất + since + V-ing' = nóng nhất kể từ khi bắt đầu quan trắc thời tiết.", "wrongReasons": {"A": "above = ở trên.", "B": "past = quá/qua.", "C": "until = cho đến khi (sai nghĩa)."}, "grammarVocabNote": "the hottest since beginning..."},
+    "p5_b117": {"correctReason": "Cấu trúc 'be greatly honored to + V1' = rất vinh dự khi được làm gì.", "wrongReasons": {"A": "Danh từ/động từ.", "B": "honorable = đáng kính (chỉ phẩm chất).", "C": "Động từ ngôi 3/danh từ nhiều."}, "grammarVocabNote": "be honored to + V1."},
+    "p5_b118": {"correctReason": "'contact the manufacturer directly' = liên hệ trực tiếp với nhà sản xuất.", "wrongReasons": {"A": "extremely = cực kỳ.", "B": "carefully = cẩn thận.", "D": "largely = phần lớn."}, "grammarVocabNote": "contact someone directly."},
+    "p5_b119": {"correctReason": "Cần trạng từ 'automatically' bổ nghĩa cho động từ 'receive' (nhận thông báo một cách tự động).", "wrongReasons": {"A": "Động từ.", "B": "Tính từ.", "C": "Tính từ/V-ed."}, "grammarVocabNote": "receive alerts automatically."},
+    "p5_b120": {"correctReason": "'inside the Adore Hotel' = bên trong khách sạn Adore.", "wrongReasons": {"A": "along = dọc theo.", "B": "aside = sang một bên.", "D": "alone = một mình."}, "grammarVocabNote": "inside + building/place."},
+    "p5_b121": {"correctReason": "'significant damage' = hư hại đáng kể (cụm từ rất phổ biến trong TOEIC).", "wrongReasons": {"B": "deep không ghép tự nhiên với dust/water damage.", "C": "broken = bị vỡ.", "D": "fragile = dễ vỡ."}, "grammarVocabNote": "suffer significant damage."},
+    "p5_b122": {"correctReason": "Cụm danh từ 'budget renovation projects' (các dự án cải tạo tiết kiệm) làm tân ngữ của 'developing'.", "wrongReasons": {"A": "Tính từ/V-ed.", "C": "V-ing.", "D": "projectors = máy chiếu (sai nghĩa)."}, "grammarVocabNote": "renovation projects."},
+    "p5_b123": {"correctReason": "'be permitted' = được phép (chỉ những người đặt bàn trước mới được phép ngồi gần cửa sổ).", "wrongReasons": {"A": "won = chiến thắng.", "B": "shared = chia sẻ.", "D": "delighted = vui mừng."}, "grammarVocabNote": "be permitted = be allowed."},
+    "p5_b124": {"correctReason": "Sau 'has' cần phân từ V3 + hợp cấu trúc 'promise to + V1' → 'promised'.", "wrongReasons": {"A": "Trạng từ, thiếu V3.", "B": "Giới từ/liên từ.", "D": "Tính từ (cần 'is due to', không dùng 'has due to')."}, "grammarVocabNote": "has promised to offer."},
+    "p5_b125": {"correctReason": "'Depending on + cụm danh từ (the test results)' = Tùy thuộc vào kết quả bài kiểm tra.", "wrongReasons": {"A": "Since + S+V hoặc mốc thời gian.", "C": "While + S+V.", "D": "In order for + O + to V."}, "grammarVocabNote": "Depending on + Noun phrase."},
+    "p5_b126": {"correctReason": "Trước tính từ 'fast' cần trạng từ 'remarkably' (nhanh một cách đáng kinh ngạc).", "wrongReasons": {"A": "Danh từ/động từ.", "B": "Danh từ nhiều/động từ ngôi 3.", "C": "V-ing."}, "grammarVocabNote": "a + adv (remarkably) + adj (fast) + noun."},
+    "p5_b127": {"correctReason": "'eventually' (cuối cùng thì) khớp với vế 'After working ... for quite a long time'.", "wrongReasons": {"A": "meticulously = một cách tỉ mỉ.", "C": "clearly = rõ ràng.", "D": "already = đã rồi (không hợp ngữ cảnh kể quá trình dài)."}, "grammarVocabNote": "eventually gained popularity."},
+    "p5_b128": {"correctReason": "Sau mạo từ 'the' và trước 'of' cần danh từ 'ability' (khả năng).", "wrongReasons": {"B": "Tính từ.", "C": "Tính từ/dạng hiếm.", "D": "Trạng từ."}, "grammarVocabNote": "the ability of ... to V."},
+    "p5_b129": {"correctReason": "'emphasized the importance of' = nhấn mạnh tầm quan trọng của.", "wrongReasons": {"A": "reserved = đặt trước.", "C": "dominated = thống trị.", "D": "released = phát hành."}, "grammarVocabNote": "emphasize the importance of."},
+    "p5_b130": {"correctReason": "Cụm cố định 'in the final stage of construction' = ở giai đoạn cuối của quá trình xây dựng.", "wrongReasons": {"A": "range = phạm vi.", "B": "result = kết quả.", "D": "exam = kỳ thi."}, "grammarVocabNote": "in the final stage of..."},
+
+    "p6_q1": {"correctReason": "Sau trợ động từ khuyết thiếu 'will' là động từ nguyên thể 'operate'.", "wrongReasons": {"B": "Chia ngôi 3 số ít sai sau 'will'.", "C": "Dạng V-ing sai.", "D": "Tính từ sai."}, "grammarVocabNote": "will + V1 (bare infinitive)."},
+    "p6_q2": {"correctReason": "Đoạn văn nói về việc đỗ xe trong thời gian sửa bãi West Garage, nên câu hướng dẫn đỗ đúng vị trí là mạch lạc nhất.", "wrongReasons": {"B": "Nói về căng tin, lạc đề.", "C": "Nói về nghỉ phép, lạc đề.", "D": "Nói về hội nghị Tokyo, lạc đề."}, "grammarVocabNote": "Chọn câu chèn bám sát chủ đề đoạn văn."},
+    "p6_q3": {"correctReason": "Cụm động từ 'result in + V-ing/N' = dẫn đến hậu quả gì.", "wrongReasons": {"A": "cause không đi với 'in'.", "C": "lead đi với 'to'.", "D": "bring đi với 'about'."}, "grammarVocabNote": "result in = dẫn đến."},
+    "p6_q4": {"correctReason": "Sau tính từ sở hữu 'your' cần danh từ 'cooperation'.", "wrongReasons": {"A": "Động từ.", "B": "Tính từ.", "D": "Trạng từ."}, "grammarVocabNote": "We appreciate your cooperation."},
+    "p6_q5": {"correctReason": "'extended two-year warranty' = bảo hành mở rộng 2 năm.", "wrongReasons": {"B": "Chủ động không hợp nghĩa.", "C": "Danh từ không đứng trước cụm tính từ này.", "D": "Trạng từ sai."}, "grammarVocabNote": "extended warranty = bảo hành gia hạn/mở rộng."},
+    "p6_q6": {"correctReason": "'order number' = mã đơn hàng dùng để tra cứu bảo hành.", "wrongReasons": {"B": "aisle = lối đi.", "C": "wage = tiền lương.", "D": "detour = đường vòng."}, "grammarVocabNote": "original order number."},
+    "p6_q7": {"correctReason": "Câu trước yêu cầu cung cấp mã đơn hàng, nên câu 'Không cần thêm bằng chứng mua hàng nào khác.' nối ý rất tự nhiên.", "wrongReasons": {"A": "Nói về mở chi nhánh.", "C": "Nói về tắt màn hình.", "D": "Nói về bãi đỗ xe."}, "grammarVocabNote": "proof of purchase = bằng chứng mua hàng."},
+    "p6_q8": {"correctReason": "Cấu trúc 'between X and Y' khớp với 'Monday and Friday'.", "wrongReasons": {"A": "'from' phải đi với 'to'.", "B": "'during' không dùng với cấu trúc 'and'.", "D": "'since' chỉ mốc bắt đầu."}, "grammarVocabNote": "between ... and ..."},
+
+    "p7_q1": {"correctReason": "Thông báo nhấn mạnh việc kéo dài giờ mở cửa mùa hè từ thứ Hai đến thứ Năm đến 9:30 P.M.", "wrongReasons": {"A": "Không nhắc tăng phí.", "C": "Không tuyển dụng.", "D": "Giờ cuối tuần không đổi."}, "grammarVocabNote": "Effective June 1 = có hiệu lực từ 1/6."},
+    "p7_q2": {"correctReason": "Đoạn 2 nêu rõ: 'closed on July 10–11 for air-conditioning maintenance.'", "wrongReasons": {"A": "Không kiểm kê sách.", "B": "Không có hội nghị.", "D": "Không phải ngày lễ."}, "grammarVocabNote": "maintenance = bảo trì."},
+    "p7_q3": {"correctReason": "Câu cuối ghi: 'reserve private meeting booths online up to seven days in advance.'", "wrongReasons": {"A": "Sai số ngày.", "B": "Sai số ngày.", "D": "Sai số ngày."}, "grammarVocabNote": "in advance = trước."},
+    "p7_q4": {"correctReason": "40 suất × $14/suất = $560.", "wrongReasons": {"A": "Tính sai.", "B": "Tính sai.", "D": "Tính sai."}, "grammarVocabNote": "Câu hỏi kết hợp thông tin từ 2 email (Cross-reference)."},
+    "p7_q5": {"correctReason": "Tổng đơn là $560 > $500 nên đủ điều kiện giao hàng miễn phí theo email của Leo.", "wrongReasons": {"B": "Điều kiện dựa trên giá trị đơn, không phải số người.", "C": "Không nhắc món chay đắt hơn.", "D": "Có đề cập rõ trong email 2."}, "grammarVocabNote": "Orders over $500 qualify for free delivery."},
+    "p7_q6": {"correctReason": "Leo yêu cầu: 'Please confirm your selections by March 13.'", "wrongReasons": {"A": "Ngày gửi email 1.", "B": "Ngày gửi email 2.", "D": "Ngày diễn ra workshop."}, "grammarVocabNote": "confirm by = xác nhận trước hạn."},
+    "p7_q7": {"correctReason": "Để đảm bảo nhà bếp dán nhãn rõ ràng tránh dị ứng hạt ('label all meals clearly to avoid nut allergens').", "wrongReasons": {"A": "Không xin giảm giá.", "C": "Không hủy salad.", "D": "Không đổi ngày."}, "grammarVocabNote": "allergic to = dị ứng với."},
+    "p7_q8": {"correctReason": "Bài viết nêu: '68 percent of respondents prefer a hybrid work schedule.'", "wrongReasons": {"A": "12% chọn làm full-time tại văn phòng.", "B": "20% chọn làm hoàn toàn từ xa.", "C": "22% là mức giảm tỷ lệ nghỉ việc."}, "grammarVocabNote": "respondent = người trả lời khảo sát."},
+    "p7_q9": {"correctReason": "Nêu rõ: 'a 22 percent decrease in employee turnover.'", "wrongReasons": {"A": "Không nhắc tiền thuê.", "C": "Không nhắc thời gian đi lại.", "D": "Không nhắc giảm giấy phép phần mềm."}, "grammarVocabNote": "turnover = tỷ lệ nhân viên nghỉ việc / luân chuyển."},
+    "p7_q10": {"correctReason": "Câu cuối bài viết chỉ rõ: 'investing in reliable video-conferencing software and structured weekly briefings.'", "wrongReasons": {"A": "Không khuyên tăng giờ làm.", "B": "Không nhắc memo giấy.", "D": "Không đề xuất bỏ làm từ xa."}, "grammarVocabNote": "structured = có cấu trúc rõ ràng."}
+  }
+}
