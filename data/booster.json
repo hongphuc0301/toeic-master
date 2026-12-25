@@ -87,7 +87,15 @@
     {"id":"d9","topic":"Recruitment","sentence":"Shortlisted applicants will be invited for an interview next week.","blanks":["Shortlisted","applicants","interview"],"vi":"Các ứng viên trong danh sách rút gọn sẽ được mời phỏng vấn tuần tới."},
     {"id":"d10","topic":"Marketing","sentence":"The new advertising campaign boosted brand awareness nationwide.","blanks":["campaign","boosted","awareness"],"vi":"Chiến dịch quảng cáo mới đã nâng cao nhận diện thương hiệu toàn quốc."},
     {"id":"d11","topic":"Business","sentence":"Both companies agreed to negotiate a long-term supply contract.","blanks":["agreed","negotiate","contract"],"vi":"Cả hai công ty đồng ý đàm phán một hợp đồng cung ứng dài hạn."},
-    {"id":"d12","topic":"Restaurant","sentence":"We hired a catering service for the annual awards banquet.","blanks":["catering","annual","banquet"],"vi":"Chúng tôi thuê dịch vụ tiệc cho bữa tiệc trao giải thường niên."}
+    {"id":"d12","topic":"Restaurant","sentence":"We hired a catering service for the annual awards banquet.","blanks":["catering","annual","banquet"],"vi":"Chúng tôi thuê dịch vụ tiệc cho bữa tiệc trao giải thường niên."},
+    {"id":"d13","topic":"Finance","sentence":"The auditor noticed a minor discrepancy on the quarterly earnings statement.","blanks":["auditor","discrepancy","quarterly"],"vi":"Kiểm toán viên nhận thấy một sai lệch nhỏ trên báo cáo lợi nhuận hàng quý."},
+    {"id":"d14","topic":"Office","sentence":"Please attach all pertinent receipts before submitting your reimbursement claim.","blanks":["pertinent","receipts","reimbursement"],"vi":"Vui lòng đính kèm mọi biên lai liên quan trước khi nộp yêu cầu hoàn chi phí."},
+    {"id":"d15","topic":"Meeting","sentence":"The committee distributed a tentative schedule for next month's conference.","blanks":["committee","tentative","conference"],"vi":"Ủy ban đã gửi lịch trình dự kiến cho hội nghị tháng tới."},
+    {"id":"d16","topic":"Logistics","sentence":"We paid an extra fee to expedite the overseas shipment through customs.","blanks":["expedite","overseas","customs"],"vi":"Chúng tôi trả thêm phí để đẩy nhanh lô hàng quốc tế qua hải quan."},
+    {"id":"d17","topic":"Business","sentence":"Late invoice payments will incur a two percent monthly penalty.","blanks":["invoice","incur","penalty"],"vi":"Thanh toán hóa đơn trễ sẽ chịu mức phạt hai phần trăm mỗi tháng."},
+    {"id":"d18","topic":"Recruitment","sentence":"All candidates should be proficient in spreadsheet modeling and reporting.","blanks":["candidates","proficient","reporting"],"vi":"Tất cả ứng viên cần thành thạo lập mô hình bảng tính và báo cáo."},
+    {"id":"d19","topic":"Travel","sentence":"Motorists are advised to take a detour due to severe highway congestion.","blanks":["detour","severe","congestion"],"vi":"Người lái xe được khuyên đi đường vòng do tắc nghẽn cao tốc nghiêm trọng."},
+    {"id":"d20","topic":"Customer Service","sentence":"Should you require further assistance, please dial extension two hundred five.","blanks":["require","assistance","extension"],"vi":"Nếu quý khách cần hỗ trợ thêm, vui lòng bấm số máy lẻ 205."}
   ],
   "collocations": [
     {"id":"c1","phrase":"comply with","blankSentence":"All branches must comply ______ safety regulations.","missing":"with","distractors":["to","for","on"],"meaning":"tuân thủ (quy định)","topic":"Business"},

@@ -33,6 +33,8 @@
     vocabProgress: {},
     grammarMastered: [],
     boosterStats: { paraphraseRounds: 0, minimalCorrect: 0, dictationDone: [], collocationCorrect: 0 },
+    dailyLog: {},
+    goal: { targetScore: 750, examDate: '' },
     streak: { count: 0, lastStudyDate: null },
     history: [],
     activePractice: null,
@@ -394,8 +396,21 @@
     }
     p.lastReviewed = Date.now();
     state.vocabProgress[id] = p;
+    logDaily('flashcards', 1);
     saveState();
     touchStreak();
+  }
+
+  function getTodayLog() {
+    const k = todayStr();
+    if (!state.dailyLog || typeof state.dailyLog !== 'object') state.dailyLog = {};
+    if (!state.dailyLog[k]) state.dailyLog[k] = { flashcards: 0, booster: 0, exams: 0 };
+    return state.dailyLog[k];
+  }
+
+  function logDaily(field, amount = 1) {
+    const log = getTodayLog();
+    log[field] = (log[field] || 0) + amount;
   }
 
   function statusBadgeHTML(status) {
@@ -595,6 +610,7 @@
     state.history.unshift(record);
     if (session.mode === 'practice') state.activePractice = null;
     if (session.mode === 'fulltest') state.activeFullTest = null;
+    logDaily('exams', 1);
     saveState();
     touchStreak();
     selectedResultId = record.id;
@@ -1172,7 +1188,128 @@
         </tr>`;
     }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center;">Tuyệt vời! Bạn đã thuộc toàn bộ từ vựng.</td></tr>';
 
+    renderDailyPlan();
+    renderGoalTracker();
     drawAllCharts();
+  }
+
+  function renderDailyPlan() {
+    const wrap = $('#dashDailyPlan');
+    const badge = $('#dailyPlanBadge');
+    if (!wrap) return;
+    const log = getTodayLog();
+    const tasks = [
+      {
+        title: 'Ôn 10 thẻ Flashcards (SM-2)',
+        cur: Math.min(10, log.flashcards || 0),
+        target: 10,
+        unit: 'thẻ',
+        goto: 'flashcards',
+        cta: 'Học ngay'
+      },
+      {
+        title: 'Luyện 3 lượt TOEIC Booster / Ngữ pháp',
+        cur: Math.min(3, log.booster || 0),
+        target: 3,
+        unit: 'lượt',
+        goto: 'booster',
+        cta: 'Vào Booster'
+      },
+      {
+        title: 'Hoàn thành 1 bài Practice / Đề ETS',
+        cur: Math.min(1, log.exams || 0),
+        target: 1,
+        unit: 'bài',
+        goto: 'ets2022',
+        cta: 'Làm đề'
+      }
+    ];
+
+    const doneCount = tasks.filter((t) => t.cur >= t.target).length;
+    if (badge) {
+      badge.textContent = `${doneCount} / ${tasks.length} hoàn thành`;
+      badge.className = `badge ${doneCount === tasks.length ? 'badge-mastered' : doneCount > 0 ? 'badge-learning' : ''}`;
+    }
+
+    wrap.innerHTML = `<div class="daily-task-list">${tasks.map((t) => {
+      const isDone = t.cur >= t.target;
+      const pct = Math.round((t.cur / t.target) * 100);
+      return `
+        <div class="daily-task ${isDone ? 'done' : ''}">
+          <div class="daily-task-left">
+            <span class="daily-check">${isDone ? '✓' : '○'}</span>
+            <div class="daily-task-info">
+              <div class="daily-task-title">${esc(t.title)}</div>
+              <div class="daily-task-sub">Tiến độ hôm nay: <strong>${t.cur}/${t.target}</strong> ${t.unit}</div>
+              <div class="daily-mini-bar"><div class="daily-mini-fill" style="width:${pct}%;"></div></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm ${isDone ? 'btn-ghost' : 'btn-primary-soft'}" data-goto="${t.goto}">
+            ${isDone ? 'Ôn thêm' : t.cta}
+          </button>
+        </div>`;
+    }).join('')}</div>`;
+  }
+
+  function renderGoalTracker() {
+    const wrap = $('#dashGoalTracker');
+    if (!wrap) return;
+    const goal = state.goal || { targetScore: 750, examDate: '' };
+    const target = Number(goal.targetScore) || 750;
+    const scored = state.history.filter((h) => h.totalScore !== null);
+    const best = scored.length ? Math.max(...scored.map((h) => h.totalScore)) : 0;
+    const latest = scored.length ? scored[0].totalScore : null;
+    const pct = Math.min(100, Math.round((best / target) * 100));
+    const gap = Math.max(0, target - best);
+
+    let countdownHtml = `<div class="goal-countdown-pill ready">Chưa đặt ngày thi</div>`;
+    if (goal.examDate) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const targetDate = new Date(goal.examDate + 'T00:00:00');
+      const diffDays = Math.ceil((targetDate - now) / 86400000);
+      if (diffDays > 0) {
+        countdownHtml = `<div class="goal-countdown-pill">⏳ Còn <strong>${diffDays} ngày</strong><div class="small" style="font-weight:500;">${targetDate.toLocaleDateString('vi-VN')}</div></div>`;
+      } else if (diffDays === 0) {
+        countdownHtml = `<div class="goal-countdown-pill" style="background:var(--success-soft);color:var(--success);">🎯 Hôm nay thi! Chúc tự tin!</div>`;
+      } else {
+        countdownHtml = `<div class="goal-countdown-pill ready">Đã qua ngày thi (${Math.abs(diffDays)} ngày)</div>`;
+      }
+    }
+
+    // Find weakest Part across all history
+    const agg = {};
+    for (let p = 1; p <= 7; p++) agg[p] = { c: 0, t: 0 };
+    state.history.forEach((h) => {
+      Object.entries(h.partBreakdown || {}).forEach(([p, b]) => {
+        if (agg[p]) { agg[p].c += b.correct; agg[p].t += b.total; }
+      });
+    });
+    const ranked = Object.entries(agg)
+      .filter(([, v]) => v.t > 0)
+      .map(([p, v]) => ({ part: Number(p), acc: Math.round((v.c / v.t) * 100), total: v.t }))
+      .sort((a, b) => a.acc - b.acc);
+    const weakTip = ranked.length
+      ? `<strong>Ưu tiên tuần này:</strong> Cải thiện <strong>${PART_INFO[ranked[0].part].name}</strong> (độ chính xác tích lũy <strong>${ranked[0].acc}%</strong> qua ${ranked[0].total} câu).`
+      : `<strong>Gợi ý khởi đầu:</strong> Hãy làm thử 1 bài <em>Practice Test</em> hoặc 1 đề <em>ETS 2022</em> để hệ thống phân tích Part yếu nhất giúp bạn.`;
+
+    wrap.innerHTML = `
+      <div class="goal-hero-row">
+        <div>
+          <div class="small muted">Điểm TOEIC mục tiêu</div>
+          <div class="goal-score-big">${target} <span class="small muted" style="font-weight:600;">/ 990</span></div>
+        </div>
+        ${countdownHtml}
+      </div>
+      <div class="goal-progress-wrap">
+        <div class="goal-progress-meta">
+          <span>Cao nhất: <strong>${best || '—'}</strong>${latest !== null ? ` · Gần nhất: <strong>${latest}</strong>` : ''}</span>
+          <span>${best >= target ? '🎉 Đã đạt mục tiêu!' : `Còn thiếu <strong>${gap} điểm</strong> (${pct}%)`}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+      </div>
+      <div class="goal-weak-tip">${weakTip}</div>
+    `;
   }
 
   // --- Lightweight Offline Canvas Charts ---
@@ -1651,6 +1788,8 @@
       b.onclick = () => {
         const [k, letter] = b.dataset.gramQuiz.split(':');
         gramQuizState[k] = letter;
+        logDaily('booster', 1);
+        saveState();
         touchStreak();
         renderGrammarView();
       };
@@ -1801,6 +1940,7 @@
           ppMatchState.selectedLeft = null;
           if (ppMatchState.matchedIds.length === ppMatchState.left.length) {
             stats.paraphraseRounds += 1;
+            logDaily('booster', 1);
             saveState();
             touchStreak();
             showToast('🎉 Hoàn thành bộ ghép cặp Paraphrase!', 'success');
@@ -1901,6 +2041,7 @@
           q.picked = b.dataset.mpPick;
           if (q.picked === q.targetSide) {
             stats.minimalCorrect += 1;
+            logDaily('booster', 1);
             saveState();
             touchStreak();
           }
@@ -2025,6 +2166,7 @@
       }
       if (allOk) {
         if (!stats.dictationDone.includes(item.id)) stats.dictationDone.push(item.id);
+        logDaily('booster', 1);
         saveState();
         touchStreak();
         showToast('✓ Chính xác 100%! Rất tốt!', 'success');
@@ -2120,6 +2262,7 @@
         collQuizPicked = b.dataset.collPick;
         if (collQuizPicked === cur.missing) {
           stats.collocationCorrect += 1;
+          logDaily('booster', 1);
           saveState();
           touchStreak();
         }
@@ -2568,7 +2711,104 @@
     const pdfSrcBase = etsPdfBlobUrl || getEtsPdfPath(testNum);
     const firstPart = etsPartOf(qNums[0] || 1);
 
+    let reviewViewMode = 'omr'; // 'omr' (graded OMR sheet) | 'list' (notes & list)
     let filterMode = 'all';
+
+    const buildGradedOmrHtml = () => {
+      const qSet = new Set(qNums);
+      const isTwoCol = window.innerWidth > 480;
+      const partsHtml = ETS_PART_RANGES.map((r) => {
+        const partQs = [];
+        for (let q = r.start; q <= r.end; q++) {
+          if (!qSet.has(q)) continue;
+          const uAns = record.answers[q] || '';
+          const kAns = (keys && keys[q]) || '';
+          const st = !uAns ? 'blank' : (kAns ? (uAns === kAns ? 'correct' : 'wrong') : 'blank');
+          if (filterMode === 'wrong' && st !== 'wrong') continue;
+          if (filterMode === 'blank' && st !== 'blank') continue;
+          if (filterMode === 'flagged' && !flaggedSet.has(q)) continue;
+          partQs.push(q);
+        }
+        if (!partQs.length) return '';
+        const isPart2 = r.part === 2;
+        const pCorrect = partQs.filter((q) => record.answers[q] && keys && record.answers[q] === keys[q]).length;
+
+        const buildRow = (q, localIdx) => {
+          const uAns = record.answers[q] || '';
+          const kAns = (keys && keys[q]) || '';
+          const st = !uAns ? 'blank' : (kAns ? (uAns === kAns ? 'correct' : 'wrong') : 'blank');
+          const bandAlt = Math.floor(localIdx / 5) % 2 === 1 ? ' omr-band-alt' : '';
+          const groupEnd = (localIdx + 1) % 5 === 0 ? ' omr-group-end' : '';
+          const bubbles = LETTERS.map((l) => {
+            if (isPart2 && l === 'D') return `<span class="omr-bubble omr-bubble-na" aria-hidden="true">·</span>`;
+            let cls = 'omr-bubble';
+            if (uAns === l && kAns === l) cls += ' omr-correct';
+            else if (uAns === l && kAns && uAns !== kAns) cls += ' omr-wrong';
+            else if (kAns === l && uAns !== kAns) cls += ' omr-key-hint';
+            else if (uAns === l) cls += ' selected';
+            return `<span class="${cls}" title="Câu ${q} · ${l}">${l}</span>`;
+          }).join('');
+          const mark = st === 'correct'
+            ? '<span class="omr-status-mark ok" title="Đúng">✓</span>'
+            : st === 'wrong'
+              ? '<span class="omr-status-mark bad" title="Sai">✕</span>'
+              : '<span class="omr-status-mark blank" title="Bỏ trống">–</span>';
+          return `
+            <div class="ets-row omr-row${bandAlt}${groupEnd}">
+              <button type="button" class="ets-qnum omr-qnum omr-qnum-btn" data-rev-jump-part="${r.part}" title="Nhảy tới trang PDF Part ${r.part}">${q}</button>
+              <div class="omr-bubbles">${bubbles}</div>
+              ${mark}
+            </div>`;
+        };
+
+        let body = '';
+        if (isTwoCol && partQs.length >= 6) {
+          const half = Math.ceil(partQs.length / 2);
+          body = `
+            <div class="omr-columns omr-two-col">
+              <div class="omr-col">
+                <div class="omr-col-head"><span>#</span><div class="omr-col-letters"><span>A</span><span>B</span><span>C</span><span>${isPart2 ? '' : 'D'}</span></div><span></span></div>
+                ${partQs.slice(0, half).map((q, idx) => buildRow(q, idx)).join('')}
+              </div>
+              <div class="omr-col">
+                <div class="omr-col-head"><span>#</span><div class="omr-col-letters"><span>A</span><span>B</span><span>C</span><span>${isPart2 ? '' : 'D'}</span></div><span></span></div>
+                ${partQs.slice(half).map((q, idx) => buildRow(q, idx + half)).join('')}
+              </div>
+            </div>`;
+        } else {
+          body = `
+            <div class="omr-columns omr-one-col">
+              <div class="omr-col">
+                <div class="omr-col-head"><span>#</span><div class="omr-col-letters"><span>A</span><span>B</span><span>C</span><span>${isPart2 ? '' : 'D'}</span></div><span></span></div>
+                ${partQs.map((q, idx) => buildRow(q, idx)).join('')}
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="omr-part-block">
+            <div class="ets-part-divider omr-part-bar">
+              <span>PART ${r.part} · ${r.label.replace(/^Part \d+:\s*/i, '')}</span>
+              <span class="omr-part-progress">Đúng ${pCorrect}/${partQs.length}</span>
+            </div>
+            ${body}
+          </div>`;
+      }).filter(Boolean).join('');
+
+      if (!partsHtml) return '<div class="empty-state">Không có câu nào khớp bộ lọc này.</div>';
+      return `
+        <div class="omr-sheet-paper">
+          <div class="omr-paper-header">
+            <div class="omr-brand-tag">PHIẾU ĐÃ CHẤM ĐIỂM · Bấm số câu để mở trang PDF</div>
+            <div class="omr-review-legend">
+              <span class="omr-dot-leg ok"><i></i> Bạn chọn đúng</span>
+              <span class="omr-dot-leg bad"><i></i> Bạn chọn sai</span>
+              <span class="omr-dot-leg key"><i></i> Đáp án đúng</span>
+            </div>
+          </div>
+          ${partsHtml}
+        </div>`;
+    };
 
     const buildReviewList = () => {
       const items = qNums.map((q) => {
@@ -2621,12 +2861,16 @@
         <div class="ets-pdf-pane" id="etsReviewPdfPane"></div>
         <div class="ets-sheet-pane">
           <div class="ets-sheet-tabs">
+            <button type="button" class="ets-tab-btn active" data-ets-rev-view="omr">📝 Tờ phiếu OMR</button>
+            <button type="button" class="ets-tab-btn" data-ets-rev-view="list">📋 Danh sách &amp; Ghi chú</button>
+          </div>
+          <div class="ets-sheet-tabs" style="background:var(--surface);">
             <button type="button" class="ets-tab-btn active" data-ets-rev-filter="all">Tất cả (${qNums.length})</button>
             <button type="button" class="ets-tab-btn" data-ets-rev-filter="wrong">Sai (${record.summary.wrong})</button>
             <button type="button" class="ets-tab-btn" data-ets-rev-filter="blank">Trống (${record.summary.blank})</button>
             <button type="button" class="ets-tab-btn" data-ets-rev-filter="flagged">🚩 (${flaggedSet.size})</button>
           </div>
-          <div class="ets-sheet-scroll" id="etsReviewList">${buildReviewList()}</div>
+          <div class="ets-sheet-scroll" id="etsReviewList">${buildGradedOmrHtml()}</div>
         </div>
       </div>
     `;
@@ -2651,16 +2895,28 @@
     };
     bindReviewItems();
 
+    const refreshReviewBody = () => {
+      const listEl = $('#etsReviewList', pane);
+      if (listEl) {
+        listEl.innerHTML = reviewViewMode === 'omr' ? buildGradedOmrHtml() : buildReviewList();
+        listEl.scrollTop = 0;
+        bindReviewItems();
+      }
+    };
+
+    $$('[data-ets-rev-view]', pane).forEach((btn) => {
+      btn.onclick = () => {
+        reviewViewMode = btn.dataset.etsRevView;
+        $$('[data-ets-rev-view]', pane).forEach((b) => b.classList.toggle('active', b === btn));
+        refreshReviewBody();
+      };
+    });
+
     $$('[data-ets-rev-filter]', pane).forEach((btn) => {
       btn.onclick = () => {
         filterMode = btn.dataset.etsRevFilter;
         $$('[data-ets-rev-filter]', pane).forEach((b) => b.classList.toggle('active', b === btn));
-        const listEl = $('#etsReviewList', pane);
-        if (listEl) {
-          listEl.innerHTML = buildReviewList();
-          listEl.scrollTop = 0;
-          bindReviewItems();
-        }
+        refreshReviewBody();
       };
     });
 
@@ -2984,6 +3240,7 @@
 
     state.history.unshift(record);
     state.activeEts = null;
+    logDaily('exams', 1);
     saveState();
     touchStreak();
     clearEtsTimer();
@@ -2994,30 +3251,116 @@
   function buildEtsSheetHtml(s) {
     const qSet = new Set(getSessionQuestionNumbers(s));
     const ranges = ETS_PART_RANGES.filter((r) => r.section === s.tab);
-    return ranges.map((r) => {
+    const isTwoCol = s.sheetCols ? s.sheetCols === 2 : window.innerWidth > 480;
+    const sectionTitle = s.tab === 'listening' ? 'LISTENING COMPREHENSION (1–100)' : 'READING COMPREHENSION (101–200)';
+    const tabQs = Array.from(qSet).filter((q) => (s.tab === 'listening' ? q <= 100 : q >= 101));
+    const tabAnswered = tabQs.filter((q) => Boolean(s.answers[q])).length;
+
+    const headerHtml = `
+      <div class="omr-paper-header">
+        <div class="omr-paper-title-row">
+          <div>
+            <div class="omr-brand-tag">TOEIC® PRACTICE ANSWER SHEET</div>
+            <div class="omr-section-title">${sectionTitle}</div>
+          </div>
+          <div class="omr-header-actions">
+            <span class="omr-live-count" id="omrTabCount">${tabAnswered}/${tabQs.length}</span>
+            <button type="button" class="btn btn-sm btn-secondary omr-col-toggle" id="btnOmrColToggle" title="Đổi bố cục 1 cột / 2 cột như tờ thi thật">
+              ${isTwoCol ? '▤ 2 cột' : '☰ 1 cột'}
+            </button>
+          </div>
+        </div>
+        <div class="omr-instructions">
+          <span class="omr-sample-bubble filled"></span> Tô chọn đáp án · Bấm lại để tẩy · Part 2 chỉ có A–C
+        </div>
+      </div>`;
+
+    const partsHtml = ranges.map((r) => {
       const partQs = [];
       for (let q = r.start; q <= r.end; q++) {
         if (qSet.has(q)) partQs.push(q);
       }
       if (!partQs.length) return '';
-      let rows = `<div class="ets-part-divider">${r.label}</div>`;
-      for (const q of partQs) {
+      const partDone = partQs.filter((q) => Boolean(s.answers[q])).length;
+      const isPart2 = r.part === 2;
+
+      const buildRow = (q, localIdx) => {
         const picked = s.answers[q] || '';
         const isFlag = s.flagged.includes(q);
-        rows += `
-          <div class="ets-row">
-            <span class="ets-qnum">${q}</span>
-            ${LETTERS.map((l) => `<button class="ets-opt ${picked === l ? 'selected' : ''}" data-ets-pick="${q}:${l}">${l}</button>`).join('')}
-            <button class="ets-flag ${isFlag ? 'flagged' : ''}" data-ets-flag="${q}" title="Đánh dấu xem lại">🚩</button>
+        const bandAlt = Math.floor(localIdx / 5) % 2 === 1 ? ' omr-band-alt' : '';
+        const groupEnd = (localIdx + 1) % 5 === 0 ? ' omr-group-end' : '';
+        const answeredCls = picked ? ' is-answered' : '';
+        const bubbles = LETTERS.map((l) => {
+          if (isPart2 && l === 'D') {
+            return `<span class="omr-bubble omr-bubble-na" aria-hidden="true">·</span>`;
+          }
+          return `<button type="button" class="ets-opt omr-bubble ${picked === l ? 'selected' : ''}" data-ets-pick="${q}:${l}" aria-label="Câu ${q} đáp án ${l}">${l}</button>`;
+        }).join('');
+
+        return `
+          <div class="ets-row omr-row${bandAlt}${groupEnd}${answeredCls}" data-omr-part="${r.part}">
+            <span class="ets-qnum omr-qnum" title="Câu ${q}">${q}</span>
+            <div class="omr-bubbles">${bubbles}</div>
+            <button type="button" class="ets-flag omr-flag ${isFlag ? 'flagged' : ''}" data-ets-flag="${q}" title="Đánh dấu xem lại">⚑</button>
+          </div>`;
+      };
+
+      let gridBody = '';
+      if (isTwoCol && partQs.length >= 6) {
+        const half = Math.ceil(partQs.length / 2);
+        const leftQs = partQs.slice(0, half);
+        const rightQs = partQs.slice(half);
+        gridBody = `
+          <div class="omr-columns omr-two-col">
+            <div class="omr-col">
+              <div class="omr-col-head"><span>#</span><div class="omr-col-letters"><span>A</span><span>B</span><span>C</span><span>${isPart2 ? '' : 'D'}</span></div><span></span></div>
+              ${leftQs.map((q, idx) => buildRow(q, idx)).join('')}
+            </div>
+            <div class="omr-col">
+              <div class="omr-col-head"><span>#</span><div class="omr-col-letters"><span>A</span><span>B</span><span>C</span><span>${isPart2 ? '' : 'D'}</span></div><span></span></div>
+              ${rightQs.map((q, idx) => buildRow(q, idx + half)).join('')}
+            </div>
+          </div>`;
+      } else {
+        gridBody = `
+          <div class="omr-columns omr-one-col">
+            <div class="omr-col">
+              <div class="omr-col-head"><span>#</span><div class="omr-col-letters"><span>A</span><span>B</span><span>C</span><span>${isPart2 ? '' : 'D'}</span></div><span></span></div>
+              ${partQs.map((q, idx) => buildRow(q, idx)).join('')}
+            </div>
           </div>`;
       }
-      return rows;
+
+      return `
+        <div class="omr-part-block" data-omr-part-block="${r.part}">
+          <div class="ets-part-divider omr-part-bar">
+            <span>PART ${r.part} · ${r.label.replace(/^Part \d+:\s*/i, '')}${isPart2 ? ' (A–C)' : ''}</span>
+            <span class="omr-part-progress" data-omr-part-count="${r.part}">${partDone}/${partQs.length}</span>
+          </div>
+          ${gridBody}
+        </div>`;
     }).join('');
+
+    return `<div class="omr-sheet-paper">${headerHtml}${partsHtml}</div>`;
   }
 
   function bindEtsSheetEvents(runner, s) {
     const qSet = new Set(getSessionQuestionNumbers(s));
     const totalQ = qSet.size;
+    const colToggle = $('#btnOmrColToggle', runner);
+    if (colToggle) {
+      colToggle.onclick = () => {
+        const cur = s.sheetCols ? s.sheetCols === 2 : window.innerWidth > 480;
+        s.sheetCols = cur ? 1 : 2;
+        saveState();
+        const scrollEl = $('#etsSheetScroll', runner);
+        if (scrollEl) {
+          scrollEl.innerHTML = buildEtsSheetHtml(s);
+          bindEtsSheetEvents(runner, s);
+        }
+      };
+    }
+
     $$('[data-ets-pick]', runner).forEach((b) => {
       b.onclick = () => {
         const [qStr, letter] = b.dataset.etsPick.split(':');
@@ -3026,10 +3369,30 @@
         saveState();
         // Fast DOM update without reloading PDF or audio player
         const row = b.closest('.ets-row');
-        $$('.ets-opt', row).forEach((ob) => ob.classList.toggle('selected', ob.dataset.etsPick === `${q}:${s.answers[q]}`));
+        if (row) {
+          row.classList.toggle('is-answered', Boolean(s.answers[q]));
+          $$('.ets-opt', row).forEach((ob) => ob.classList.toggle('selected', ob.dataset.etsPick === `${q}:${s.answers[q]}`));
+        }
         const answeredInScope = Object.keys(s.answers).filter((k) => qSet.has(Number(k))).length;
         const countEl = $('.exam-topbar .exam-meta strong', runner);
         if (countEl) countEl.textContent = `${answeredInScope}/${totalQ}`;
+
+        // Update section & per-part live counters
+        const tabQs = Array.from(qSet).filter((n) => (s.tab === 'listening' ? n <= 100 : n >= 101));
+        const tabDone = tabQs.filter((n) => Boolean(s.answers[n])).length;
+        const tabCountEl = $('#omrTabCount', runner);
+        if (tabCountEl) tabCountEl.textContent = `${tabDone}/${tabQs.length}`;
+
+        const part = etsPartOf(q);
+        const partRange = ETS_PART_RANGES.find((r) => r.part === part);
+        if (partRange) {
+          let pTot = 0, pDone = 0;
+          for (let n = partRange.start; n <= partRange.end; n++) {
+            if (qSet.has(n)) { pTot++; if (s.answers[n]) pDone++; }
+          }
+          const pCountEl = runner.querySelector(`[data-omr-part-count="${part}"]`);
+          if (pCountEl) pCountEl.textContent = `${pDone}/${pTot}`;
+        }
       };
     });
 
@@ -3584,10 +3947,33 @@
       }
     });
 
-    // Mobile sidebar
-    $('#btnOpenSidebar').onclick = () => { $('#sidebar').classList.add('open'); $('#sidebarBackdrop').classList.add('open'); };
-    $('#btnCloseSidebar').onclick = () => { $('#sidebar').classList.remove('open'); $('#sidebarBackdrop').classList.remove('open'); };
-    $('#sidebarBackdrop').onclick = () => { $('#sidebar').classList.remove('open'); $('#sidebarBackdrop').classList.remove('open'); };
+    // Sidebar open/close (works on both Desktop collapse & Mobile drawer)
+    const toggleDesktopOrMobileSidebar = () => {
+      if (window.innerWidth > 960) {
+        const shell = $('.app-shell');
+        if (shell) shell.classList.toggle('sidebar-collapsed');
+        setTimeout(() => drawAllCharts(), 260);
+      } else {
+        const isOpen = $('#sidebar').classList.toggle('open');
+        $('#sidebarBackdrop').classList.toggle('open', isOpen);
+      }
+    };
+    const closeSidebar = () => {
+      if (window.innerWidth > 960) {
+        const shell = $('.app-shell');
+        if (shell) shell.classList.add('sidebar-collapsed');
+        setTimeout(() => drawAllCharts(), 260);
+      } else {
+        $('#sidebar').classList.remove('open');
+        $('#sidebarBackdrop').classList.remove('open');
+      }
+    };
+    $('#btnOpenSidebar').onclick = toggleDesktopOrMobileSidebar;
+    $('#btnCloseSidebar').onclick = closeSidebar;
+    $('#sidebarBackdrop').onclick = () => {
+      $('#sidebar').classList.remove('open');
+      $('#sidebarBackdrop').classList.remove('open');
+    };
 
     // Theme
     $('#btnThemeToggle').onclick = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
@@ -3739,6 +4125,34 @@
     // Full Test
     $('#btnStartFullTest').onclick = startFullTest;
     $('#btnResumeFullTest').onclick = () => renderFullTestView();
+
+    // Goal & Exam Countdown Modal
+    const btnEditGoal = $('#btnEditGoal');
+    if (btnEditGoal) {
+      btnEditGoal.onclick = () => {
+        const g = state.goal || { targetScore: 750, examDate: '' };
+        $('#inpGoalScore').value = g.targetScore || 750;
+        $('#inpGoalDate').value = g.examDate || '';
+        $('#goalModal').classList.remove('hidden');
+      };
+    }
+    $$('[data-goal-preset]').forEach((b) => {
+      b.onclick = () => { $('#inpGoalScore').value = b.dataset.goalPreset; };
+    });
+    const btnGoalCancel = $('#btnGoalCancel');
+    if (btnGoalCancel) btnGoalCancel.onclick = () => $('#goalModal').classList.add('hidden');
+    const btnGoalSave = $('#btnGoalSave');
+    if (btnGoalSave) {
+      btnGoalSave.onclick = () => {
+        const score = Math.max(450, Math.min(990, Math.round((Number($('#inpGoalScore').value) || 750) / 5) * 5));
+        const examDate = $('#inpGoalDate').value || '';
+        state.goal = { targetScore: score, examDate };
+        saveState();
+        $('#goalModal').classList.add('hidden');
+        renderGoalTracker();
+        showToast(`Đã lưu mục tiêu ${score}/990!`, 'success');
+      };
+    }
 
     // ETS 2022 PDF selector & Answer Key Modal
     const inpEtsPdf = $('#inpEtsPdf');
