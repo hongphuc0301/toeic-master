@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
-  <link rel="stylesheet" href="style.css?v=17" />
+  <link rel="stylesheet" href="style.css?v=18" />
 </head>
 <body>
   <div class="app-shell">
@@ -262,7 +262,15 @@
                   <div class="fc-pos" id="fcPos">Noun</div>
                   <div class="fc-audio-row">
                     <button class="btn btn-sm btn-primary-soft" id="btnFcSpeak" type="button">🔊 Nghe phát âm</button>
+                    <div class="accent-pill-group fc-accent-bar" id="fcAccentBar" role="group" aria-label="Chọn giọng đọc TOEIC">
+                      <button type="button" class="accent-pill" data-accent-pick="en-US" title="Anh – Mỹ (US)">🇺🇸 US</button>
+                      <button type="button" class="accent-pill" data-accent-pick="en-GB" title="Anh – Anh (UK)">🇬🇧 UK</button>
+                      <button type="button" class="accent-pill" data-accent-pick="en-AU" title="Anh – Úc (AU)">🇦🇺 AU</button>
+                      <button type="button" class="accent-pill" data-accent-pick="en-CA" title="Anh – Canada (CA)">🇨🇦 CA</button>
+                      <button type="button" class="accent-pill" data-accent-pick="random" title="Trộn ngẫu nhiên 4 giọng TOEIC">🎲 4 giọng</button>
+                    </div>
                   </div>
+                  <div class="accent-live-row small muted hidden" id="fcAccentLive"></div>
                   <div class="fc-hint">Chạm vào thẻ (hoặc Space) để lật · Vuốt trái/phải đổi thẻ</div>
                 </div>
                 <div class="flashcard-face flashcard-back">
@@ -545,6 +553,23 @@
               </div>
               <div class="setting-row">
                 <div>
+                  <strong>Giọng đọc chuẩn TOEIC (4 vùng miền)</strong>
+                  <p class="small muted">Luyện phản xạ 4 giọng thi thật: Anh-Mỹ, Anh-Anh, Anh-Úc, Anh-Canada (hoặc trộn ngẫu nhiên).</p>
+                  <p class="small muted" id="voiceAvailabilityHint" style="margin-top:4px;"></p>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+                  <select id="selSpeechAccent" class="select select-sm">
+                    <option value="en-US">🇺🇸 Anh – Mỹ (US)</option>
+                    <option value="en-GB">🇬🇧 Anh – Anh (UK)</option>
+                    <option value="en-AU">🇦🇺 Anh – Úc (AU)</option>
+                    <option value="en-CA">🇨🇦 Anh – Canada (CA)</option>
+                    <option value="random">🎲 Ngẫu nhiên 4 giọng</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnTestAccent">🔊 Nghe thử</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
                   <strong>Hiển thị Transcript khi luyện Listening</strong>
                   <p class="small muted">Cho phép mở lời thoại khi làm Practice Test (Full Test luôn ẩn đến khi nộp bài).</p>
                 </div>
@@ -810,6 +835,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="app.js?v=13" defer></script>
+  <script src="app.js?v=15" defer></script>
 </body>
 </html>

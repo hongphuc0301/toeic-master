@@ -473,7 +473,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .flashcard-wrapper {
   width: 100%;
   max-width: 620px;
-  height: 360px;
+  height: 400px;
   perspective: 1200px;
   cursor: pointer;
   outline: none;
@@ -520,11 +520,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .fav-btn { margin-left: auto; font-size: 1.25rem; border: none; background: transparent; }
 .fav-btn.is-fav { color: #f59e0b; }
 
-.fc-word { font-size: 2.35rem; font-weight: 800; color: var(--primary); margin-top: 16px; }
+.fc-word { font-size: 2.35rem; font-weight: 800; color: var(--primary); margin-top: 12px; }
 .fc-ipa { font-size: 1.1rem; color: var(--text-muted); margin-top: 4px; font-family: "Segoe UI", sans-serif; }
-.fc-pos { font-size: 0.9rem; font-weight: 600; margin-top: 6px; color: var(--text); }
-.fc-audio-row { margin-top: 16px; }
-.fc-hint { position: absolute; bottom: 16px; font-size: 0.8rem; color: var(--text-muted); }
+.fc-pos { font-size: 0.9rem; font-weight: 600; margin-top: 4px; color: var(--text); }
+.fc-hint { position: absolute; bottom: 14px; font-size: 0.8rem; color: var(--text-muted); }
 
 .fc-meaning { font-size: 1.7rem; font-weight: 800; color: var(--text); margin-bottom: 16px; }
 .fc-example-box {
@@ -864,9 +863,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .ets-audio-bar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -874,12 +872,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 10px 14px;
   margin-bottom: 12px;
 }
+.ets-audio-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
 .ets-audio-left {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  flex: 1 1 220px;
+  flex: 1 1 200px;
 }
 .ets-audio-name {
   font-size: 0.84rem;
@@ -892,19 +896,171 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ets-audio-player {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex: 2 1 340px;
+  gap: 6px;
+  flex: 2 1 380px;
   min-width: 0;
+  flex-wrap: wrap;
 }
 .ets-audio-player audio {
-  flex: 1;
-  min-width: 180px;
+  flex: 1 1 190px;
+  min-width: 170px;
   height: 36px;
+}
+.ets-seek-btn {
+  padding: 5px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .ets-audio-speed {
   width: 78px;
   padding: 6px 8px;
   font-size: 0.82rem;
+}
+.ets-audio-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.ets-ab-group, .ets-bm-add-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ets-tools-label {
+  font-weight: 600;
+  margin-right: 2px;
+}
+.ets-ab-btn {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.ets-ab-btn.is-set {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+  font-weight: 700;
+}
+.ets-ab-clear {
+  padding: 4px 8px;
+  font-size: 0.8rem;
+}
+.ets-bm-input {
+  width: 195px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  height: 32px;
+}
+.ets-bookmark-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+.ets-bm-empty code {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.76rem;
+}
+.ets-bm-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 0.78rem;
+}
+.ets-bm-jump {
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  padding: 4px 8px 4px 10px;
+  cursor: pointer;
+  font-size: inherit;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ets-bm-jump:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.ets-bm-del {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.ets-bm-del:hover {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--danger);
+}
+
+/* 4 TOEIC Accents Switcher (US / UK / AU / CA / Random) */
+.fc-audio-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.accent-pill-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+}
+.accent-pill {
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.accent-pill:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.accent-pill.active {
+  background: var(--primary);
+  color: #fff;
+}
+.accent-inline-select {
+  width: auto;
+  min-width: 96px;
+}
+.accent-live-badge {
+  font-size: 0.76rem;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.accent-live-row {
+  margin-top: 6px;
+  font-size: 0.78rem;
 }
 
 .ets-split {
@@ -1354,7 +1510,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .hero-banner { flex-direction: column; text-align: center; padding: 22px 18px; }
   .hero-actions { justify-content: center; }
-  .flashcard-wrapper { height: 320px; }
+  .flashcard-wrapper { height: 380px; }
   .fc-word { font-size: 1.85rem; }
   .srs-buttons { grid-template-columns: repeat(2, 1fr); }
   .badge-sample { display: none; }
@@ -1736,7 +1892,7 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
   .booster-tabbar .btn, .gram-tabs .btn { flex: 0 0 auto; white-space: nowrap; }
 
   /* iPad Portrait Flashcard comfort */
-  .flashcard-wrapper { max-width: 640px; height: 370px; }
+  .flashcard-wrapper { max-width: 640px; height: 400px; }
 }
 
 /* Phone (<= 640px) fine-tuning */
@@ -1751,8 +1907,8 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
   .filter-group .input { min-width: 100%; }
   .filter-group .select { flex: 1 1 calc(50% - 6px); }
 
-  .flashcard-wrapper { height: 315px; }
-  .flashcard-face { padding: 18px 16px; border-radius: 16px; }
+  .flashcard-wrapper { height: 385px; }
+  .flashcard-face { padding: 18px 16px 38px; border-radius: 16px; }
   .fc-word { font-size: 1.75rem; }
   .fc-meaning { font-size: 1.35rem; }
   .fc-controls { gap: 8px; }
@@ -1763,9 +1919,12 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
   .q-footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
   .q-footer .btn { flex: 1; }
 
-  .ets-audio-bar, .ets-audio-controls { flex-wrap: wrap; max-width: 100%; }
-  .ets-audio-bar audio { width: 100%; min-width: 0; }
+  .ets-audio-bar, .ets-audio-controls { flex-wrap: wrap; max-width: 100%; padding: 10px; }
+  .ets-audio-bar audio { width: 100%; min-width: 0; flex-basis: 100%; order: -1; }
   .ets-audio-bar .select, .ets-audio-bar select { max-width: 100%; }
+  .ets-bm-add-group { width: 100%; }
+  .ets-bm-input { flex: 1; width: auto; min-width: 0; }
+  .accent-pill { padding: 4px 7px; font-size: 0.72rem; }
   .pdfjs-container { padding: 8px; }
   .pdfjs-page-wrap { max-width: 100%; }
 

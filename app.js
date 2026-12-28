@@ -31,6 +31,7 @@
   const defaultState = () => ({
     theme: 'light',
     speechRate: 1.0,
+    speechAccent: 'en-US',
     practiceTranscript: true,
     vocabProgress: {},
     grammarMastered: [],
@@ -45,6 +46,8 @@
     activeEts: null,
     etsKeys: {},
     etsNotes: {},
+    etsAudioSpeed: 1.0,
+    etsAudioBookmarks: {},
     customVocab: [],
     etsPdfEngine: 'auto',
     customQuestions: null
@@ -82,6 +85,9 @@
   let etsPdfBlobUrl = null;
   let etsAudioBlobUrl = null;
   let etsAudioName = '';
+  let etsAudioState = { loopA: null, loopB: null, loopActive: false, testNum: null };
+  let cachedVoices = [];
+  let lastSpokenAccent = null;
   let etsKeyEditingTest = null;
   let builtInEtsKeys = {};
   let activeEtsReviewId = null;
@@ -111,6 +117,15 @@
     const s = Math.max(0, Math.floor(sec));
     const m = Math.floor(s / 60);
     const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function formatAudioTime(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
   }
 
@@ -199,7 +214,148 @@
     drawAllCharts();
   }
 
-  // --- Audio / TTS ---
+  // --- Audio / TTS (4 TOEIC Accents: US / UK / AU / CA + Random) ---
+  const TOEIC_ACCENT_CODES = ['en-US', 'en-GB', 'en-AU', 'en-CA'];
+  const TOEIC_ACCENT_META = {
+    'en-US': { code: 'en-US', short: 'US', flag: '🇺🇸', label: 'Anh – Mỹ (US)', sample: 'The quarterly budget meeting has been moved to conference room B.' },
+    'en-GB': { code: 'en-GB', short: 'UK', flag: '🇬🇧', label: 'Anh – Anh (UK)', sample: 'Please submit your travel reimbursement schedule before Friday afternoon.' },
+    'en-AU': { code: 'en-AU', short: 'AU', flag: '🇦🇺', label: 'Anh – Úc (AU)', sample: 'Our Melbourne warehouse will complete the inventory audit by Thursday.' },
+    'en-CA': { code: 'en-CA', short: 'CA', flag: '🇨🇦', label: 'Anh – Canada (CA)', sample: 'All employees must attend the safety briefing at the Toronto headquarters.' },
+    random: { code: 'random', short: '4 giọng', flag: '🎲', label: 'Ngẫu nhiên 4 giọng (US/UK/AU/CA)', sample: 'Welcome to the TOEIC Listening practice with four international accents.' }
+  };
+
+  function normLang(lang) {
+    return String(lang || '').replace(/_/g, '-').toLowerCase();
+  }
+
+  function refreshAvailableVoices() {
+    if (!('speechSynthesis' in window)) return;
+    const list = window.speechSynthesis.getVoices();
+    if (list && list.length) {
+      cachedVoices = list;
+      renderVoiceAvailabilityHint();
+    }
+  }
+
+  if ('speechSynthesis' in window) {
+    refreshAvailableVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', refreshAvailableVoices);
+  }
+
+  function scoreVoiceQuality(v) {
+    const n = (v.name || '').toLowerCase();
+    let score = 0;
+    if (/natural|neural|online|enhanced|premium/.test(n)) score += 40;
+    if (/google|microsoft|aria|jenny|guy|sonia|ryan|natasha|william|clara|liam|samantha|daniel|karen|moira/.test(n)) score += 20;
+    if (/compact|espeak|festival/.test(n)) score -= 25;
+    if (v.localService) score += 2;
+    return score;
+  }
+
+  function findVoiceForAccent(accentCode) {
+    if (!cachedVoices.length && 'speechSynthesis' in window) {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+    if (!cachedVoices.length) return { voice: null, exact: false };
+    const target = normLang(accentCode);
+    const exactList = cachedVoices
+      .filter((v) => normLang(v.lang) === target || normLang(v.lang).startsWith(target + '-'))
+      .sort((a, b) => scoreVoiceQuality(b) - scoreVoiceQuality(a));
+    if (exactList.length) return { voice: exactList[0], exact: true };
+
+    // Graceful fallback: for en-CA, prefer a secondary en-US voice if available so it still sounds distinct
+    const usList = cachedVoices
+      .filter((v) => normLang(v.lang).startsWith('en-us'))
+      .sort((a, b) => scoreVoiceQuality(b) - scoreVoiceQuality(a));
+    if (accentCode === 'en-CA' && usList.length > 1) {
+      return { voice: usList[1], exact: false };
+    }
+    const anyEn = cachedVoices
+      .filter((v) => normLang(v.lang).startsWith('en'))
+      .sort((a, b) => scoreVoiceQuality(b) - scoreVoiceQuality(a));
+    return { voice: anyEn[0] || null, exact: false };
+  }
+
+  function resolveAccentCode(overrideAccent) {
+    if (overrideAccent && TOEIC_ACCENT_CODES.includes(overrideAccent)) return overrideAccent;
+    const pref = state.speechAccent || 'en-US';
+    if (pref === 'random') {
+      const pool = TOEIC_ACCENT_CODES.filter((c) => c !== lastSpokenAccent);
+      const pickPool = pool.length ? pool : TOEIC_ACCENT_CODES;
+      return pickPool[Math.floor(Math.random() * pickPool.length)];
+    }
+    return TOEIC_ACCENT_CODES.includes(pref) ? pref : 'en-US';
+  }
+
+  function renderVoiceAvailabilityHint() {
+    const el = $('#voiceAvailabilityHint');
+    if (!el) return;
+    if (!('speechSynthesis' in window)) {
+      el.textContent = 'Trình duyệt không hỗ trợ Web Speech API.';
+      return;
+    }
+    if (!cachedVoices.length) {
+      el.textContent = 'Đang nhận diện bộ giọng cài sẵn trên thiết bị...';
+      return;
+    }
+    const parts = TOEIC_ACCENT_CODES.map((code) => {
+      const m = TOEIC_ACCENT_META[code];
+      const { exact } = findVoiceForAccent(code);
+      return `${m.flag} ${m.short} ${exact ? '✓' : '(dự phòng)'}`;
+    });
+    el.textContent = `Giọng trên máy: ${parts.join(' · ')}`;
+  }
+
+  function buildAccentSelectHtml(extraClass = '') {
+    const cur = state.speechAccent || 'en-US';
+    const opts = ['en-US', 'en-GB', 'en-AU', 'en-CA', 'random'].map((code) => {
+      const m = TOEIC_ACCENT_META[code];
+      const text = code === 'random' ? `${m.flag} 4 giọng` : `${m.flag} ${m.short}`;
+      return `<option value="${code}"${cur === code ? ' selected' : ''}>${text}</option>`;
+    }).join('');
+    return `<select class="select select-sm accent-inline-select ${extraClass}" data-accent-select="1" aria-label="Chọn giọng đọc TOEIC" title="Chọn giọng đọc TOEIC (US / UK / AU / CA / 4 giọng)">${opts}</select>`;
+  }
+
+  function syncAccentUI(spokenMeta = null) {
+    const pref = state.speechAccent || 'en-US';
+    const sel = $('#selSpeechAccent');
+    if (sel) sel.value = pref;
+    $$('[data-accent-select]').forEach((s) => { s.value = pref; });
+    $$('[data-accent-pick]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.accentPick === pref);
+    });
+    const liveBadgeText = spokenMeta
+      ? `🎙 Đang phát: ${spokenMeta.flag} ${spokenMeta.label}`
+      : (pref === 'random' ? '🎲 Chế độ trộn ngẫu nhiên 4 giọng (US · UK · AU · CA)' : '');
+    const fcLive = $('#fcAccentLive');
+    if (fcLive) {
+      fcLive.textContent = liveBadgeText;
+      fcLive.classList.toggle('hidden', !liveBadgeText);
+    }
+    $$('[data-accent-live]').forEach((el) => {
+      if (spokenMeta) {
+        el.textContent = `${spokenMeta.flag} ${spokenMeta.short}`;
+        el.classList.remove('hidden');
+      } else if (pref !== 'random') {
+        const m = TOEIC_ACCENT_META[pref] || TOEIC_ACCENT_META['en-US'];
+        el.textContent = `${m.flag} ${m.short}`;
+        el.classList.remove('hidden');
+      }
+    });
+    renderVoiceAvailabilityHint();
+  }
+
+  function setSpeechAccent(nextAccent, opts = {}) {
+    const valid = ['en-US', 'en-GB', 'en-AU', 'en-CA', 'random'].includes(nextAccent) ? nextAccent : 'en-US';
+    state.speechAccent = valid;
+    saveState();
+    syncAccentUI();
+    if (opts.toast) {
+      const m = TOEIC_ACCENT_META[valid];
+      showToast(`Đã chọn giọng đọc: ${m.flag} ${m.label}`);
+    }
+  }
+
   function stopAudio() {
     if (currentAudioObj) {
       currentAudioObj.pause();
@@ -210,33 +366,41 @@
     }
   }
 
-  function playAudio(audioUrl, fallbackText) {
+  function playAudio(audioUrl, fallbackText, opts = {}) {
     stopAudio();
     if (audioUrl && audioUrl.trim()) {
       currentAudioObj = new Audio(audioUrl.trim());
       currentAudioObj.play().catch(() => {
         showToast('Không phát được file audio URL, chuyển sang đọc TTS.', 'warning');
-        speakText(fallbackText);
+        speakText(fallbackText, opts);
       });
       return;
     }
-    speakText(fallbackText);
+    speakText(fallbackText, opts);
   }
 
-  function speakText(text) {
+  function speakText(text, opts = {}) {
     if (!text) {
       showToast('Không có nội dung audio để phát.', 'warning');
-      return;
+      return null;
     }
     if (!('speechSynthesis' in window)) {
       showToast('Trình duyệt không hỗ trợ đọc văn bản (Web Speech API).', 'warning');
-      return;
+      return null;
     }
+    const accentCode = resolveAccentCode(opts.accent);
+    lastSpokenAccent = accentCode;
+    const meta = TOEIC_ACCENT_META[accentCode] || TOEIC_ACCENT_META['en-US'];
+    const { voice } = findVoiceForAccent(accentCode);
+
     const clean = text.replace(/\n+/g, '. ');
     const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = 'en-US';
-    utter.rate = Number(state.speechRate) || 1.0;
+    utter.lang = accentCode;
+    if (voice) utter.voice = voice;
+    utter.rate = Number(opts.rate || state.speechRate) || 1.0;
+    syncAccentUI(meta);
     window.speechSynthesis.speak(utter);
+    return meta;
   }
 
   // --- Data Loading ---
@@ -687,11 +851,47 @@
   }
 
   // --- Full TOEIC Test ---
+  function pickPartQuestionsForFullTest(partNum, targetCount) {
+    const partQs = questionBank.questions.filter((q) => q.part === partNum);
+    if (!targetCount || partQs.length <= targetCount) return partQs;
+    const isGrouped = partQs.some((q) => q.groupId);
+    if (!isGrouped) {
+      // Independent items (Part 2 / Part 5): shuffle a copy so each Full Test feels fresh
+      return shuffleArr(partQs).slice(0, targetCount);
+    }
+    // Grouped passages (Part 3 / 4 / 6 / 7): preserve passage groups intact
+    const groupOrder = [];
+    const byGroup = new Map();
+    partQs.forEach((q) => {
+      const gid = q.groupId || q.id;
+      if (!byGroup.has(gid)) { byGroup.set(gid, []); groupOrder.push(gid); }
+      byGroup.get(gid).push(q);
+    });
+    const picked = [];
+    for (const gid of groupOrder) {
+      const grp = byGroup.get(gid);
+      if (picked.length + grp.length <= targetCount) {
+        picked.push(...grp);
+      }
+      if (picked.length >= targetCount) break;
+    }
+    return picked;
+  }
+
+  function buildFullTestPool() {
+    const std = questionBank.meta?.standardCounts || { 1: 6, 2: 25, 3: 39, 4: 30, 5: 30, 6: 16, 7: 54 };
+    const listening = [];
+    const reading = [];
+    for (let p = 1; p <= 4; p++) listening.push(...pickPartQuestionsForFullTest(p, std[p]));
+    for (let p = 5; p <= 7; p++) reading.push(...pickPartQuestionsForFullTest(p, std[p]));
+    return { listening, reading };
+  }
+
   function renderFullTestView() {
-    const lQs = questionBank.questions.filter((q) => q.section === 'listening');
-    const rQs = questionBank.questions.filter((q) => q.section === 'reading');
-    $('#ftSpecListening').textContent = `${lQs.length} câu mẫu · 45 phút`;
-    $('#ftSpecReading').textContent = `${rQs.length} câu mẫu · 75 phút`;
+    const pool = buildFullTestPool();
+    const isStd = pool.listening.length === 100 && pool.reading.length === 100;
+    $('#ftSpecListening').textContent = `${pool.listening.length} câu${isStd ? ' chuẩn TOEIC' : ' mẫu'} · 45 phút`;
+    $('#ftSpecReading').textContent = `${pool.reading.length} câu${isStd ? ' chuẩn TOEIC' : ' mẫu'} · 75 phút`;
 
     if (state.activeFullTest && !state.activeFullTest.submitted) {
       $('#fulltestIntro').classList.add('hidden');
@@ -708,8 +908,7 @@
   }
 
   function startFullTest() {
-    const lQs = questionBank.questions.filter((q) => q.section === 'listening').sort((a, b) => a.part - b.part);
-    const rQs = questionBank.questions.filter((q) => q.section === 'reading').sort((a, b) => a.part - b.part);
+    const { listening: lQs, reading: rQs } = buildFullTestPool();
     if (!lQs.length && !rQs.length) {
       showToast('Chưa có câu hỏi để thi.', 'warning');
       return;
@@ -721,7 +920,7 @@
 
     state.activeFullTest = {
       mode: 'fulltest',
-      label: 'Full TOEIC Test (Đề mẫu)',
+      label: ordered.length === 200 ? 'Full TOEIC Test (200 câu chuẩn)' : 'Full TOEIC Test (Đề mẫu)',
       section: startSec,
       questionIds: ordered.map((q) => q.id),
       listeningCount: lQs.length,
@@ -1482,7 +1681,9 @@
   function renderSettingsStatus() {
     $('#chkDarkMode').checked = state.theme === 'dark';
     $('#selSpeechRate').value = String(state.speechRate || 1.0);
+    if ($('#selSpeechAccent')) $('#selSpeechAccent').value = state.speechAccent || 'en-US';
     $('#chkPracticeTranscript').checked = Boolean(state.practiceTranscript);
+    syncAccentUI();
 
     const grid = $('#dataStatusGrid');
     grid.innerHTML = `
@@ -1821,13 +2022,9 @@
     return a;
   }
 
-  function speakWithRate(text, rate) {
+  function speakWithRate(text, rate, opts = {}) {
     stopAudio();
-    if (!text || !('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = Number(rate) || 1.0;
-    window.speechSynthesis.speak(u);
+    return speakText(text, { ...opts, rate: Number(rate) || 1.0 });
   }
 
   function ensureBoosterStats() {
@@ -1988,9 +2185,11 @@
         </div>
         ${q ? `
           <div class="pair-quiz-card">
-            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-primary" id="btnMpPlayWord">🔊 Nghe từ mục tiêu</button>
               <button class="btn btn-secondary" id="btnMpPlaySent">🔊 Nghe trong câu</button>
+              ${buildAccentSelectHtml()}
+              <span class="badge accent-live-badge" data-accent-live="1"></span>
             </div>
             <div class="pair-choices">
               ${['a', 'b'].map((side) => {
@@ -2048,6 +2247,10 @@
     `;
 
     $('#btnMpNext', container).onclick = () => { initMinimalPairQuestion(); renderBoosterView(); };
+    $$('[data-accent-select]', container).forEach((s) => {
+      s.onchange = (e) => setSpeechAccent(e.target.value, { toast: true });
+    });
+    syncAccentUI();
     if (q) {
       $('#btnMpPlayWord', container).onclick = () => speakWithRate(q.item[q.targetSide], 0.9);
       $('#btnMpPlaySent', container).onclick = () => speakWithRate(q.targetSide === 'a' ? q.item.sentenceA : q.item.sentenceB, 0.95);
@@ -2132,6 +2335,8 @@
             <option value="0.95" ${dictRate === 0.95 ? 'selected' : ''}>0.95x (Vừa)</option>
             <option value="1.1" ${dictRate === 1.1 ? 'selected' : ''}>1.1x (Nhanh)</option>
           </select>
+          ${buildAccentSelectHtml()}
+          <span class="badge accent-live-badge" data-accent-live="1"></span>
           <button class="btn btn-ghost btn-sm" id="btnDictHint">Xem nghĩa gợi ý</button>
           ${isDone ? '<span class="badge badge-mastered" style="margin-left:auto;">✓ Đã hoàn thành</span>' : ''}
         </div>
@@ -2157,6 +2362,10 @@
 
     $('#btnDictPlay', container).onclick = () => speakWithRate(item.sentence, dictRate);
     $('#selDictRate', container).onchange = (e) => { dictRate = Number(e.target.value); };
+    $$('[data-accent-select]', container).forEach((s) => {
+      s.onchange = (e) => setSpeechAccent(e.target.value, { toast: true });
+    });
+    syncAccentUI();
     $('#btnDictHint', container).onclick = () => $('#dictHintBox', container).classList.toggle('hidden');
 
     $$('[data-dict-mode]', container).forEach((b) => {
@@ -2872,6 +3081,8 @@
         </div>
       </div>
 
+      ${buildEtsAudioBarHtml(testNum)}
+
       <div class="ets-split">
         <div class="ets-pdf-pane" id="etsReviewPdfPane"></div>
         <div class="ets-sheet-pane">
@@ -2891,6 +3102,7 @@
     `;
 
     activePdfViewer = mountEtsPdfViewer($('#etsReviewPdfPane', pane), testNum, pdfSrcBase, getEtsPartStartPage(testNum, firstPart));
+    bindEtsAudioPlayer(pane, testNum);
 
     const bindReviewItems = () => {
       $$('[data-rev-jump-part]', pane).forEach((b) => {
@@ -2936,6 +3148,7 @@
     });
 
     $('#btnCloseEtsReview', pane).onclick = () => {
+      stopEtsAudio();
       activeEtsReviewId = null;
       if (activePdfViewer) { activePdfViewer.destroy(); activePdfViewer = null; }
       setFocusMode(false);
@@ -3085,8 +3298,10 @@
       const rec = state.history.find((h) => h.id === activeEtsReviewId && h.mode === 'ets2022');
       if (rec && reviewPane) {
         clearEtsTimer();
+        stopEtsAudio();
         menu.classList.add('hidden');
         runner.classList.add('hidden');
+        runner.innerHTML = '';
         reviewPane.classList.remove('hidden');
         renderEtsReviewPane(rec);
         return;
@@ -3094,7 +3309,10 @@
       activeEtsReviewId = null;
     }
 
-    if (reviewPane) reviewPane.classList.add('hidden');
+    if (reviewPane) {
+      reviewPane.classList.add('hidden');
+      reviewPane.innerHTML = '';
+    }
 
     if (state.activeEts) {
       menu.classList.add('hidden');
@@ -3105,10 +3323,13 @@
     }
 
     clearEtsTimer();
+    stopEtsAudio();
+    etsAudioActions = null;
     if (activePdfViewer) { activePdfViewer.destroy(); activePdfViewer = null; }
     setFocusMode(false);
     menu.classList.remove('hidden');
     runner.classList.add('hidden');
+    runner.innerHTML = '';
     renderEtsScopeSelector();
 
     const mistakesMap = getEtsMistakesByTest();
@@ -3423,10 +3644,297 @@
   }
 
   function stopEtsAudio() {
-    const audioEl = $('#etsAudioEl');
-    if (audioEl) {
-      audioEl.pause();
+    $$('#view-ets2022 audio').forEach((el) => {
+      try { el.pause(); } catch {}
+    });
+  }
+
+  let etsAudioActions = null;
+
+  function getEtsBookmarks(testNum) {
+    if (!state.etsAudioBookmarks || typeof state.etsAudioBookmarks !== 'object') {
+      state.etsAudioBookmarks = {};
     }
+    const list = state.etsAudioBookmarks[String(testNum)];
+    return Array.isArray(list) ? [...list].sort((a, b) => a.time - b.time) : [];
+  }
+
+  function saveEtsBookmark(testNum, timeSec, customLabel) {
+    if (!state.etsAudioBookmarks || typeof state.etsAudioBookmarks !== 'object') {
+      state.etsAudioBookmarks = {};
+    }
+    const key = String(testNum);
+    const list = Array.isArray(state.etsAudioBookmarks[key]) ? [...state.etsAudioBookmarks[key]] : [];
+    const t = Math.max(0, Math.round((Number(timeSec) || 0) * 10) / 10);
+    const label = (customLabel || '').trim() || `Mốc ${formatAudioTime(t)}`;
+    list.push({ id: `bm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, time: t, label });
+    list.sort((a, b) => a.time - b.time);
+    state.etsAudioBookmarks[key] = list;
+    saveState();
+    return list;
+  }
+
+  function removeEtsBookmark(testNum, bmId) {
+    const key = String(testNum);
+    if (!state.etsAudioBookmarks || !Array.isArray(state.etsAudioBookmarks[key])) return;
+    state.etsAudioBookmarks[key] = state.etsAudioBookmarks[key].filter((b) => b.id !== bmId);
+    saveState();
+  }
+
+  function resetEtsAudioLoop() {
+    etsAudioState.loopA = null;
+    etsAudioState.loopB = null;
+    etsAudioState.loopActive = false;
+  }
+
+  function buildEtsBookmarksHtml(testNum) {
+    const list = getEtsBookmarks(testNum);
+    if (!list.length) {
+      return '<span class="small muted ets-bm-empty">Phím tắt: <code>Alt+Space</code> phát/dừng · <code>Alt+←/→</code> tua ±5s · <code>Alt+[</code> / <code>Alt+]</code> đặt A–B Loop · <code>Alt+B</code> lưu mốc</span>';
+    }
+    return list.map((bm) => `
+      <span class="ets-bm-chip">
+        <button type="button" class="ets-bm-jump" data-bm-jump="${bm.time}" title="Nhảy tới ${formatAudioTime(bm.time)}">🔖 <strong>${formatAudioTime(bm.time)}</strong> · ${esc(bm.label)}</button>
+        <button type="button" class="ets-bm-del" data-bm-del="${esc(bm.id)}" title="Xóa mốc này" aria-label="Xóa mốc">×</button>
+      </span>
+    `).join('');
+  }
+
+  function buildEtsAudioBarHtml(testNum) {
+    const spd = Number(state.etsAudioSpeed) || 1;
+    const speeds = [0.75, 0.85, 0.9, 1, 1.1, 1.15, 1.25, 1.5];
+    return `
+      <div class="ets-audio-bar" data-ets-audio-test="${testNum}">
+        <div class="ets-audio-top">
+          <div class="ets-audio-left">
+            <label class="btn btn-secondary btn-sm file-label" title="Chọn file audio Listening (.mp3, .m4a, .wav...)">
+              🎧 Chọn Audio
+              <input type="file" id="inpEtsAudio" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden />
+            </label>
+            <span class="ets-audio-name" id="etsAudioName" title="${esc(etsAudioName || 'Chưa chọn file audio')}">${esc(etsAudioName || 'Chưa chọn file audio MP3')}</span>
+          </div>
+          <div class="ets-audio-player">
+            <button class="btn btn-ghost btn-sm ets-seek-btn" id="btnEtsAudioBack10" type="button" title="Tua lùi 10 giây (Alt+Shift+←)">-10s</button>
+            <button class="btn btn-ghost btn-sm ets-seek-btn" id="btnEtsAudioBack5" type="button" title="Tua lùi 5 giây (Alt+←)">-5s</button>
+            <audio id="etsAudioEl" controls preload="metadata"${etsAudioBlobUrl ? ` src="${esc(etsAudioBlobUrl)}"` : ''}></audio>
+            <button class="btn btn-ghost btn-sm ets-seek-btn" id="btnEtsAudioFwd5" type="button" title="Tua tới 5 giây (Alt+→)">+5s</button>
+            <button class="btn btn-ghost btn-sm ets-seek-btn" id="btnEtsAudioFwd10" type="button" title="Tua tới 10 giây (Alt+Shift+→)">+10s</button>
+            <select id="selEtsAudioSpeed" class="select ets-audio-speed" title="Tốc độ phát Audio">
+              ${speeds.map((v) => `<option value="${v}"${Math.abs(spd - v) < 0.01 ? ' selected' : ''}>${v === 1 ? '1.0' : v}x</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="ets-audio-tools">
+          <div class="ets-ab-group" role="group" aria-label="Lặp đoạn A-B">
+            <span class="small muted ets-tools-label">Lặp đoạn:</span>
+            <button type="button" class="btn btn-secondary btn-sm ets-ab-btn" id="btnEtsLoopA" title="Đặt điểm đầu A tại giây hiện tại (Alt+[)">A</button>
+            <button type="button" class="btn btn-secondary btn-sm ets-ab-btn" id="btnEtsLoopB" title="Đặt điểm cuối B &amp; tự bật lặp (Alt+])">B</button>
+            <button type="button" class="btn btn-secondary btn-sm ets-ab-btn" id="btnEtsLoopToggle" title="Bật / Tắt lặp đoạn A–B (Alt+L)">🔁 Lặp A–B</button>
+            <button type="button" class="btn btn-ghost btn-sm ets-ab-clear hidden" id="btnEtsLoopClear" title="Xóa đoạn lặp A–B">✕</button>
+          </div>
+          <div class="ets-bm-add-group">
+            <input type="text" id="inpEtsBookmarkLabel" class="input ets-bm-input" placeholder="Nhãn mốc (vd: Part 2 · Q18)..." maxlength="40" />
+            <button type="button" class="btn btn-primary-soft btn-sm" id="btnEtsAddBookmark" title="Lưu mốc thời gian hiện tại (Alt+B)">+ 🔖 Lưu mốc</button>
+          </div>
+        </div>
+
+        <div class="ets-bookmark-strip" id="etsBookmarkStrip">${buildEtsBookmarksHtml(testNum)}</div>
+      </div>
+    `;
+  }
+
+  function bindEtsAudioPlayer(root, testNum) {
+    const audioEl = $('#etsAudioEl', root);
+    const inpAudio = $('#inpEtsAudio', root);
+    const speedSel = $('#selEtsAudioSpeed', root);
+    const btnLoopA = $('#btnEtsLoopA', root);
+    const btnLoopB = $('#btnEtsLoopB', root);
+    const btnLoopToggle = $('#btnEtsLoopToggle', root);
+    const btnLoopClear = $('#btnEtsLoopClear', root);
+    const inpBmLabel = $('#inpEtsBookmarkLabel', root);
+    const btnAddBm = $('#btnEtsAddBookmark', root);
+    const bmStrip = $('#etsBookmarkStrip', root);
+    if (!audioEl) return;
+
+    if (etsAudioState.testNum !== testNum) {
+      resetEtsAudioLoop();
+      etsAudioState.testNum = testNum;
+    }
+
+    audioEl.playbackRate = Number(state.etsAudioSpeed) || 1;
+
+    const refreshLoopUI = () => {
+      const { loopA, loopB, loopActive } = etsAudioState;
+      if (btnLoopA) {
+        btnLoopA.textContent = loopA !== null ? `A: ${formatAudioTime(loopA)}` : 'A';
+        btnLoopA.classList.toggle('is-set', loopA !== null);
+      }
+      if (btnLoopB) {
+        btnLoopB.textContent = loopB !== null ? `B: ${formatAudioTime(loopB)}` : 'B';
+        btnLoopB.classList.toggle('is-set', loopB !== null);
+      }
+      if (btnLoopToggle) {
+        btnLoopToggle.classList.toggle('btn-primary', loopActive);
+        btnLoopToggle.classList.toggle('btn-secondary', !loopActive);
+        btnLoopToggle.textContent = loopActive ? '🔁 Đang lặp A–B' : '🔁 Lặp A–B';
+      }
+      if (btnLoopClear) {
+        btnLoopClear.classList.toggle('hidden', loopA === null && loopB === null);
+      }
+    };
+
+    const refreshBookmarksUI = () => {
+      if (!bmStrip) return;
+      bmStrip.innerHTML = buildEtsBookmarksHtml(testNum);
+      $$('[data-bm-jump]', bmStrip).forEach((btn) => {
+        btn.onclick = () => {
+          if (!audioEl.src) {
+            showToast('Hãy chọn file Audio MP3 của đề trước khi nhảy tới mốc.', 'warning');
+            return;
+          }
+          const t = Number(btn.dataset.bmJump) || 0;
+          audioEl.currentTime = Math.min(audioEl.duration || t, Math.max(0, t));
+          audioEl.play().catch(() => {});
+        };
+      });
+      $$('[data-bm-del]', bmStrip).forEach((btn) => {
+        btn.onclick = () => {
+          removeEtsBookmark(testNum, btn.dataset.bmDel);
+          refreshBookmarksUI();
+          showToast('Đã xóa mốc thời gian.');
+        };
+      });
+    };
+
+    const requireAudioLoaded = () => {
+      if (!audioEl.src) {
+        showToast('Chưa chọn file Audio MP3. Nhấn "🎧 Chọn Audio" trước nhé!', 'warning');
+        return false;
+      }
+      return true;
+    };
+
+    const seekBy = (delta) => {
+      if (!requireAudioLoaded()) return;
+      const dur = Number.isFinite(audioEl.duration) ? audioEl.duration : Infinity;
+      audioEl.currentTime = Math.min(dur, Math.max(0, audioEl.currentTime + delta));
+    };
+
+    const setLoopA = () => {
+      if (!requireAudioLoaded()) return;
+      etsAudioState.loopA = audioEl.currentTime;
+      if (etsAudioState.loopB !== null && etsAudioState.loopB <= etsAudioState.loopA) {
+        etsAudioState.loopB = null;
+        etsAudioState.loopActive = false;
+      }
+      refreshLoopUI();
+      showToast(`Đã đặt điểm A tại ${formatAudioTime(etsAudioState.loopA)}`);
+    };
+
+    const setLoopB = () => {
+      if (!requireAudioLoaded()) return;
+      const t = audioEl.currentTime;
+      if (etsAudioState.loopA === null) {
+        etsAudioState.loopA = Math.max(0, t - 5);
+      }
+      if (t <= etsAudioState.loopA + 0.3) {
+        showToast('Điểm B cần nằm sau điểm A ít nhất 0.5 giây.', 'warning');
+        return;
+      }
+      etsAudioState.loopB = t;
+      etsAudioState.loopActive = true;
+      audioEl.currentTime = etsAudioState.loopA;
+      audioEl.play().catch(() => {});
+      refreshLoopUI();
+      showToast(`Đang lặp A–B: ${formatAudioTime(etsAudioState.loopA)} → ${formatAudioTime(etsAudioState.loopB)}`, 'success');
+    };
+
+    const toggleLoop = () => {
+      if (!requireAudioLoaded()) return;
+      if (etsAudioState.loopA === null || etsAudioState.loopB === null) {
+        showToast('Hãy đặt cả điểm A và điểm B trước khi bật lặp.', 'warning');
+        return;
+      }
+      etsAudioState.loopActive = !etsAudioState.loopActive;
+      if (etsAudioState.loopActive) {
+        if (audioEl.currentTime < etsAudioState.loopA || audioEl.currentTime >= etsAudioState.loopB) {
+          audioEl.currentTime = etsAudioState.loopA;
+        }
+        audioEl.play().catch(() => {});
+      }
+      refreshLoopUI();
+    };
+
+    const clearLoop = () => {
+      resetEtsAudioLoop();
+      refreshLoopUI();
+      showToast('Đã tắt và xóa đoạn lặp A–B.');
+    };
+
+    const addCurrentBookmark = () => {
+      if (!requireAudioLoaded()) return;
+      const label = inpBmLabel ? inpBmLabel.value.trim() : '';
+      saveEtsBookmark(testNum, audioEl.currentTime, label);
+      if (inpBmLabel) inpBmLabel.value = '';
+      refreshBookmarksUI();
+      showToast(`Đã lưu mốc tại ${formatAudioTime(audioEl.currentTime)}!`, 'success');
+    };
+
+    etsAudioActions = { setLoopA, setLoopB, toggleLoop, clearLoop, addCurrentBookmark, seekBy };
+
+    if (inpAudio) {
+      inpAudio.onchange = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (etsAudioBlobUrl) URL.revokeObjectURL(etsAudioBlobUrl);
+        etsAudioBlobUrl = URL.createObjectURL(f);
+        etsAudioName = f.name;
+        resetEtsAudioLoop();
+        audioEl.src = etsAudioBlobUrl;
+        audioEl.playbackRate = Number(speedSel?.value || state.etsAudioSpeed || 1);
+        audioEl.load();
+        const nameEl = $('#etsAudioName', root);
+        if (nameEl) { nameEl.textContent = f.name; nameEl.title = f.name; }
+        refreshLoopUI();
+        showToast(`Đã nạp Audio: ${f.name}`, 'success');
+      };
+    }
+
+    audioEl.addEventListener('timeupdate', () => {
+      const { loopA, loopB, loopActive } = etsAudioState;
+      if (loopActive && loopA !== null && loopB !== null && loopB > loopA) {
+        if (audioEl.currentTime >= loopB || audioEl.currentTime < loopA - 0.35) {
+          audioEl.currentTime = loopA;
+        }
+      }
+    });
+
+    if ($('#btnEtsAudioBack10', root)) $('#btnEtsAudioBack10', root).onclick = () => seekBy(-10);
+    if ($('#btnEtsAudioBack5', root)) $('#btnEtsAudioBack5', root).onclick = () => seekBy(-5);
+    if ($('#btnEtsAudioFwd5', root)) $('#btnEtsAudioFwd5', root).onclick = () => seekBy(5);
+    if ($('#btnEtsAudioFwd10', root)) $('#btnEtsAudioFwd10', root).onclick = () => seekBy(10);
+    if (speedSel) {
+      speedSel.onchange = () => {
+        const spd = Number(speedSel.value) || 1;
+        state.etsAudioSpeed = spd;
+        audioEl.playbackRate = spd;
+        saveState();
+      };
+    }
+    if (btnLoopA) btnLoopA.onclick = setLoopA;
+    if (btnLoopB) btnLoopB.onclick = setLoopB;
+    if (btnLoopToggle) btnLoopToggle.onclick = toggleLoop;
+    if (btnLoopClear) btnLoopClear.onclick = clearLoop;
+    if (btnAddBm) btnAddBm.onclick = addCurrentBookmark;
+    if (inpBmLabel) {
+      inpBmLabel.onkeydown = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addCurrentBookmark(); }
+      };
+    }
+
+    refreshLoopUI();
+    refreshBookmarksUI();
   }
 
   function renderEtsRunner() {
@@ -3476,28 +3984,7 @@
         </div>
       </div>
 
-      <div class="ets-audio-bar">
-        <div class="ets-audio-left">
-          <label class="btn btn-secondary btn-sm file-label" title="Chọn file audio Listening (.mp3, .m4a, .wav...)">
-            🎧 Chọn Audio
-            <input type="file" id="inpEtsAudio" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden />
-          </label>
-          <span class="ets-audio-name" id="etsAudioName" title="${esc(etsAudioName || 'Chưa chọn file audio')}">${esc(etsAudioName || 'Chưa chọn audio · Phím tắt: Alt+Space phát/dừng, Alt+←/→ tua ±5s')}</span>
-        </div>
-        <div class="ets-audio-player">
-          <button class="btn btn-ghost btn-sm" id="btnEtsAudioBack" type="button" title="Tua lùi 10 giây">-10s</button>
-          <audio id="etsAudioEl" controls preload="metadata"${etsAudioBlobUrl ? ` src="${esc(etsAudioBlobUrl)}"` : ''}></audio>
-          <button class="btn btn-ghost btn-sm" id="btnEtsAudioFwd" type="button" title="Tua tới 10 giây">+10s</button>
-          <select id="selEtsAudioSpeed" class="select ets-audio-speed" title="Tốc độ phát">
-            <option value="0.75">0.75x</option>
-            <option value="0.9">0.9x</option>
-            <option value="1" selected>1.0x</option>
-            <option value="1.15">1.15x</option>
-            <option value="1.25">1.25x</option>
-            <option value="1.5">1.5x</option>
-          </select>
-        </div>
-      </div>
+      ${buildEtsAudioBarHtml(s.testNum)}
 
       <div class="ets-split">
         <div class="ets-pdf-pane" id="etsRunnerPdfPane"></div>
@@ -3567,34 +4054,8 @@
       };
     }
 
-    // Bind persistent audio player controls
-    const audioEl = $('#etsAudioEl', runner);
-    const inpAudio = $('#inpEtsAudio', runner);
-    const speedSel = $('#selEtsAudioSpeed', runner);
-    if (inpAudio && audioEl) {
-      inpAudio.onchange = (e) => {
-        const f = e.target.files[0];
-        if (!f) return;
-        if (etsAudioBlobUrl) URL.revokeObjectURL(etsAudioBlobUrl);
-        etsAudioBlobUrl = URL.createObjectURL(f);
-        etsAudioName = f.name;
-        audioEl.src = etsAudioBlobUrl;
-        audioEl.playbackRate = Number(speedSel?.value || 1);
-        audioEl.load();
-        const nameEl = $('#etsAudioName', runner);
-        if (nameEl) { nameEl.textContent = f.name; nameEl.title = f.name; }
-        showToast(`Đã nạp Audio: ${f.name}`, 'success');
-      };
-    }
-    $('#btnEtsAudioBack', runner).onclick = () => {
-      if (audioEl && audioEl.src) audioEl.currentTime = Math.max(0, audioEl.currentTime - 10);
-    };
-    $('#btnEtsAudioFwd', runner).onclick = () => {
-      if (audioEl && audioEl.src) audioEl.currentTime = Math.min(audioEl.duration || Infinity, audioEl.currentTime + 10);
-    };
-    if (speedSel && audioEl) {
-      speedSel.onchange = () => { audioEl.playbackRate = Number(speedSel.value || 1); };
-    }
+    // Bind upgraded ETS audio player (seek ±5s/±10s, speed, A-B loop, bookmarks)
+    bindEtsAudioPlayer(runner, s.testNum);
 
     // Switch Listening / Reading tab WITHOUT reloading PDF or interrupting Audio
     $$('[data-ets-tab]', runner).forEach((b) => {
@@ -3689,6 +4150,7 @@
 
     saveState();
     syncVocabList();
+    syncAccentUI();
     populateTopicFilters();
     rebuildFlashcardDeck(false);
     renderDashboard();
@@ -3994,6 +4456,19 @@
     $('#btnThemeToggle').onclick = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
     $('#chkDarkMode').onchange = (e) => applyTheme(e.target.checked ? 'dark' : 'light');
     $('#selSpeechRate').onchange = (e) => { state.speechRate = Number(e.target.value); saveState(); };
+    if ($('#selSpeechAccent')) {
+      $('#selSpeechAccent').onchange = (e) => setSpeechAccent(e.target.value, { toast: true });
+    }
+    if ($('#btnTestAccent')) {
+      $('#btnTestAccent').onclick = () => {
+        const pref = state.speechAccent || 'en-US';
+        const resolved = resolveAccentCode();
+        const m = TOEIC_ACCENT_META[resolved] || TOEIC_ACCENT_META['en-US'];
+        stopAudio();
+        speakText(m.sample, { accent: resolved });
+        showToast(`Đang đọc thử ${m.flag} ${m.label}${pref === 'random' ? ' (ngẫu nhiên)' : ''}`);
+      };
+    }
     $('#chkPracticeTranscript').onchange = (e) => { state.practiceTranscript = e.target.checked; saveState(); };
 
     // Flashcards
@@ -4027,7 +4502,7 @@
     }, { passive: true });
     $('#fcCardWrap').onclick = (e) => {
       if (fcSwiped) { fcSwiped = false; return; }
-      if (e.target.closest('#btnFcFav') || e.target.closest('#btnFcSpeak')) return;
+      if (e.target.closest('#btnFcFav') || e.target.closest('#btnFcSpeak') || e.target.closest('.fc-accent-bar')) return;
       toggleFlip();
     };
     $('#fcCardWrap').onkeydown = (e) => {
@@ -4043,6 +4518,7 @@
       const w = fcFiltered[fcIndex];
       const p = { ...getWordProg(w.id) };
       p.favorite = !p.favorite;
+      p.favUpdatedAt = Date.now();
       state.vocabProgress[w.id] = p;
       saveState();
       renderFlashcard();
@@ -4055,6 +4531,18 @@
       const w = fcFiltered[fcIndex];
       playAudio(w.audioUrl, `${w.word}. ${w.example}`);
     };
+
+    $$('[data-accent-pick]').forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const pick = btn.dataset.accentPick;
+        setSpeechAccent(pick);
+        if (fcFiltered.length) {
+          const w = fcFiltered[fcIndex];
+          playAudio(w.audioUrl, `${w.word}. ${w.example}`);
+        }
+      };
+    });
 
     $$('[data-rate]').forEach((btn) => {
       btn.onclick = () => {
@@ -4085,10 +4573,24 @@
           if (audioEl.paused) audioEl.play(); else audioEl.pause();
         } else if (e.altKey && e.key === 'ArrowLeft' && audioEl && audioEl.src) {
           e.preventDefault();
-          audioEl.currentTime = Math.max(0, audioEl.currentTime - 5);
+          const step = e.shiftKey ? 10 : 5;
+          audioEl.currentTime = Math.max(0, audioEl.currentTime - step);
         } else if (e.altKey && e.key === 'ArrowRight' && audioEl && audioEl.src) {
           e.preventDefault();
-          audioEl.currentTime = Math.min(audioEl.duration || Infinity, audioEl.currentTime + 5);
+          const step = e.shiftKey ? 10 : 5;
+          audioEl.currentTime = Math.min(audioEl.duration || Infinity, audioEl.currentTime + step);
+        } else if (e.altKey && e.code === 'BracketLeft' && etsAudioActions) {
+          e.preventDefault();
+          etsAudioActions.setLoopA();
+        } else if (e.altKey && e.code === 'BracketRight' && etsAudioActions) {
+          e.preventDefault();
+          etsAudioActions.setLoopB();
+        } else if (e.altKey && (e.key === 'l' || e.key === 'L') && etsAudioActions) {
+          e.preventDefault();
+          etsAudioActions.toggleLoop();
+        } else if (e.altKey && (e.key === 'b' || e.key === 'B') && etsAudioActions) {
+          e.preventDefault();
+          etsAudioActions.addCurrentBookmark();
         } else if (e.altKey && (e.key === 'f' || e.key === 'F')) {
           e.preventDefault();
           if (state.activeEts || activeEtsReviewId) setFocusMode(!isFocusMode());
@@ -4261,6 +4763,7 @@
   let cloudPushTimer = null;
   let cloudSyncing = false;
   let cloudLastSyncedAt = null;
+  let cloudLastRemoteTs = 0;
 
   function isCloudApproved() {
     return Boolean(cloudUser && cloudProfile && cloudProfile.approval_status === 'approved' && cloudProfile.is_active !== false);
@@ -4358,9 +4861,11 @@
       if (manualRow) manualRow.classList.remove('hidden');
       if (syncBtn) syncBtn.textContent = '🔄 Đồng bộ tự động ngay';
       if (lastEl) {
-        lastEl.textContent = cloudLastSyncedAt
-          ? `Đồng bộ gần nhất: ${new Date(cloudLastSyncedAt).toLocaleString('vi-VN')}`
-          : 'Đã được duyệt — sẵn sàng đồng bộ tự động.';
+        const localFmt = state.updatedAt ? new Date(state.updatedAt).toLocaleString('vi-VN') : 'Chưa có';
+        const cloudFmt = cloudLastRemoteTs ? new Date(cloudLastRemoteTs).toLocaleString('vi-VN') : '—';
+        lastEl.innerHTML = cloudLastSyncedAt
+          ? `Đồng bộ gần nhất: <strong>${new Date(cloudLastSyncedAt).toLocaleString('vi-VN')}</strong><br><span style="font-size:0.78rem;">Máy này: ${localFmt} · Cloud: ${cloudFmt} · Chế độ: Smart Merge</span>`
+          : 'Đã được duyệt — sẵn sàng đồng bộ tự động (Smart Merge).';
       }
     } else {
       authBox.classList.remove('hidden');
@@ -4371,9 +4876,9 @@
 
   function buildCloudPayload() {
     const {
-      theme, speechRate, practiceTranscript, vocabProgress, customVocab,
+      theme, speechRate, speechAccent, practiceTranscript, vocabProgress, customVocab,
       grammarMastered, boosterStats, dailyLog, goal, streak, history,
-      etsNotes, etsKeys, etsPdfEngine, updatedAt
+      etsNotes, etsKeys, etsAudioSpeed, etsAudioBookmarks, etsPdfEngine, updatedAt
     } = state;
     const scored = (history || []).filter((h) => h.totalScore !== null).map((h) => h.totalScore);
     const bestScore = scored.length ? Math.max(...scored) : 0;
@@ -4381,9 +4886,9 @@
     return {
       user_id: cloudUser.id,
       state_data: {
-        theme, speechRate, practiceTranscript, vocabProgress, customVocab,
+        theme, speechRate, speechAccent, practiceTranscript, vocabProgress, customVocab,
         grammarMastered, boosterStats, dailyLog, goal, streak, history,
-        etsNotes, etsKeys, etsPdfEngine, updatedAt: updatedAt || Date.now()
+        etsNotes, etsKeys, etsAudioSpeed, etsAudioBookmarks, etsPdfEngine, updatedAt: updatedAt || Date.now()
       },
       best_score: Math.min(990, Math.max(0, Number(bestScore) || 0)),
       streak_days: Math.max(0, Number(streak?.count) || 0),
@@ -4397,7 +4902,202 @@
     const vCount = Object.keys(state.vocabProgress || {}).length;
     const hCount = (state.history || []).length;
     const gCount = (state.grammarMastered || []).length;
-    return vCount > 0 || hCount > 0 || gCount > 0 || (state.customVocab || []).length > 0;
+    const bmCount = Object.values(state.etsAudioBookmarks || {}).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
+    return vCount > 0 || hCount > 0 || gCount > 0 || (state.customVocab || []).length > 0 || bmCount > 0;
+  }
+
+  function mergeCloudAndLocalState(localSt, cloudSt, localTs, cloudTs) {
+    const cloudNewer = cloudTs > localTs;
+    const primary = cloudNewer ? cloudSt : localSt;
+    const secondary = cloudNewer ? localSt : cloudSt;
+    const summary = { addedHistory: 0, updatedVocab: 0, addedBookmarks: 0, localHadExtra: false, cloudHadExtra: false };
+
+    // 1. Vocab progress: per-word merge using latest review/favorite timestamp
+    const statusRank = { new: 0, learning: 1, mastered: 2 };
+    const localVP = localSt.vocabProgress || {};
+    const cloudVP = cloudSt.vocabProgress || {};
+    const mergedVP = {};
+    const allWordIds = new Set([...Object.keys(localVP), ...Object.keys(cloudVP)]);
+    for (const id of allWordIds) {
+      const lp = localVP[id];
+      const cp = cloudVP[id];
+      if (lp && !cp) {
+        mergedVP[id] = lp;
+        summary.localHadExtra = true;
+      } else if (cp && !lp) {
+        mergedVP[id] = cp;
+        summary.updatedVocab += 1;
+        summary.cloudHadExtra = true;
+      } else {
+        const lRev = Math.max(Number(lp.lastReviewed) || 0, Number(lp.favUpdatedAt) || 0);
+        const cRev = Math.max(Number(cp.lastReviewed) || 0, Number(cp.favUpdatedAt) || 0);
+        let chosen;
+        if (cRev > lRev) {
+          chosen = { ...lp, ...cp };
+          summary.updatedVocab += 1;
+          summary.cloudHadExtra = true;
+        } else if (lRev > cRev) {
+          chosen = { ...cp, ...lp };
+          summary.localHadExtra = true;
+        } else {
+          const lScore = (statusRank[lp.status] || 0) * 1000 + (Number(lp.reps) || 0) * 10 + (Number(lp.interval) || 0);
+          const cScore = (statusRank[cp.status] || 0) * 1000 + (Number(cp.reps) || 0) * 10 + (Number(cp.interval) || 0);
+          chosen = cScore > lScore ? { ...lp, ...cp } : { ...cp, ...lp };
+          if (cScore > lScore) { summary.updatedVocab += 1; summary.cloudHadExtra = true; }
+          else if (lScore > cScore) summary.localHadExtra = true;
+        }
+        // Preserve favorite from whichever side toggled favorite more recently
+        const lFavTs = Number(lp.favUpdatedAt) || lRev;
+        const cFavTs = Number(cp.favUpdatedAt) || cRev;
+        if (cFavTs !== lFavTs) {
+          chosen.favorite = cFavTs > lFavTs ? Boolean(cp.favorite) : Boolean(lp.favorite);
+        } else {
+          chosen.favorite = Boolean(lp.favorite || cp.favorite);
+        }
+        mergedVP[id] = chosen;
+      }
+    }
+
+    // 2. History: union by record id, newest first
+    const histMap = new Map();
+    const localHistIds = new Set();
+    const cloudHistIds = new Set();
+    (localSt.history || []).forEach((h) => { if (h && h.id) { localHistIds.add(h.id); histMap.set(h.id, h); } });
+    (cloudSt.history || []).forEach((h) => {
+      if (h && h.id) {
+        cloudHistIds.add(h.id);
+        if (!histMap.has(h.id)) {
+          histMap.set(h.id, h);
+          summary.addedHistory += 1;
+          summary.cloudHadExtra = true;
+        }
+      }
+    });
+    for (const id of localHistIds) {
+      if (!cloudHistIds.has(id)) summary.localHadExtra = true;
+    }
+    const mergedHistory = Array.from(histMap.values()).sort((a, b) => {
+      const ta = Date.parse(a.submittedAt || '') || 0;
+      const tb = Date.parse(b.submittedAt || '') || 0;
+      return tb - ta;
+    });
+
+    // 3. Custom vocabulary: union by lowercase word
+    const cvMap = new Map();
+    (secondary.customVocab || []).forEach((w) => { if (w && w.word) cvMap.set(w.word.toLowerCase(), w); });
+    (primary.customVocab || []).forEach((w) => { if (w && w.word) cvMap.set(w.word.toLowerCase(), w); });
+    const mergedCustomVocab = Array.from(cvMap.values());
+    if (mergedCustomVocab.length > (cloudSt.customVocab || []).length) summary.localHadExtra = true;
+    if (mergedCustomVocab.length > (localSt.customVocab || []).length) summary.cloudHadExtra = true;
+
+    // 4. Grammar mastered: set union
+    const mergedGrammar = Array.from(new Set([...(localSt.grammarMastered || []), ...(cloudSt.grammarMastered || [])]));
+    if (mergedGrammar.length > (cloudSt.grammarMastered || []).length) summary.localHadExtra = true;
+    if (mergedGrammar.length > (localSt.grammarMastered || []).length) summary.cloudHadExtra = true;
+
+    // 5. Booster stats: max counts & dictation union
+    const lb = localSt.boosterStats || {};
+    const cb = cloudSt.boosterStats || {};
+    const mergedDictDone = Array.from(new Set([...(lb.dictationDone || []), ...(cb.dictationDone || [])]));
+    const mergedBooster = {
+      paraphraseRounds: Math.max(Number(lb.paraphraseRounds) || 0, Number(cb.paraphraseRounds) || 0),
+      minimalCorrect: Math.max(Number(lb.minimalCorrect) || 0, Number(cb.minimalCorrect) || 0),
+      collocationCorrect: Math.max(Number(lb.collocationCorrect) || 0, Number(cb.collocationCorrect) || 0),
+      dictationDone: mergedDictDone
+    };
+    if (mergedDictDone.length > (cb.dictationDone || []).length || mergedBooster.paraphraseRounds > (Number(cb.paraphraseRounds) || 0) || mergedBooster.minimalCorrect > (Number(cb.minimalCorrect) || 0) || mergedBooster.collocationCorrect > (Number(cb.collocationCorrect) || 0)) {
+      summary.localHadExtra = true;
+    }
+
+    // 6. Daily log: union by date, max per metric
+    const mergedDaily = {};
+    const lDaily = localSt.dailyLog || {};
+    const cDaily = cloudSt.dailyLog || {};
+    for (const day of new Set([...Object.keys(lDaily), ...Object.keys(cDaily)])) {
+      const ld = lDaily[day] || {};
+      const cd = cDaily[day] || {};
+      const mergedDay = {};
+      for (const k of new Set([...Object.keys(ld), ...Object.keys(cd)])) {
+        const lv = Number(ld[k]) || 0;
+        const cv = Number(cd[k]) || 0;
+        mergedDay[k] = Math.max(lv, cv);
+        if (lv > cv) summary.localHadExtra = true;
+        if (cv > lv) summary.cloudHadExtra = true;
+      }
+      mergedDaily[day] = mergedDay;
+    }
+
+    // 7. Streak: latest lastStudyDate (tie-break by higher count)
+    const ls = localSt.streak || { count: 0, lastStudyDate: null };
+    const cs = cloudSt.streak || { count: 0, lastStudyDate: null };
+    let mergedStreak = ls;
+    if ((cs.lastStudyDate || '') > (ls.lastStudyDate || '')) {
+      mergedStreak = cs;
+    } else if ((cs.lastStudyDate || '') === (ls.lastStudyDate || '')) {
+      mergedStreak = (Number(cs.count) || 0) >= (Number(ls.count) || 0) ? cs : ls;
+    }
+
+    // 8. ETS notes & custom keys: union with newer side winning conflicts
+    const mergedNotes = { ...(secondary.etsNotes || {}), ...(primary.etsNotes || {}) };
+    const mergedKeys = { ...(secondary.etsKeys || {}), ...(primary.etsKeys || {}) };
+    if (Object.keys(mergedNotes).length > Object.keys(cloudSt.etsNotes || {}).length) summary.localHadExtra = true;
+    if (Object.keys(mergedKeys).length > Object.keys(cloudSt.etsKeys || {}).length) summary.localHadExtra = true;
+
+    // 9. ETS Audio Bookmarks: per-test union by id / (time+label), sorted by time
+    const mergedBookmarks = {};
+    const lBm = localSt.etsAudioBookmarks || {};
+    const cBm = cloudSt.etsAudioBookmarks || {};
+    for (const tKey of new Set([...Object.keys(lBm), ...Object.keys(cBm)])) {
+      const lArr = Array.isArray(lBm[tKey]) ? lBm[tKey] : [];
+      const cArr = Array.isArray(cBm[tKey]) ? cBm[tKey] : [];
+      const seenId = new Set();
+      const seenSig = new Set();
+      const combined = [];
+      const pushBm = (b) => {
+        if (!b) return;
+        const sig = `${Math.round(Number(b.time) || 0)}|${(b.label || '').trim().toLowerCase()}`;
+        if ((b.id && seenId.has(b.id)) || seenSig.has(sig)) return;
+        if (b.id) seenId.add(b.id);
+        seenSig.add(sig);
+        combined.push(b);
+      };
+      lArr.forEach(pushBm);
+      const beforeCloud = combined.length;
+      cArr.forEach(pushBm);
+      if (combined.length > beforeCloud) {
+        summary.addedBookmarks += combined.length - beforeCloud;
+        summary.cloudHadExtra = true;
+      }
+      if (combined.length > cArr.length) summary.localHadExtra = true;
+      combined.sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0));
+      mergedBookmarks[tKey] = combined;
+    }
+
+    const mergedTs = Math.max(localTs, cloudTs, Date.now());
+    const merged = {
+      theme: primary.theme ?? localSt.theme ?? 'light',
+      speechRate: primary.speechRate ?? localSt.speechRate ?? 1.0,
+      speechAccent: primary.speechAccent ?? localSt.speechAccent ?? 'en-US',
+      practiceTranscript: primary.practiceTranscript ?? localSt.practiceTranscript ?? true,
+      goal: primary.goal ?? localSt.goal ?? { targetScore: 750, examDate: '' },
+      etsAudioSpeed: primary.etsAudioSpeed ?? localSt.etsAudioSpeed ?? 1.0,
+      etsPdfEngine: primary.etsPdfEngine ?? localSt.etsPdfEngine ?? 'auto',
+      vocabProgress: mergedVP,
+      customVocab: mergedCustomVocab,
+      grammarMastered: mergedGrammar,
+      boosterStats: mergedBooster,
+      dailyLog: mergedDaily,
+      streak: mergedStreak,
+      history: mergedHistory,
+      etsNotes: mergedNotes,
+      etsKeys: mergedKeys,
+      etsAudioBookmarks: mergedBookmarks,
+      updatedAt: mergedTs
+    };
+
+    if (localTs > cloudTs) summary.localHadExtra = true;
+    if (cloudTs > localTs) summary.cloudHadExtra = true;
+    return { merged, summary, mergedTs };
   }
 
   function applyCloudState(cloudStateData, cloudTs) {
@@ -4412,6 +5112,7 @@
     document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
     $('#themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
     syncVocabList();
+    syncAccentUI();
     populateTopicFilters();
     rebuildFlashcardDeck(false);
     renderAll();
@@ -4432,6 +5133,7 @@
         .upsert(payload, { onConflict: 'user_id' });
       if (error) throw error;
       cloudLastSyncedAt = Date.now();
+      cloudLastRemoteTs = payload.client_updated_at || Date.now();
       setCloudUIStatus('synced', '☁ Đã đồng bộ');
       renderCloudModalState();
       if (!silent) showToast('☁ Đã đẩy tiến độ lên Cloud!', 'success');
@@ -4467,6 +5169,7 @@
       }
       applyCloudState(data.state_data, data.client_updated_at);
       cloudLastSyncedAt = Date.now();
+      cloudLastRemoteTs = Number(data.client_updated_at || 0);
       setCloudUIStatus('synced', '☁ Đã đồng bộ');
       renderCloudModalState();
       if (!silent) showToast('☁ Đã tải tiến độ từ Cloud về máy!', 'success');
@@ -4504,28 +5207,61 @@
 
       const localTs = Number(state.updatedAt) || 0;
       const cloudTs = data ? Number(data.client_updated_at || 0) : 0;
+      cloudLastRemoteTs = cloudTs;
 
-      if (!data) {
+      if (!data || !data.state_data) {
         cloudSyncing = false;
         await pushStateToCloud(silent);
         return;
       }
 
-      if (cloudTs > localTs || (!hasMeaningfulLocalProgress() && data.state_data)) {
+      if (!hasMeaningfulLocalProgress()) {
         applyCloudState(data.state_data, cloudTs);
         cloudLastSyncedAt = Date.now();
         setCloudUIStatus('synced', '☁ Đã đồng bộ');
         renderCloudModalState();
-        if (!silent) showToast('☁ Đã cập nhật tiến độ mới nhất từ Cloud!', 'success');
-      } else if (localTs > cloudTs) {
-        cloudSyncing = false;
-        await pushStateToCloud(silent);
+        showToast('☁ Đã tải tiến độ từ Cloud về thiết bị này!', 'success');
         return;
-      } else {
+      }
+
+      if (localTs === cloudTs) {
         cloudLastSyncedAt = Date.now();
         setCloudUIStatus('synced', '☁ Đã đồng bộ');
         renderCloudModalState();
-        if (!silent) showToast('☁ Tiến độ đã đồng bộ mới nhất!', 'success');
+        if (!silent) showToast('☁ Tiến độ trên máy và Cloud đã đồng bộ mới nhất!', 'success');
+        return;
+      }
+
+      // Smart Merge: combine progress from both devices without overwriting each other
+      const { merged, summary, mergedTs } = mergeCloudAndLocalState(state, data.state_data, localTs, cloudTs);
+      const nextTs = summary.localHadExtra ? mergedTs : cloudTs;
+      applyCloudState(merged, nextTs);
+
+      const parts = [];
+      if (summary.addedHistory > 0) parts.push(`+${summary.addedHistory} lịch sử thi`);
+      if (summary.updatedVocab > 0) parts.push(`+${summary.updatedVocab} từ vựng`);
+      if (summary.addedBookmarks > 0) parts.push(`+${summary.addedBookmarks} mốc audio`);
+
+      if (summary.localHadExtra) {
+        cloudSyncing = false;
+        const ok = await pushStateToCloud(true);
+        if (ok) {
+          if (parts.length) {
+            showToast(`☁ Smart Merge hoàn tất (${parts.join(', ')}) và đã đồng bộ lên Cloud!`, 'success');
+          } else if (!silent) {
+            showToast('☁ Đã trộn và đẩy tiến độ mới nhất lên Cloud!', 'success');
+          }
+        }
+        return;
+      }
+
+      cloudLastSyncedAt = Date.now();
+      setCloudUIStatus('synced', '☁ Đã đồng bộ');
+      renderCloudModalState();
+      if (parts.length) {
+        showToast(`☁ Đã nhận tiến độ mới từ thiết bị khác (${parts.join(', ')})!`, 'success');
+      } else if (!silent) {
+        showToast('☁ Đã cập nhật tiến độ mới nhất từ Cloud!', 'success');
       }
     } catch (err) {
       setCloudUIStatus('error', '☁ Lỗi sync');
@@ -4683,6 +5419,7 @@
 
   // --- Boot ---
   applyTheme(state.theme);
+  syncAccentUI();
   bindEvents();
   initData();
   initCloudSync();
