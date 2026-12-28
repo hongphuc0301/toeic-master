@@ -59,6 +59,7 @@
   let grammarList = [];
   let gramCategory = 'all';
   let selectedGramId = null;
+  let activeView = 'dashboard';
   let gramQuizState = {};
   let boosterData = { paraphrases: [], minimalPairs: [], indirectPart2: [], dictations: [], collocations: [] };
   let boosterTab = 'paraphrase';
@@ -164,7 +165,9 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
-      return { ...defaultState(), ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      delete parsed.currentView;
+      return { ...defaultState(), ...parsed };
     } catch {
       return defaultState();
     }
@@ -493,13 +496,26 @@
   }
 
   // --- Navigation ---
-  function switchView(viewId) {
+  function getViewFromHash() {
+    const raw = location.hash.slice(1);
+    const viewId = raw.startsWith('/') ? raw.slice(1) : raw;
+    return VIEW_META[viewId] ? viewId : null;
+  }
+
+  function navigateTo(viewId) {
     if (!VIEW_META[viewId]) return;
+    if (!switchView(viewId)) return;
+    const hash = `#/${viewId}`;
+    if (location.hash !== hash) location.hash = `/${viewId}`;
+  }
+
+  function switchView(viewId) {
+    if (!VIEW_META[viewId]) return false;
     if (viewId === 'ets2022' && !isCloudApproved()) {
       showToast('🔒 Vui lòng đăng nhập tài khoản đã được Admin duyệt để mở bộ 10 đề ETS 2022.', 'warning');
       const m = $('#cloudSyncModal');
       if (m) { renderCloudModalState(); m.classList.remove('hidden'); }
-      return;
+      return false;
     }
     if (viewId !== 'ets2022') {
       setFocusMode(false);
@@ -512,7 +528,6 @@
     $('#pageSubtitle').textContent = VIEW_META[viewId].subtitle;
     $('#sidebar').classList.remove('open');
     $('#sidebarBackdrop').classList.remove('open');
-
     if (viewId === 'dashboard') { renderDashboard(); }
     if (viewId === 'flashcards') { renderFlashcard(); }
     if (viewId === 'vocabulary') { renderVocabTable(); }
@@ -523,6 +538,8 @@
     if (viewId === 'ets2022') { renderEtsView(); }
     if (viewId === 'results') { renderResultsView(); }
     if (viewId === 'settings') { renderSettingsStatus(); }
+    activeView = viewId;
+    return true;
   }
 
   // --- Vocabulary Progress Helpers (SM-2) ---
@@ -621,7 +638,7 @@
       if (st === 'favorite' && !p.favorite) return false;
       if (st === 'due' && !isWordDue(p)) return false;
       if (['new', 'learning', 'mastered'].includes(st) && p.status !== st) return false;
-      if (q && !(`${w.word} ${w.meaning} ${w.example}`.toLowerCase().includes(q))) return false;
+      if (q && !(`${w.word} ${w.meaning} ${w.example} ${w.exampleVi}`.toLowerCase().includes(q))) return false;
       return true;
     });
 
@@ -706,9 +723,9 @@
           <td><button class="icon-btn fav-btn ${p.favorite ? 'is-fav' : ''}" data-fav-word="${esc(w.id)}" aria-label="Yêu thích">${p.favorite ? '★' : '☆'}</button></td>
           <td><strong>${esc(w.word)}</strong><div class="small muted">${esc(w.ipa)}</div></td>
           <td><span class="badge badge-outline">${esc(w.pos)}</span></td>
-          <td>${esc(w.meaning)}<div class="small muted">${esc(w.example)}</div></td>
+          <td>${esc(w.meaning)}<div class="small muted">${esc(w.example)}</div><div class="small muted">${esc(w.exampleVi)}</div></td>
           <td><span class="badge">${esc(w.topic)}</span></td>
-          <td>${statusBadgeHTML(p.status)}</td>
+          <td class="vocab-status-cell">${statusBadgeHTML(p.status)}</td>
           <td><button class="btn btn-sm btn-primary-soft" data-speak-word="${esc(w.id)}">🔊</button></td>
         </tr>`;
     }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px;">Không có từ vựng khớp bộ lọc.</td></tr>';
@@ -975,7 +992,7 @@
             saveState();
             showToast('Hết giờ làm bài — Hệ thống tự động nộp bài!', 'warning');
             gradeSession(ft);
-            switchView('results');
+            navigateTo('results');
             return;
           }
         }
@@ -994,7 +1011,7 @@
           saveState();
           showToast('Hết giờ làm bài — Hệ thống tự động nộp bài!', 'warning');
           gradeSession(ft);
-          switchView('results');
+          navigateTo('results');
           return;
         }
       }
@@ -1184,7 +1201,7 @@
       if (ok) {
         gradeSession(session);
         showToast('Đã nộp bài và chấm điểm thành công!', 'success');
-        switchView('results');
+        navigateTo('results');
       }
     };
 
@@ -2214,8 +2231,8 @@
                 <strong class="${picked === q.targetSide ? 'text-success' : 'text-danger'}">
                   ${picked === q.targetSide ? '✓ Chính xác!' : `✕ Đáp án là "${q.item[q.targetSide]}"`}
                 </strong>
-                <div class="small" style="margin-top:6px;">• <strong>${esc(q.item.a)}</strong> (${esc(q.item.viA)}): ${esc(q.item.sentenceA)}</div>
-                <div class="small">• <strong>${esc(q.item.b)}</strong> (${esc(q.item.viB)}): ${esc(q.item.sentenceB)}</div>
+                <div class="small" style="margin-top:6px;">• <strong>${esc(q.item.a)}</strong> (${esc(q.item.viA)}): ${esc(q.item.sentenceA)}<div class="small muted">${esc(q.item.exampleViA)}</div></div>
+                <div class="small">• <strong>${esc(q.item.b)}</strong> (${esc(q.item.viB)}): ${esc(q.item.sentenceB)}<div class="small muted">${esc(q.item.exampleViB)}</div></div>
               </div>` : ''}
           </div>
         ` : ''}
@@ -2234,9 +2251,10 @@
                 <tr>
                   <td>
                     <strong>${esc(it.q)}</strong>
+                    <div class="small muted">${esc(it.qVi)}</div>
                     <button class="btn btn-sm btn-ghost" data-ind-speak="${esc(it.q + ' ... ' + it.correct)}" style="padding:2px 6px;">🔊</button>
                   </td>
-                  <td class="text-success"><strong>${esc(it.correct)}</strong></td>
+                  <td class="text-success"><strong>${esc(it.correct)}</strong><div class="small muted">${esc(it.exampleVi)}</div></td>
                   <td class="text-danger small">${esc(it.trap)}</td>
                   <td class="small muted">${esc(it.note)}</td>
                 </tr>`).join('')}
@@ -2312,6 +2330,7 @@
             return `<span class="word-diff-bad">${esc(uw || '(thiếu)')}</span> <span class="text-primary">(${esc(ew)})</span>`;
           }).join(' ')}
         </div>
+        <div class="small muted" style="margin-top:6px;">${esc(item.exampleVi)}</div>
       </div>`;
     }
 
@@ -2346,7 +2365,7 @@
           ? `<div class="dictation-box">${blankHtml}</div>`
           : `<textarea id="inpDictFull" class="input" rows="3" style="width:100%;margin:10px 0;" placeholder="Nghe và gõ lại nguyên câu tiếng Anh...">${esc(dictFullText)}</textarea>`}
 
-        ${dictChecked && dictMode === 'blanks' ? `<div class="explain-box"><strong>Câu gốc đầy đủ:</strong> ${esc(item.sentence)}<div class="small muted" style="margin-top:4px;">${esc(item.vi)}</div></div>` : ''}
+        ${dictChecked && dictMode === 'blanks' ? `<div class="explain-box"><strong>Câu gốc đầy đủ:</strong> ${esc(item.sentence)}<div class="small muted" style="margin-top:4px;">${esc(item.exampleVi)}</div></div>` : ''}
         ${diffHtml}
 
         <div class="q-footer">
@@ -2468,7 +2487,7 @@
                     <td><strong class="text-primary">${esc(c.phrase)}</strong></td>
                     <td>${esc(c.meaning)}</td>
                     <td><span class="badge badge-outline">${esc(c.topic)}</span></td>
-                    <td class="small">${esc(fullSent)}</td>
+                    <td class="small">${esc(fullSent)}<div class="small muted">${esc(c.exampleVi)}</div></td>
                     <td><button class="btn btn-sm btn-primary-soft" data-coll-speak="${esc(fullSent)}">🔊</button></td>
                   </tr>`;
               }).join('')}
@@ -2871,7 +2890,7 @@
 
   function openEtsVocabFlashcards(testNum) {
     const topic = `ETS 2022 Test ${testNum}`;
-    switchView('flashcards');
+    navigateTo('flashcards');
     setFlashcardSubMode('deck');
     const sel = $('#fcTopic');
     if (sel) {
@@ -2910,13 +2929,13 @@
       startedAt: Date.now()
     };
     saveState();
-    switchView('ets2022');
+    navigateTo('ets2022');
     showToast(`Ôn lại ${mistakes.length} câu sai của Test ${testNum}!`, 'success');
   }
 
   function openEtsReview(recordId) {
     activeEtsReviewId = recordId;
-    switchView('ets2022');
+    navigateTo('ets2022');
   }
 
   function renderEtsReviewPane(record) {
@@ -3152,7 +3171,7 @@
       activeEtsReviewId = null;
       if (activePdfViewer) { activePdfViewer.destroy(); activePdfViewer = null; }
       setFocusMode(false);
-      switchView('results');
+      navigateTo('results');
     };
   }
 
@@ -3283,7 +3302,7 @@
         clearEtsTimer();
         showToast('Hết giờ làm bài — Tự động nộp và chấm điểm!', 'warning');
         gradeEtsSession(s);
-        switchView('results');
+        navigateTo('results');
       }
     }, 1000);
   }
@@ -4085,7 +4104,7 @@
         if (activePdfViewer) { activePdfViewer.destroy(); activePdfViewer = null; }
         gradeEtsSession(s);
         showToast('Đã nộp bài và chấm điểm thành công!', 'success');
-        switchView('results');
+        navigateTo('results');
       }
     };
 
@@ -4353,12 +4372,12 @@
   function bindEvents() {
     // Sidebar nav
     $$('.nav-item').forEach((btn) => {
-      btn.addEventListener('click', () => switchView(btn.dataset.view));
+      btn.addEventListener('click', () => navigateTo(btn.dataset.view));
     });
     // Mobile & iPad Bottom Nav
     $$('.mbn-item[data-mobile-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        switchView(btn.dataset.mobileView);
+        navigateTo(btn.dataset.mobileView);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
@@ -4371,7 +4390,7 @@
     }
     document.body.addEventListener('click', (e) => {
       const goto = e.target.closest('[data-goto]');
-      if (goto) { switchView(goto.dataset.goto); return; }
+      if (goto) { navigateTo(goto.dataset.goto); return; }
 
       const startPart = e.target.closest('[data-start-part]');
       if (startPart) { startPracticePart(startPart.dataset.startPart); return; }
@@ -4811,7 +4830,7 @@
     const prefetchBtn = $('#btnPrefetchPdfs');
     if (prefetchBtn) prefetchBtn.classList.toggle('hidden', !allowed);
     if (!allowed && $('#view-ets2022')?.classList.contains('active')) {
-      switchView('dashboard');
+      navigateTo('dashboard');
     }
     renderDailyPlan();
   }
@@ -5421,6 +5440,21 @@
   applyTheme(state.theme);
   syncAccentUI();
   bindEvents();
+  const initialView = getViewFromHash() || 'dashboard';
+  if (switchView(initialView)) {
+    if (location.hash !== `#/${initialView}`) history.replaceState(null, '', `#/${initialView}`);
+  } else {
+    switchView('dashboard');
+    history.replaceState(null, '', '#/dashboard');
+  }
+  window.addEventListener('hashchange', () => {
+    const viewId = getViewFromHash() || 'dashboard';
+    if (switchView(viewId)) {
+      if (location.hash !== `#/${viewId}`) history.replaceState(null, '', `#/${viewId}`);
+    } else {
+      history.replaceState(null, '', `#/${activeView}`);
+    }
+  });
   initData();
   initCloudSync();
   registerServiceWorker();

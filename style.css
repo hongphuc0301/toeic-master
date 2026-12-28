@@ -429,6 +429,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--surface-alt);
 }
 .data-table tbody tr:hover { background: var(--surface-alt); }
+.vocab-status-cell,
+.vocab-status-cell .badge {
+  white-space: nowrap;
+}
 
 /* Filters */
 .filter-bar {
