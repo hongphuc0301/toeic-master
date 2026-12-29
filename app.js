@@ -2612,8 +2612,13 @@
     let observer = null;
     let resizeObserver = null;
     let resizeTimer = null;
+    let zoomRerenderTimer = null;
     let scrollRaf = null;
     let lastBuiltWidth = 0;
+    let basePageW = 595;
+    let basePageH = 842;
+    let isAdjustingZoom = false;
+    let renderGen = 0;
     let destroyed = false;
     let drawTool = 'none'; // 'none' | 'pen' | 'highlighter'
     const pageAnnotations = getTestPdfInk(testNum);
@@ -2797,30 +2802,42 @@
       }
     };
 
-    const renderPdfJsPage = (pageNum, wrap) => {
+    const getTargetPageDims = (box) => {
+      const boxW = box ? box.clientWidth : 340;
+      const pad = window.innerWidth <= 768 ? 12 : 24;
+      const availWidth = Math.max(220, boxW - pad);
+      const fitScale = (availWidth / Math.max(basePageW, 1)) * zoomScale;
+      return {
+        fitScale,
+        width: Math.max(160, Math.floor(basePageW * fitScale)),
+        height: Math.max(200, Math.floor(basePageH * fitScale))
+      };
+    };
+
+    const renderPdfJsPage = (pageNum, wrap, expectedGen = renderGen) => {
       if (!pdfDoc || destroyed || renderedPages.has(pageNum) || renderingPages.has(pageNum)) return;
       renderingPages.add(pageNum);
       renderChain = renderChain.then(async () => {
-        if (!pdfDoc || destroyed || renderedPages.has(pageNum) || !nearPages.has(pageNum)) {
+        if (!pdfDoc || destroyed || expectedGen !== renderGen || renderedPages.has(pageNum) || !nearPages.has(pageNum)) {
           renderingPages.delete(pageNum);
           return;
         }
         try {
           const page = await pdfDoc.getPage(pageNum);
-          if (destroyed || !nearPages.has(pageNum)) return;
+          if (destroyed || expectedGen !== renderGen || !nearPages.has(pageNum)) return;
           const box = $('.js-pdfjs-box', container);
-          const availWidth = Math.max(240, (box ? box.clientWidth : 340) - 20);
+          const { width: targetW } = getTargetPageDims(box);
           const baseVp = page.getViewport({ scale: 1 });
-          const fitScale = (availWidth / baseVp.width) * zoomScale;
-          const vp = page.getViewport({ scale: fitScale });
+          const pageScale = targetW / Math.max(baseVp.width, 1);
+          const vp = page.getViewport({ scale: pageScale });
           const maxDpr = window.innerWidth <= 900 ? 1.5 : 2;
           const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
           const canvas = document.createElement('canvas');
           canvas.width = Math.max(1, Math.floor(vp.width * dpr));
           canvas.height = Math.max(1, Math.floor(vp.height * dpr));
-          canvas.style.width = `${Math.floor(vp.width)}px`;
-          canvas.style.height = `${Math.floor(vp.height)}px`;
+          canvas.style.width = '100%';
+          canvas.style.height = '100%';
           const ctx = canvas.getContext('2d', { alpha: false });
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2831,29 +2848,40 @@
           await task.promise;
           activeRenderTasks.delete(pageNum);
 
-          if (destroyed || !nearPages.has(pageNum)) {
+          if (destroyed || expectedGen !== renderGen || !nearPages.has(pageNum)) {
             canvas.width = 0;
             canvas.height = 0;
             return;
           }
 
           const host = wrap.querySelector('.pdfjs-canvas-host');
-          wrap.style.width = `${Math.floor(vp.width)}px`;
-          wrap.style.height = `${Math.floor(vp.height)}px`;
-          wrap.style.minHeight = '0';
+          const nextW = Math.floor(vp.width);
+          const nextH = Math.floor(vp.height);
+          if (Math.abs(parseInt(wrap.style.width || '0', 10) - nextW) > 2) {
+            wrap.style.width = `${nextW}px`;
+          }
+          if (Math.abs(parseInt(wrap.style.height || '0', 10) - nextH) > 2) {
+            wrap.style.height = `${nextH}px`;
+          }
           if (host) {
+            // Double-buffered swap: release old bitmap only after new sharp canvas is ready
+            const prevCanvas = host.querySelector('canvas');
             host.innerHTML = '';
             host.appendChild(canvas);
+            if (prevCanvas) {
+              prevCanvas.width = 0;
+              prevCanvas.height = 0;
+            }
           }
           renderedPages.add(pageNum);
         } catch (err) {
           activeRenderTasks.delete(pageNum);
           if (err && err.name === 'RenderingCancelledException') return;
           const host = wrap ? wrap.querySelector('.pdfjs-canvas-host') : null;
-          if (!destroyed && host && nearPages.has(pageNum)) {
+          if (!destroyed && host && nearPages.has(pageNum) && !host.querySelector('canvas')) {
             host.innerHTML = `<div class="small muted" style="padding:16px;text-align:center;">Không tải được trang ${pageNum}. <button type="button" class="btn btn-sm btn-secondary js-retry-pg">Thử lại</button></div>`;
             const retryBtn = host.querySelector('.js-retry-pg');
-            if (retryBtn) retryBtn.onclick = () => { nearPages.add(pageNum); renderPdfJsPage(pageNum, wrap); };
+            if (retryBtn) retryBtn.onclick = () => { nearPages.add(pageNum); renderPdfJsPage(pageNum, wrap, renderGen); };
           }
         } finally {
           renderingPages.delete(pageNum);
@@ -2862,6 +2890,7 @@
     };
 
     const updateVisiblePageOnScroll = () => {
+      if (isAdjustingZoom) return;
       const box = $('.js-pdfjs-box', container);
       if (!box || !pdfDoc || destroyed) return;
       const wraps = $$('.pdfjs-page-wrap', box);
@@ -2884,11 +2913,62 @@
       }
     };
 
+    // Smooth in-place zoom: scales existing canvases instantaneously without wiping DOM, then crisp-rerenders after debounce
+    const applySmoothZoom = () => {
+      if (!pdfDoc || destroyed) return;
+      const box = $('.js-pdfjs-box', container);
+      if (!box) return;
+      const wraps = $$('.pdfjs-page-wrap', box);
+      if (!wraps.length) {
+        rebuildPdfJsPages(currentPage);
+        return;
+      }
+
+      const prevScrollH = Math.max(1, box.scrollHeight);
+      const prevScrollW = Math.max(1, box.scrollWidth);
+      const ratioY = (box.scrollTop + box.clientHeight / 2) / prevScrollH;
+      const ratioX = (box.scrollLeft + box.clientWidth / 2) / prevScrollW;
+
+      const { width: estW, height: estH } = getTargetPageDims(box);
+      lastBuiltWidth = box.clientWidth || lastBuiltWidth;
+
+      isAdjustingZoom = true;
+      for (let i = 0; i < wraps.length; i++) {
+        wraps[i].style.width = `${estW}px`;
+        wraps[i].style.height = `${estH}px`;
+      }
+      box.scrollTop = Math.max(0, ratioY * box.scrollHeight - box.clientHeight / 2);
+      box.scrollLeft = Math.max(0, ratioX * box.scrollWidth - box.clientWidth / 2);
+      requestAnimationFrame(() => { isAdjustingZoom = false; });
+
+      // Debounce crisp high-DPI re-render so rapid +/- taps stay 60fps with zero flicker
+      if (zoomRerenderTimer) clearTimeout(zoomRerenderTimer);
+      zoomRerenderTimer = setTimeout(() => {
+        if (destroyed || !pdfDoc) return;
+        renderGen += 1;
+        const myGen = renderGen;
+        activeRenderTasks.forEach((task) => { try { task.cancel(); } catch {} });
+        activeRenderTasks.clear();
+        renderedPages.clear();
+        renderingPages.clear();
+        renderChain = Promise.resolve();
+
+        const sortedNear = Array.from(nearPages).sort((a, b) => Math.abs(a - currentPage) - Math.abs(b - currentPage));
+        sortedNear.forEach((pg) => {
+          const w = box.querySelector(`.pdfjs-page-wrap[data-page="${pg}"]`);
+          if (w) renderPdfJsPage(pg, w, myGen);
+        });
+      }, 180);
+    };
+
     const rebuildPdfJsPages = async (targetPage) => {
       if (!pdfDoc || destroyed) return;
       const box = $('.js-pdfjs-box', container);
       if (!box) return;
       if (observer) observer.disconnect();
+      if (zoomRerenderTimer) clearTimeout(zoomRerenderTimer);
+      renderGen += 1;
+      const myGen = renderGen;
       activeRenderTasks.forEach((task) => { try { task.cancel(); } catch {} });
       activeRenderTasks.clear();
       $$('canvas', box).forEach((c) => { c.width = 0; c.height = 0; });
@@ -2899,14 +2979,13 @@
       box.innerHTML = '';
 
       const firstPage = await pdfDoc.getPage(1);
-      if (destroyed) return;
-      const availWidth = Math.max(240, (box.clientWidth || 340) - 20);
-      lastBuiltWidth = box.clientWidth || availWidth;
+      if (destroyed || myGen !== renderGen) return;
       const baseVp = firstPage.getViewport({ scale: 1 });
-      const ratio = baseVp.height / Math.max(baseVp.width, 1);
-      const fitScale = (availWidth / baseVp.width) * zoomScale;
-      const estW = Math.floor(baseVp.width * fitScale);
-      const estH = Math.floor(baseVp.height * fitScale);
+      basePageW = Math.max(1, baseVp.width);
+      basePageH = Math.max(1, baseVp.height);
+      const ratio = basePageH / basePageW;
+      lastBuiltWidth = box.clientWidth || 340;
+      const { width: estW, height: estH } = getTargetPageDims(box);
       const vbHeight = Math.max(200, Math.round(1000 * ratio));
 
       observer = new IntersectionObserver((entries) => {
@@ -2915,7 +2994,7 @@
           if (!pg) return;
           if (ent.isIntersecting) {
             nearPages.add(pg);
-            renderPdfJsPage(pg, ent.target);
+            renderPdfJsPage(pg, ent.target, renderGen);
           } else {
             nearPages.delete(pg);
             releasePdfJsPage(pg, ent.target);
@@ -3061,14 +3140,14 @@
       zIn.onclick = () => {
         zoomScale = Math.min(2.2, +(zoomScale + 0.15).toFixed(2));
         if (zLbl) zLbl.textContent = `${Math.round(zoomScale * 100)}%`;
-        rebuildPdfJsPages(currentPage);
+        applySmoothZoom();
       };
     }
     if (zOut) {
       zOut.onclick = () => {
         zoomScale = Math.max(0.65, +(zoomScale - 0.15).toFixed(2));
         if (zLbl) zLbl.textContent = `${Math.round(zoomScale * 100)}%`;
-        rebuildPdfJsPages(currentPage);
+        applySmoothZoom();
       };
     }
 
@@ -3093,10 +3172,10 @@
         resizeObserver = new ResizeObserver(() => {
           if (destroyed || !pdfDoc) return;
           const w = box.clientWidth;
-          if (w > 120 && Math.abs(w - lastBuiltWidth) >= 36) {
+          if (w > 120 && Math.abs(w - lastBuiltWidth) >= 40) {
             if (resizeTimer) clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
-              if (!destroyed && pdfDoc) rebuildPdfJsPages(currentPage);
+              if (!destroyed && pdfDoc) applySmoothZoom();
             }, 220);
           }
         });
@@ -3129,6 +3208,7 @@
       if (observer) observer.disconnect();
       if (resizeObserver) resizeObserver.disconnect();
       if (resizeTimer) clearTimeout(resizeTimer);
+      if (zoomRerenderTimer) clearTimeout(zoomRerenderTimer);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
       activeRenderTasks.forEach((task) => { try { task.cancel(); } catch {} });
       activeRenderTasks.clear();
@@ -3139,7 +3219,7 @@
       jumpToPage,
       destroy,
       getPage: () => currentPage,
-      refit: () => { if (!destroyed && pdfDoc) rebuildPdfJsPages(currentPage); }
+      refit: () => { if (!destroyed && pdfDoc) applySmoothZoom(); }
     };
   }
 
