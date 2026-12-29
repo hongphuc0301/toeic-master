@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
-  <link rel="stylesheet" href="style.css?v=19" />
+  <link rel="stylesheet" href="style.css?v=20" />
 </head>
 <body>
   <div class="app-shell">
@@ -472,20 +472,27 @@
                 <span class="small muted" id="etsPdfStatus">Đang dùng tự động: ets2022/ETS-2022-Test-01.pdf … ETS-2022-Test-10.pdf</span>
               </div>
             </div>
-            <div class="card ets-scope-card">
-              <div class="ets-scope-top">
-                <strong class="small">Chọn Part muốn làm:</strong>
-                <div class="ets-scope-presets">
-                  <button type="button" class="btn btn-sm btn-secondary" data-ets-preset="all">Full (200)</button>
-                  <button type="button" class="btn btn-sm btn-secondary" data-ets-preset="listening">Listening (P1–P4)</button>
-                  <button type="button" class="btn btn-sm btn-secondary" data-ets-preset="reading">Reading (P5–P7)</button>
-                </div>
-              </div>
-              <div class="ets-scope-chips" id="etsScopeChips"></div>
-              <div class="small muted" id="etsScopeSummary">Đang chọn: Full Test (200 câu · 120 phút)</div>
+            <div class="ets-mode-tabs" id="etsMenuModeTabs" role="tablist" aria-label="Chế độ ôn tập ETS 2022">
+              <button type="button" class="btn btn-sm btn-primary" data-ets-menu-mode="tests">📚 Theo từng đề (Test 1–10)</button>
+              <button type="button" class="btn btn-sm btn-secondary" data-ets-menu-mode="bypart">🎯 Tách luyện chuyên sâu từng Part (P1–P7)</button>
             </div>
-            <div id="etsMistakePanel" class="hidden"></div>
-            <div class="ets-grid" id="etsTestsGrid"></div>
+            <div id="etsByTestWrap">
+              <div class="card ets-scope-card">
+                <div class="ets-scope-top">
+                  <strong class="small">Chọn phạm vi mặc định khi bấm "Làm đề":</strong>
+                  <div class="ets-scope-presets">
+                    <button type="button" class="btn btn-sm btn-secondary" data-ets-preset="all">Full (200)</button>
+                    <button type="button" class="btn btn-sm btn-secondary" data-ets-preset="listening">Listening (P1–P4)</button>
+                    <button type="button" class="btn btn-sm btn-secondary" data-ets-preset="reading">Reading (P5–P7)</button>
+                  </div>
+                </div>
+                <div class="ets-scope-chips" id="etsScopeChips"></div>
+                <div class="small muted" id="etsScopeSummary">Đang chọn: Full Test (200 câu · 120 phút)</div>
+              </div>
+              <div id="etsMistakePanel" class="hidden"></div>
+              <div class="ets-grid" id="etsTestsGrid"></div>
+            </div>
+            <div id="etsByPartWrap" class="hidden"></div>
           </div>
           <div id="etsRunner" class="hidden"></div>
           <div id="etsReviewPane" class="hidden"></div>
@@ -835,6 +842,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="app.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
 </body>
 </html>

@@ -2765,3 +2765,231 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
     gap: 6px;
   }
 }
+
+/* ==================== ETS STANDALONE PART STUDY & PER-PART GRADING ==================== */
+.ets-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ets-card-parts {
+  border-top: 1px dashed var(--border);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ets-card-parts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ets-card-cluster-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+.ets-cluster-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.ets-cluster-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.ets-qpart-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.ets-qpart-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 2px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.15;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.ets-qpart-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+.ets-qpart-btn.is-good {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.11);
+  color: #15803d;
+}
+[data-theme="dark"] .ets-qpart-btn.is-good {
+  color: #4ade80;
+}
+.ets-qpart-btn.is-warn {
+  border-color: #d97706;
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+}
+[data-theme="dark"] .ets-qpart-btn.is-warn {
+  color: #fbbf24;
+}
+.ets-qpart-pct {
+  font-size: 0.62rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+/* By-Part Drill View (Part 1 - Part 7 across 10 Tests) */
+.ets-bypart-tabs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ets-bypart-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.ets-bypart-tab:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+.ets-bypart-tab.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+.ets-bypart-tab-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.ets-bypart-sec {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.ets-bypart-sec.is-l {
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--primary);
+}
+.ets-bypart-sec.is-r {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+.ets-bypart-done {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.ets-bypart-banner {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--primary);
+}
+
+/* Per-Part Grading Controls inside OMR Sheet */
+.omr-part-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.omr-part-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.omr-part-mini-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.omr-part-mini-btn.is-grade {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+.omr-part-mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.omr-part-score {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.omr-part-score.is-good {
+  background: rgba(22, 163, 74, 0.15);
+  color: #15803d;
+}
+.omr-part-score.is-warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+}
+.omr-part-next-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 960px) {
+  .ets-bypart-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .ets-bypart-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

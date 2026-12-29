@@ -90,6 +90,9 @@
   let etsAudioState = { loopA: null, loopB: null, loopActive: false, testNum: null };
   let etsMobileLayout = 'split'; // 'split' (2/3 PDF - 1/3 OMR) | 'pdf' | 'sheet'
   let etsMobileAudioOpen = false;
+  let etsMenuMode = 'tests'; // 'tests' | 'bypart'
+  let etsFocusedPart = 5;
+  let etsTeacherReveal = false;
   let cachedVoices = [];
   let lastSpokenAccent = null;
   let etsKeyEditingTest = null;
@@ -3220,21 +3223,27 @@
     showToast(`Đã mở Flashcards chủ đề ${topic}!`, 'success');
   }
 
-  function startEtsMistakeTest(testNum) {
-    const mistakes = getEtsMistakesByTest()[Number(testNum)] || [];
+  function startEtsMistakeTest(testNum, filterPart = null) {
+    let mistakes = getEtsMistakesByTest()[Number(testNum)] || [];
+    const targetPart = filterPart ? Number(filterPart) : null;
+    if (targetPart) {
+      mistakes = mistakes.filter((q) => etsPartOf(q) === targetPart);
+    }
     if (!mistakes.length) {
-      showToast(`Test ${testNum} không còn câu sai nào!`, 'success');
+      showToast(`Test ${testNum}${targetPart ? ` · Part ${targetPart}` : ''} không còn câu sai nào!`, 'success');
       return;
     }
     const parts = Array.from(new Set(mistakes.map((q) => etsPartOf(q)))).sort((a, b) => a - b);
     const hasListening = parts.some((p) => p <= 4);
     const mins = Math.max(5, Math.ceil(mistakes.length * 0.75));
     activeEtsReviewId = null;
+    etsTeacherReveal = false;
     state.activeEts = {
       testNum: Number(testNum),
       selectedParts: parts,
       customQuestions: mistakes,
       isMistakeRetry: true,
+      gradedParts: {},
       tab: hasListening ? 'listening' : 'reading',
       pdfPage: getEtsPartStartPage(testNum, parts[0]),
       remainingSec: mins * 60,
@@ -3248,7 +3257,7 @@
     };
     saveState();
     navigateTo('ets2022');
-    showToast(`Ôn lại ${mistakes.length} câu sai của Test ${testNum}!`, 'success');
+    showToast(`Ôn lại ${mistakes.length} câu sai của Test ${testNum}${targetPart ? ` (Part ${targetPart})` : ''}!`, 'success');
   }
 
   function openEtsReview(recordId) {
@@ -3636,6 +3645,114 @@
     }, 1000);
   }
 
+  function isTeacherOrAdmin() {
+    return Boolean(cloudProfile && (cloudProfile.role === 'admin' || cloudProfile.role === 'teacher'));
+  }
+
+  function getEtsPartStatsMap() {
+    // Returns map[testNum][part] = { attempts, bestPct, bestCorrect, total }
+    const map = {};
+    for (let t = 1; t <= 10; t++) {
+      map[t] = {};
+      for (let p = 1; p <= 7; p++) {
+        const r = ETS_PART_RANGES[p - 1];
+        map[t][p] = { attempts: 0, bestPct: null, bestCorrect: 0, total: r.end - r.start + 1 };
+      }
+    }
+    (state.history || []).forEach((h) => {
+      if (h.mode !== 'ets2022' || !h.etsTestNum || !h.partBreakdown) return;
+      const t = Number(h.etsTestNum);
+      if (!map[t]) return;
+      for (let p = 1; p <= 7; p++) {
+        const pb = h.partBreakdown[p];
+        if (!pb || !pb.total) continue;
+        // Only count as a part attempt if user actually answered at least 1 question in this part
+        if ((pb.correct + pb.wrong) === 0) continue;
+        const pct = Math.round((pb.correct / pb.total) * 100);
+        const cur = map[t][p];
+        cur.attempts += 1;
+        if (cur.bestPct === null || pct > cur.bestPct) {
+          cur.bestPct = pct;
+          cur.bestCorrect = pb.correct;
+          cur.total = pb.total;
+        }
+      }
+    });
+    return map;
+  }
+
+  function renderEtsByPartView(partStatsMap, mistakesMap) {
+    const wrap = $('#etsByPartWrap');
+    if (!wrap) return;
+    const activePart = Math.min(7, Math.max(1, Number(etsFocusedPart) || 5));
+    const range = ETS_PART_RANGES[activePart - 1];
+    const partQCount = range.end - range.start + 1;
+    const partMins = ETS_PART_MINUTES[activePart] || 15;
+    const info = PART_INFO[activePart];
+
+    const partTabsHtml = ETS_PART_RANGES.map((r) => {
+      const doneTests = Array.from({ length: 10 }, (_, i) => partStatsMap[i + 1][r.part].bestPct !== null).filter(Boolean).length;
+      const qCnt = r.end - r.start + 1;
+      return `
+        <button type="button" class="ets-bypart-tab ${r.part === activePart ? 'active' : ''}" data-ets-focus-part="${r.part}">
+          <div class="ets-bypart-tab-top">
+            <strong>Part ${r.part}</strong>
+            <span class="ets-bypart-sec ${r.section === 'listening' ? 'is-l' : 'is-r'}">${r.section === 'listening' ? 'L' : 'R'}</span>
+          </div>
+          <div class="small muted">${qCnt} câu · ${ETS_PART_MINUTES[r.part]}p</div>
+          <div class="ets-bypart-done">${doneTests}/10 đề</div>
+        </button>`;
+    }).join('');
+
+    const testCardsHtml = Array.from({ length: 10 }, (_, idx) => {
+      const t = idx + 1;
+      const st = partStatsMap[t][activePart];
+      const kd = getEtsKeyData(t);
+      let partKeys = 0;
+      for (let q = range.start; q <= range.end; q++) {
+        if (kd.answers && kd.answers[q]) partKeys++;
+      }
+      const partMistakes = (mistakesMap[t] || []).filter((q) => q >= range.start && q <= range.end);
+      const startPg = getEtsPartStartPage(t, activePart);
+      const badgeCls = st.bestPct === null ? 'badge-new' : st.bestPct >= 70 ? 'badge-mastered' : 'badge-learning';
+      const badgeTxt = st.bestPct === null ? 'Chưa luyện' : `Cao nhất: ${st.bestCorrect}/${st.total} (${st.bestPct}%)`;
+
+      return `
+        <div class="ets-card ets-part-drill-card">
+          <div class="ets-card-top">
+            <h4>Test ${t} — Part ${activePart}</h4>
+            <span class="badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="small muted">
+            <div>Câu <strong>${range.start}–${range.end}</strong> (${partQCount} câu · ${partMins} phút) · Trang PDF: <strong>${startPg}</strong></div>
+            <div>Key: <strong>${partKeys}/${partQCount}</strong> · Đã làm: <strong>${st.attempts}</strong> lần${partMistakes.length ? ` · <span class="text-danger"><strong>🔴 ${partMistakes.length} câu sai</strong></span>` : ''}</div>
+          </div>
+          <div class="ets-card-actions" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" data-ets-start="${t}" data-ets-parts="${activePart}">▶ Làm Part ${activePart}</button>
+            ${partMistakes.length ? `<button type="button" class="btn btn-danger-soft btn-sm" data-ets-retry-mistakes="${t}" data-ets-retry-part="${activePart}">🔁 Ôn ${partMistakes.length} câu sai</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+
+    wrap.innerHTML = `
+      <div class="ets-bypart-tabs">${partTabsHtml}</div>
+      <div class="card ets-bypart-banner">
+        <div>
+          <h3 style="margin:0 0 4px;">🎯 ${esc(info ? info.name : range.label)}</h3>
+          <p class="small muted" style="margin:0;">${esc(info ? info.desc : '')} · Phạm vi <strong>câu ${range.start}–${range.end}</strong> (${partQCount} câu · gợi ý ${partMins} phút/đề). Chọn bất kỳ đề nào bên dưới để ôn tập trung đúng Part ${activePart}.</p>
+        </div>
+      </div>
+      <div class="ets-grid">${testCardsHtml}</div>
+    `;
+
+    $$('[data-ets-focus-part]', wrap).forEach((btn) => {
+      btn.onclick = () => {
+        etsFocusedPart = Number(btn.dataset.etsFocusPart) || 1;
+        renderEtsByPartView(partStatsMap, mistakesMap);
+      };
+    });
+  }
+
   function renderEtsView() {
     const menu = $('#etsMenu');
     const runner = $('#etsRunner');
@@ -3673,14 +3790,37 @@
     clearEtsTimer();
     stopEtsAudio();
     etsAudioActions = null;
+    etsTeacherReveal = false;
     if (activePdfViewer) { activePdfViewer.destroy(); activePdfViewer = null; }
     setFocusMode(false);
     menu.classList.remove('hidden');
     runner.classList.add('hidden');
     runner.innerHTML = '';
-    renderEtsScopeSelector();
 
+    const partStatsMap = getEtsPartStatsMap();
     const mistakesMap = getEtsMistakesByTest();
+
+    // Sync menu mode tabs (By Test vs By Part)
+    $$('[data-ets-menu-mode]').forEach((b) => {
+      const active = b.dataset.etsMenuMode === etsMenuMode;
+      b.classList.toggle('btn-primary', active);
+      b.classList.toggle('btn-secondary', !active);
+      b.onclick = () => {
+        etsMenuMode = b.dataset.etsMenuMode;
+        renderEtsView();
+      };
+    });
+    const byTestWrap = $('#etsByTestWrap');
+    const byPartWrap = $('#etsByPartWrap');
+    if (byTestWrap) byTestWrap.classList.toggle('hidden', etsMenuMode !== 'tests');
+    if (byPartWrap) byPartWrap.classList.toggle('hidden', etsMenuMode !== 'bypart');
+
+    if (etsMenuMode === 'bypart') {
+      renderEtsByPartView(partStatsMap, mistakesMap);
+      return;
+    }
+
+    renderEtsScopeSelector();
     renderEtsMistakePanel(mistakesMap);
 
     const grid = $('#etsTestsGrid');
@@ -3693,6 +3833,16 @@
       const best = attempts.length ? Math.max(...attempts.map((a) => a.totalScore || 0)) : null;
       const vStats = getEtsVocabStats(t);
       const mCount = (mistakesMap[t] || []).length;
+
+      const quickPartBtns = ETS_PART_RANGES.map((r) => {
+        const ps = partStatsMap[t][r.part];
+        const stCls = ps.bestPct === null ? '' : ps.bestPct >= 70 ? ' is-good' : ' is-warn';
+        const tip = ps.bestPct !== null
+          ? `Part ${r.part} (${r.start}–${r.end}) · Cao nhất ${ps.bestCorrect}/${ps.total} (${ps.bestPct}%) — Bấm để làm riêng Part ${r.part}`
+          : `Làm riêng Part ${r.part} (${r.start}–${r.end} · ${ETS_PART_MINUTES[r.part]} phút)`;
+        return `<button type="button" class="ets-qpart-btn${stCls}" data-ets-start="${t}" data-ets-parts="${r.part}" title="${esc(tip)}">P${r.part}${ps.bestPct !== null ? `<span class="ets-qpart-pct">${ps.bestPct}%</span>` : ''}</button>`;
+      }).join('');
+
       return `
         <div class="ets-card">
           <div class="ets-card-top">
@@ -3706,8 +3856,18 @@
           </div>
           <div class="small muted">
             <div>File: <a href="${esc(pdfFile)}" target="_blank" rel="noopener"><strong>ETS-2022-Test-${String(t).padStart(2, '0')}.pdf</strong> ↗</a></div>
-            <div>Đã làm: <strong>${attempts.length}</strong> lần · Cao nhất: <strong>${best !== null ? best + '/990' : '—'}</strong></div>
+            <div>Đã làm: <strong>${attempts.length}</strong> lần · Full cao nhất: <strong>${best !== null && best > 0 ? best + '/990' : '—'}</strong></div>
             <div>Từ vựng: <strong>${vStats.mastered}/${vStats.total}</strong> đã thuộc</div>
+          </div>
+          <div class="ets-card-parts">
+            <div class="ets-card-parts-head">
+              <span class="small muted">Tách nhanh từng Part:</span>
+              <div class="ets-card-cluster-btns">
+                <button type="button" class="ets-cluster-btn" data-ets-start="${t}" data-ets-parts="1,2,3,4" title="Làm riêng cụm Listening (Part 1–4 · 100 câu · 45 phút)">🎧 L(1–4)</button>
+                <button type="button" class="ets-cluster-btn" data-ets-start="${t}" data-ets-parts="5,6,7" title="Làm riêng cụm Reading (Part 5–7 · 100 câu · 75 phút)">📖 R(5–7)</button>
+              </div>
+            </div>
+            <div class="ets-qpart-grid">${quickPartBtns}</div>
           </div>
           <div class="ets-card-actions" style="flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" data-ets-start="${t}">Làm đề</button>
@@ -3718,18 +3878,25 @@
     }).join('');
   }
 
-  function startEtsTest(testNum) {
+  function startEtsTest(testNum, overrideParts = null) {
     const kd = getEtsKeyData(testNum);
-    const parts = etsSelectedParts.length ? [...etsSelectedParts].sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7];
+    let parts;
+    if (Array.isArray(overrideParts) && overrideParts.length) {
+      parts = [...new Set(overrideParts.map(Number).filter((p) => p >= 1 && p <= 7))].sort((a, b) => a - b);
+    } else {
+      parts = etsSelectedParts.length ? [...etsSelectedParts].sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7];
+    }
     const hasListening = parts.some((p) => p <= 4);
     const mins = getEtsScopeMinutes(parts);
     const isFull = parts.length === 7;
     const initialPage = isFull
       ? (kd.startPage ? Number(kd.startPage) : getEtsPartStartPage(testNum, 1))
       : getEtsPartStartPage(testNum, parts[0]);
+    etsTeacherReveal = false;
     state.activeEts = {
       testNum: Number(testNum),
       selectedParts: parts,
+      gradedParts: {},
       tab: hasListening ? 'listening' : 'reading',
       pdfPage: initialPage,
       remainingSec: mins * 60,
@@ -3867,9 +4034,15 @@
       if (!partQs.length) return '';
       const partDone = partQs.filter((q) => Boolean(s.answers[q])).length;
       const isPart2 = r.part === 2;
+      const gradedInfo = s.gradedParts && s.gradedParts[r.part];
+      const keys = getEtsKeyData(s.testNum).answers || {};
+      const hasPartKey = partQs.some((q) => Boolean(keys[q]));
+      const showAnswers = Boolean(gradedInfo || etsTeacherReveal);
+      const isSinglePartSession = !s.isMistakeRetry && Array.isArray(s.selectedParts) && s.selectedParts.length === 1;
 
       const buildRow = (q, localIdx) => {
         const picked = s.answers[q] || '';
+        const kAns = keys[q] || '';
         const isFlag = s.flagged.includes(q);
         const bandAlt = Math.floor(localIdx / 5) % 2 === 1 ? ' omr-band-alt' : '';
         const groupEnd = (localIdx + 1) % 5 === 0 ? ' omr-group-end' : '';
@@ -3878,14 +4051,34 @@
           if (isPart2 && l === 'D') {
             return `<span class="omr-bubble omr-bubble-na" aria-hidden="true">·</span>`;
           }
-          return `<button type="button" class="ets-opt omr-bubble ${picked === l ? 'selected' : ''}" data-ets-pick="${q}:${l}" aria-label="Câu ${q} đáp án ${l}">${l}</button>`;
+          let cls = 'ets-opt omr-bubble';
+          if (showAnswers) {
+            if (picked === l && kAns === l) cls += ' omr-correct';
+            else if (picked === l && kAns && picked !== kAns) cls += ' omr-wrong';
+            else if (kAns === l && picked !== kAns) cls += ' omr-key-hint';
+            else if (picked === l) cls += ' selected';
+          } else if (picked === l) {
+            cls += ' selected';
+          }
+          const dis = gradedInfo ? ' disabled' : '';
+          return `<button type="button" class="${cls}" data-ets-pick="${q}:${l}" aria-label="Câu ${q} đáp án ${l}"${dis}>${l}</button>`;
         }).join('');
 
+        let tailHtml = `<button type="button" class="ets-flag omr-flag ${isFlag ? 'flagged' : ''}" data-ets-flag="${q}" title="Đánh dấu xem lại">⚑</button>`;
+        if (gradedInfo) {
+          const st = !picked ? 'blank' : (kAns ? (picked === kAns ? 'ok' : 'bad') : 'blank');
+          tailHtml = st === 'ok'
+            ? '<span class="omr-status-mark ok" title="Đúng">✓</span>'
+            : st === 'bad'
+              ? '<span class="omr-status-mark bad" title="Sai">✕</span>'
+              : '<span class="omr-status-mark blank" title="Bỏ trống">–</span>';
+        }
+
         return `
-          <div class="ets-row omr-row${bandAlt}${groupEnd}${answeredCls}" data-omr-part="${r.part}" data-ets-qrow="${q}">
+          <div class="ets-row omr-row${bandAlt}${groupEnd}${answeredCls}${gradedInfo ? ' is-part-graded' : ''}" data-omr-part="${r.part}" data-ets-qrow="${q}">
             <span class="ets-qnum omr-qnum" title="Câu ${q}">${q}</span>
             <div class="omr-bubbles">${bubbles}</div>
-            <button type="button" class="ets-flag omr-flag ${isFlag ? 'flagged' : ''}" data-ets-flag="${q}" title="Đánh dấu xem lại">⚑</button>
+            ${tailHtml}
           </div>`;
       };
 
@@ -3915,17 +4108,131 @@
           </div>`;
       }
 
+      const partActionsHtml = gradedInfo
+        ? `<div class="omr-part-actions">
+            <span class="omr-part-score ${gradedInfo.accuracy >= 70 ? 'is-good' : 'is-warn'}">${gradedInfo.correct}/${gradedInfo.total} (${gradedInfo.accuracy}%)</span>
+            <button type="button" class="omr-part-mini-btn" data-ets-reset-part="${r.part}" title="Xóa đáp án Part ${r.part} để làm lại riêng Part này">↻ Làm lại</button>
+          </div>`
+        : `<div class="omr-part-actions">
+            <span class="omr-part-progress" data-omr-part-count="${r.part}">${partDone}/${partQs.length}</span>
+            ${hasPartKey ? `<button type="button" class="omr-part-mini-btn is-grade" data-ets-grade-part="${r.part}" title="Chấm điểm ngay riêng Part ${r.part} mà không cần nộp toàn đề"${partDone === 0 ? ' disabled' : ''}>✓ Chấm P${r.part}</button>` : ''}
+          </div>`;
+
+      const nextContinueHtml = (gradedInfo && isSinglePartSession)
+        ? `<div class="omr-part-next-bar">
+            <span class="small">🎉 <strong>Part ${r.part}</strong>: Đúng <strong>${gradedInfo.correct}/${gradedInfo.total}</strong> (${gradedInfo.accuracy}%)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${r.part < 7 ? `<button type="button" class="btn btn-primary btn-sm" data-ets-jump-next-part="${r.part + 1}">Làm tiếp Part ${r.part + 1} →</button>` : ''}
+              ${s.testNum < 10 ? `<button type="button" class="btn btn-secondary btn-sm" data-ets-start="${s.testNum + 1}" data-ets-parts="${r.part}">Test ${s.testNum + 1} · P${r.part} →</button>` : ''}
+            </div>
+          </div>`
+        : '';
+
       return `
-        <div class="omr-part-block" data-omr-part-block="${r.part}">
+        <div class="omr-part-block${gradedInfo ? ' is-graded-block' : ''}" data-omr-part-block="${r.part}">
           <div class="ets-part-divider omr-part-bar">
             <span>PART ${r.part} · ${r.label.replace(/^Part \d+:\s*/i, '')}${isPart2 ? ' (A–C)' : ''}</span>
-            <span class="omr-part-progress" data-omr-part-count="${r.part}">${partDone}/${partQs.length}</span>
+            ${partActionsHtml}
           </div>
           ${gridBody}
+          ${nextContinueHtml}
         </div>`;
     }).join('');
 
     return `<div class="omr-sheet-paper">${headerHtml}${partsHtml}</div>`;
+  }
+
+  function gradeSingleEtsPart(runner, s, partNum) {
+    const p = Number(partNum);
+    const range = ETS_PART_RANGES[p - 1];
+    if (!range) return;
+    const qSet = new Set(getSessionQuestionNumbers(s));
+    const partQs = [];
+    for (let q = range.start; q <= range.end; q++) {
+      if (qSet.has(q)) partQs.push(q);
+    }
+    if (!partQs.length) return;
+    const keys = getEtsKeyData(s.testNum).answers || {};
+    let correct = 0, wrong = 0, blank = 0;
+    const partAnswers = {};
+    const partKeySnap = {};
+    partQs.forEach((q) => {
+      const u = s.answers[q];
+      const k = keys[q];
+      if (u) partAnswers[q] = u;
+      if (k) partKeySnap[q] = k;
+      if (!u) blank++;
+      else if (k && u === k) correct++;
+      else wrong++;
+    });
+    const total = partQs.length;
+    const accuracy = total ? Math.round((correct / total) * 100) : 0;
+
+    if (!s.gradedParts) s.gradedParts = {};
+    s.gradedParts[p] = { correct, wrong, blank, total, accuracy, gradedAt: Date.now() };
+
+    // Record this Part practice into history so Dashboard, Mistake Bank & Part badges update immediately
+    const partBreakdown = {};
+    for (let i = 1; i <= 7; i++) partBreakdown[i] = { total: 0, correct: 0, wrong: 0, blank: 0 };
+    partBreakdown[p] = { total, correct, wrong, blank };
+    const record = {
+      id: `ets_p${p}_${Date.now()}`,
+      mode: 'ets2022',
+      etsTestNum: s.testNum,
+      partLabel: `ETS 2022 — Test ${s.testNum} (Part ${p})`,
+      submittedAt: new Date().toISOString(),
+      questionIds: partQs.map(String),
+      answers: partAnswers,
+      answerKeySnapshot: partKeySnap,
+      flagged: (s.flagged || []).filter((q) => q >= range.start && q <= range.end),
+      summary: { total, correct, wrong, blank, accuracy },
+      partBreakdown,
+      listeningScore: null,
+      readingScore: null,
+      totalScore: null
+    };
+    state.history.unshift(record);
+    logDaily('exams', 1);
+    saveState();
+    touchStreak();
+
+    const scrollEl = $('#etsSheetScroll', runner);
+    const prevTop = scrollEl ? scrollEl.scrollTop : 0;
+    if (scrollEl) {
+      scrollEl.innerHTML = buildEtsSheetHtml(s);
+      scrollEl.scrollTop = prevTop;
+      bindEtsSheetEvents(runner, s);
+    }
+    updateEtsSmartSheetLabels(runner, s);
+    showToast(`✓ Đã chấm Part ${p}: ${correct}/${total} câu đúng (${accuracy}%)!`, accuracy >= 70 ? 'success' : 'warning');
+  }
+
+  async function resetSingleEtsPart(runner, s, partNum) {
+    const p = Number(partNum);
+    const range = ETS_PART_RANGES[p - 1];
+    if (!range) return;
+    const ok = await confirmDialog(`Làm lại Part ${p}?`, `Xóa toàn bộ đáp án bạn đã tô trong Part ${p} (câu ${range.start}–${range.end}) để làm lại riêng Part này? Các Part khác vẫn giữ nguyên.`, 'Làm lại');
+    if (!ok) return;
+    for (let q = range.start; q <= range.end; q++) {
+      delete s.answers[q];
+    }
+    s.flagged = (s.flagged || []).filter((q) => q < range.start || q > range.end);
+    if (s.gradedParts) delete s.gradedParts[p];
+    saveState();
+
+    const scrollEl = $('#etsSheetScroll', runner);
+    const prevTop = scrollEl ? scrollEl.scrollTop : 0;
+    if (scrollEl) {
+      scrollEl.innerHTML = buildEtsSheetHtml(s);
+      scrollEl.scrollTop = prevTop;
+      bindEtsSheetEvents(runner, s);
+    }
+    const qSet = new Set(getSessionQuestionNumbers(s));
+    const answeredInScope = Object.keys(s.answers).filter((k) => qSet.has(Number(k))).length;
+    const countEl = $('.exam-topbar .exam-meta strong', runner);
+    if (countEl) countEl.textContent = `${answeredInScope}/${qSet.size}`;
+    updateEtsSmartSheetLabels(runner, s);
+    showToast(`Đã đặt lại Part ${p} — bạn có thể làm lại ngay!`);
   }
 
   function bindEtsSheetEvents(runner, s) {
@@ -3945,10 +4252,27 @@
       };
     }
 
+    $$('[data-ets-grade-part]', runner).forEach((btn) => {
+      btn.onclick = () => gradeSingleEtsPart(runner, s, Number(btn.dataset.etsGradePart));
+    });
+
+    $$('[data-ets-reset-part]', runner).forEach((btn) => {
+      btn.onclick = () => resetSingleEtsPart(runner, s, Number(btn.dataset.etsResetPart));
+    });
+
+    $$('[data-ets-jump-next-part]', runner).forEach((btn) => {
+      btn.onclick = () => {
+        const nextP = Number(btn.dataset.etsJumpNextPart);
+        if (nextP >= 1 && nextP <= 7) startEtsTest(s.testNum, [nextP]);
+      };
+    });
+
     $$('[data-ets-pick]', runner).forEach((b) => {
       b.onclick = () => {
         const [qStr, letter] = b.dataset.etsPick.split(':');
         const q = Number(qStr);
+        const part = etsPartOf(q);
+        if (s.gradedParts && s.gradedParts[part]) return;
         if (s.answers[q] === letter) delete s.answers[q]; else s.answers[q] = letter;
         saveState();
         // Fast DOM update without reloading PDF or audio player
@@ -3967,7 +4291,6 @@
         const tabCountEl = $('#omrTabCount', runner);
         if (tabCountEl) tabCountEl.textContent = `${tabDone}/${tabQs.length}`;
 
-        const part = etsPartOf(q);
         const partRange = ETS_PART_RANGES.find((r) => r.part === part);
         if (partRange) {
           let pTot = 0, pDone = 0;
@@ -3976,6 +4299,8 @@
           }
           const pCountEl = runner.querySelector(`[data-omr-part-count="${part}"]`);
           if (pCountEl) pCountEl.textContent = `${pDone}/${pTot}`;
+          const gradeBtn = runner.querySelector(`[data-ets-grade-part="${part}"]`);
+          if (gradeBtn) gradeBtn.disabled = pDone === 0;
         }
         updateEtsSmartSheetLabels(runner, s);
       };
@@ -4457,6 +4782,7 @@
             <button class="btn ${s.timerRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btnEtsTimerToggle">${s.timerRunning ? '⏸ Tạm dừng' : s.hasStartedTimer ? '▶ Tiếp tục' : '▶ Bắt đầu'}</button>
             <button class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${s.testNum}" title="Lưu nhanh từ mới vào Flashcards">+ Lưu từ</button>
             <button class="btn btn-secondary btn-sm" data-ets-focus="1" title="Ẩn/hiện thanh menu (Alt+F)">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
+            ${isTeacherOrAdmin() ? `<button class="btn ${etsTeacherReveal ? 'btn-primary' : 'btn-secondary'} btn-sm" id="btnEtsTeacherReveal" title="Chế độ Giáo viên: hiện/ẩn đáp án đúng trực tiếp trên phiếu OMR">${etsTeacherReveal ? '🙈 Ẩn đáp án GV' : '👁 Chữa bài (GV)'}</button>` : ''}
             <button class="btn btn-secondary btn-sm" data-ets-key="${s.testNum}" title="Sửa Answer Key">🔑</button>
             <button class="btn btn-primary btn-sm" id="btnEtsSubmit">Nộp bài</button>
             <button class="btn btn-ghost btn-sm" id="btnEtsExit">Thoát</button>
@@ -4566,6 +4892,23 @@
 
     bindEtsSheetEvents(runner, s);
     bindEtsMobileWorkspace(runner, { isReview: false, session: s, onSwitchTab: switchEtsSheetTab });
+
+    const btnTeacherRev = $('#btnEtsTeacherReveal', runner);
+    if (btnTeacherRev) {
+      btnTeacherRev.onclick = () => {
+        etsTeacherReveal = !etsTeacherReveal;
+        btnTeacherRev.textContent = etsTeacherReveal ? '🙈 Ẩn đáp án GV' : '👁 Chữa bài (GV)';
+        btnTeacherRev.classList.toggle('btn-primary', etsTeacherReveal);
+        btnTeacherRev.classList.toggle('btn-secondary', !etsTeacherReveal);
+        const scrollEl = $('#etsSheetScroll', runner);
+        if (scrollEl) {
+          const prevTop = scrollEl.scrollTop;
+          scrollEl.innerHTML = buildEtsSheetHtml(s);
+          scrollEl.scrollTop = prevTop;
+          bindEtsSheetEvents(runner, s);
+        }
+      };
+    }
 
     $('#btnEtsSubmit', runner).onclick = async () => {
       const answeredInScope = Object.keys(s.answers).filter((k) => qSet.has(Number(k))).length;
@@ -4870,7 +5213,12 @@
       if (startPart) { startPracticePart(startPart.dataset.startPart); return; }
 
       const etsStart = e.target.closest('[data-ets-start]');
-      if (etsStart) { startEtsTest(etsStart.dataset.etsStart); return; }
+      if (etsStart) {
+        const rawParts = etsStart.dataset.etsParts;
+        const parsedParts = rawParts ? rawParts.split(',').map(Number).filter((n) => n >= 1 && n <= 7) : null;
+        startEtsTest(etsStart.dataset.etsStart, parsedParts);
+        return;
+      }
 
       const etsKey = e.target.closest('[data-ets-key]');
       if (etsKey) { openEtsKeyModal(etsKey.dataset.etsKey); return; }
@@ -4882,7 +5230,7 @@
       if (etsReview) { openEtsReview(etsReview.dataset.etsReview); return; }
 
       const etsRetry = e.target.closest('[data-ets-retry-mistakes]');
-      if (etsRetry) { startEtsMistakeTest(etsRetry.dataset.etsRetryMistakes); return; }
+      if (etsRetry) { startEtsMistakeTest(etsRetry.dataset.etsRetryMistakes, etsRetry.dataset.etsRetryPart || null); return; }
 
       const etsFocus = e.target.closest('[data-ets-focus]');
       if (etsFocus) { setFocusMode(!isFocusMode()); return; }
