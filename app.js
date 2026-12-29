@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'toeic_master_state_v1';
+  const PDF_INK_STORAGE_KEY = 'toeic_master_pdf_ink_v1';
   const SUPABASE_URL = 'https://mzykxsqrkypvoomasrjs.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_GvFDUCKsoHBIjL9nQZQKcQ_PNwlrlY2';
   const LETTERS = ['A', 'B', 'C', 'D'];
@@ -87,6 +88,8 @@
   let etsAudioBlobUrl = null;
   let etsAudioName = '';
   let etsAudioState = { loopA: null, loopB: null, loopActive: false, testNum: null };
+  let etsMobileLayout = 'split'; // 'split' (2/3 PDF - 1/3 OMR) | 'pdf' | 'sheet'
+  let etsMobileAudioOpen = false;
   let cachedVoices = [];
   let lastSpokenAccent = null;
   let etsKeyEditingTest = null;
@@ -2550,13 +2553,67 @@
     return isPdfJsAvailable() ? 'pdfjs' : 'native';
   }
 
+  // --- PDF Ink / Highlighter Storage (local-only, lightweight normalized SVG strokes) ---
+  function loadAllPdfInk() {
+    try {
+      const raw = localStorage.getItem(PDF_INK_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function getTestPdfInk(testNum) {
+    const all = loadAllPdfInk();
+    const key = String(Number(testNum) || 1);
+    return (all[key] && typeof all[key] === 'object') ? all[key] : {};
+  }
+
+  function saveTestPdfInk(testNum, pagesMap) {
+    try {
+      const all = loadAllPdfInk();
+      const key = String(Number(testNum) || 1);
+      const cleaned = {};
+      Object.entries(pagesMap || {}).forEach(([pg, arr]) => {
+        if (Array.isArray(arr) && arr.length) cleaned[pg] = arr;
+      });
+      if (Object.keys(cleaned).length) all[key] = cleaned;
+      else delete all[key];
+      localStorage.setItem(PDF_INK_STORAGE_KEY, JSON.stringify(all));
+    } catch {
+      // Ignore quota errors on ink storage
+    }
+  }
+
+  function pdfPointsToSvgPath(points) {
+    if (!Array.isArray(points) || !points.length) return '';
+    if (points.length === 1) {
+      const [x, y] = points[0];
+      return `M ${x.toFixed(1)} ${y.toFixed(1)} L ${(x + 0.5).toFixed(1)} ${(y + 0.5).toFixed(1)}`;
+    }
+    let d = `M ${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
+    for (let i = 1; i < points.length; i++) {
+      d += ` L ${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)}`;
+    }
+    return d;
+  }
+
   function mountEtsPdfViewer(container, testNum, pdfSrcBase, initialPage, onPageChange) {
     if (!container) return null;
     let currentPage = Math.max(1, Number(initialPage) || 1);
     let zoomScale = window.innerWidth <= 768 ? 1.0 : 1.15;
     let pdfDoc = null;
     let observer = null;
+    let resizeObserver = null;
+    let resizeTimer = null;
+    let scrollRaf = null;
+    let lastBuiltWidth = 0;
     let destroyed = false;
+    let drawTool = 'none'; // 'none' | 'pen' | 'highlighter'
+    const pageAnnotations = getTestPdfInk(testNum);
+    const strokeHistory = []; // track page order for Undo
     const engine = getEffectivePdfEngine();
 
     const partButtons = [1, 2, 3, 4, 5, 6, 7].map((p) => {
@@ -2572,8 +2629,16 @@
           <strong class="small" style="margin-right:2px;">Part:</strong>
           ${partButtons}
         </div>
-        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-          <input type="number" class="input js-pdf-page-inp" min="1" value="${currentPage}" style="width:62px;padding:3px 6px;font-size:0.82rem;" title="Số trang" />
+        <div class="ets-pdf-controls">
+          ${engine === 'pdfjs' ? `
+            <div class="pdf-ink-group" role="group" aria-label="Công cụ gạch chân và tô sáng PDF">
+              <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-pen" title="Bút vẽ / gạch chân từ khóa trên PDF">✏️ Bút</button>
+              <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-hl" title="Bút nhớ dòng (Highlight) trên PDF">🖍️ Highlight</button>
+              <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-undo" title="Hoàn tác nét vẽ vừa rồi">↩</button>
+              <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-clear" title="Xóa toàn bộ nét vẽ trên trang hiện tại">🗑</button>
+            </div>
+          ` : ''}
+          <input type="number" class="input js-pdf-page-inp" min="1" value="${currentPage}" style="width:58px;padding:3px 6px;font-size:0.82rem;" title="Số trang" />
           <button type="button" class="btn btn-sm btn-secondary js-pdf-go">Tới</button>
           ${engine === 'pdfjs' ? `
             <button type="button" class="btn btn-sm btn-ghost js-pdf-zout" title="Thu nhỏ">−</button>
@@ -2581,19 +2646,29 @@
             <button type="button" class="btn btn-sm btn-ghost js-pdf-zin" title="Phóng to">+</button>
           ` : ''}
           <button type="button" class="btn btn-sm btn-ghost js-pdf-engine" title="Đổi trình xem PDF (PDF.js mượt cho iPad / Trình duyệt gốc)">
-            ${engine === 'pdfjs' ? 'Chế độ: PDF.js' : 'Chế độ: Trình duyệt'}
+            ${engine === 'pdfjs' ? 'PDF.js' : 'Trình duyệt'}
           </button>
           <a class="btn btn-sm btn-ghost js-pdf-open" href="${esc(nativeUrl(currentPage))}" target="_blank" rel="noopener" title="Mở PDF ở tab mới">↗</a>
         </div>
       </div>
-      ${engine === 'pdfjs'
-        ? `<div class="pdfjs-container js-pdfjs-box"><div class="pdfjs-loading">Đang tải đề PDF (tối ưu cho PC &amp; iPad)...</div></div>`
-        : `<iframe class="ets-pdf-frame" src="${esc(nativeUrl(currentPage))}" title="ETS 2022 Test ${testNum} PDF"></iframe>`
-      }
+      ${engine === 'pdfjs' ? `
+        <div class="pdf-draw-hint hidden js-pdf-draw-hint">
+          <span class="js-pdf-draw-hint-text">✏️ Chế độ vẽ đang bật — vẽ trực tiếp lên trang PDF</span>
+          <button type="button" class="pdf-draw-done-btn js-pdf-draw-done">Xong</button>
+        </div>
+        <div class="pdfjs-container js-pdfjs-box"><div class="pdfjs-loading">Đang tải đề PDF (tối ưu RAM cho PC, iPad &amp; iPhone)...</div></div>
+      ` : `<iframe class="ets-pdf-frame" src="${esc(nativeUrl(currentPage))}" title="ETS 2022 Test ${testNum} PDF"></iframe>`}
     `;
 
     const pageInp = $('.js-pdf-page-inp', container);
     const openLink = $('.js-pdf-open', container);
+    const penBtn = $('.js-pdf-pen', container);
+    const hlBtn = $('.js-pdf-hl', container);
+    const undoBtn = $('.js-pdf-undo', container);
+    const clearBtn = $('.js-pdf-clear', container);
+    const drawHint = $('.js-pdf-draw-hint', container);
+    const drawHintText = $('.js-pdf-draw-hint-text', container);
+    const drawDoneBtn = $('.js-pdf-draw-done', container);
 
     const setActivePartHighlight = (pg) => {
       let activeP = 1;
@@ -2606,6 +2681,81 @@
     };
     setActivePartHighlight(currentPage);
 
+    const renderPageSvgStrokes = (pageNum, svgEl, draftPoints = null) => {
+      if (!svgEl) return;
+      const list = pageAnnotations[String(pageNum)] || [];
+      let html = list.map((st) => (
+        `<path d="${pdfPointsToSvgPath(st.points)}" class="${st.tool === 'highlighter' ? 'pdf-stroke-highlight' : 'pdf-stroke-pen'}"></path>`
+      )).join('');
+      if (draftPoints && draftPoints.length && drawTool !== 'none') {
+        html += `<path d="${pdfPointsToSvgPath(draftPoints)}" class="${drawTool === 'highlighter' ? 'pdf-stroke-highlight' : 'pdf-stroke-pen'}"></path>`;
+      }
+      svgEl.innerHTML = html;
+    };
+
+    const syncDrawToolUI = () => {
+      if (penBtn) penBtn.classList.toggle('is-pen-active', drawTool === 'pen');
+      if (hlBtn) hlBtn.classList.toggle('is-hl-active', drawTool === 'highlighter');
+      if (drawHint) {
+        drawHint.classList.toggle('hidden', drawTool === 'none');
+        if (drawHintText) {
+          drawHintText.textContent = drawTool === 'highlighter'
+            ? '🖍️ Chế độ Highlight đang bật — kéo trực tiếp lên chữ để tô sáng (bấm Xong để cuộn trang)'
+            : '✏️ Chế độ Bút vẽ đang bật — gạch chân / khoanh từ khóa trực tiếp trên đề (bấm Xong để cuộn trang)';
+        }
+      }
+      $$('.pdf-annotation-layer', container).forEach((svg) => {
+        svg.classList.toggle('is-drawing', drawTool !== 'none');
+      });
+    };
+
+    const attachSvgDrawEvents = (svgEl, pageNum, vbHeight) => {
+      let activePts = null;
+      const getPt = (e) => {
+        const rect = svgEl.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return null;
+        const x = Math.round(Math.min(1000, Math.max(0, ((e.clientX - rect.left) / rect.width) * 1000)) * 10) / 10;
+        const y = Math.round(Math.min(vbHeight, Math.max(0, ((e.clientY - rect.top) / rect.height) * vbHeight)) * 10) / 10;
+        return [x, y];
+      };
+      svgEl.addEventListener('pointerdown', (e) => {
+        if (drawTool === 'none') return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const pt = getPt(e);
+        if (!pt) return;
+        e.preventDefault();
+        try { svgEl.setPointerCapture(e.pointerId); } catch {}
+        activePts = [pt];
+        renderPageSvgStrokes(pageNum, svgEl, activePts);
+      });
+      svgEl.addEventListener('pointermove', (e) => {
+        if (drawTool === 'none' || !activePts) return;
+        const pt = getPt(e);
+        if (!pt) return;
+        const prev = activePts[activePts.length - 1];
+        if (Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) < 3.5) return;
+        e.preventDefault();
+        activePts.push(pt);
+        renderPageSvgStrokes(pageNum, svgEl, activePts);
+      });
+      const finish = () => {
+        if (!activePts || !activePts.length || drawTool === 'none') {
+          activePts = null;
+          return;
+        }
+        const pts = activePts;
+        activePts = null;
+        const key = String(pageNum);
+        if (!Array.isArray(pageAnnotations[key])) pageAnnotations[key] = [];
+        pageAnnotations[key].push({ tool: drawTool, points: pts });
+        strokeHistory.push(pageNum);
+        saveTestPdfInk(testNum, pageAnnotations);
+        renderPageSvgStrokes(pageNum, svgEl);
+      };
+      svgEl.addEventListener('pointerup', finish);
+      svgEl.addEventListener('pointercancel', finish);
+    };
+
     const fallbackToNative = (p) => {
       const box = $('.js-pdfjs-box', container);
       if (!box) return;
@@ -2616,27 +2766,50 @@
       box.replaceWith(iframe);
     };
 
+    const nearPages = new Set();
     const renderedPages = new Set();
     const renderingPages = new Set();
+    const activeRenderTasks = new Map();
     let renderChain = Promise.resolve();
+
+    const releasePdfJsPage = (pageNum, wrap) => {
+      const task = activeRenderTasks.get(pageNum);
+      if (task) {
+        try { task.cancel(); } catch {}
+        activeRenderTasks.delete(pageNum);
+      }
+      renderingPages.delete(pageNum);
+      if (!renderedPages.has(pageNum)) return;
+      renderedPages.delete(pageNum);
+      const host = wrap ? wrap.querySelector('.pdfjs-canvas-host') : null;
+      if (host) {
+        const oldCanvas = host.querySelector('canvas');
+        if (oldCanvas) {
+          // Explicitly release backing bitmap memory for iOS / iPadOS WebKit
+          oldCanvas.width = 0;
+          oldCanvas.height = 0;
+        }
+        host.innerHTML = `<span class="small muted">Trang ${pageNum}</span>`;
+      }
+    };
 
     const renderPdfJsPage = (pageNum, wrap) => {
       if (!pdfDoc || destroyed || renderedPages.has(pageNum) || renderingPages.has(pageNum)) return;
       renderingPages.add(pageNum);
       renderChain = renderChain.then(async () => {
-        if (!pdfDoc || destroyed || renderedPages.has(pageNum)) {
+        if (!pdfDoc || destroyed || renderedPages.has(pageNum) || !nearPages.has(pageNum)) {
           renderingPages.delete(pageNum);
           return;
         }
         try {
           const page = await pdfDoc.getPage(pageNum);
-          if (destroyed) return;
+          if (destroyed || !nearPages.has(pageNum)) return;
           const box = $('.js-pdfjs-box', container);
           const availWidth = Math.max(240, (box ? box.clientWidth : 340) - 20);
           const baseVp = page.getViewport({ scale: 1 });
           const fitScale = (availWidth / baseVp.width) * zoomScale;
           const vp = page.getViewport({ scale: fitScale });
-          const maxDpr = window.innerWidth <= 768 ? 1.5 : 2;
+          const maxDpr = window.innerWidth <= 900 ? 1.5 : 2;
           const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
           const canvas = document.createElement('canvas');
@@ -2649,24 +2822,34 @@
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.scale(dpr, dpr);
 
-          await page.render({ canvasContext: ctx, viewport: vp }).promise;
-          if (destroyed) return;
+          const task = page.render({ canvasContext: ctx, viewport: vp });
+          activeRenderTasks.set(pageNum, task);
+          await task.promise;
+          activeRenderTasks.delete(pageNum);
 
-          wrap.innerHTML = '';
+          if (destroyed || !nearPages.has(pageNum)) {
+            canvas.width = 0;
+            canvas.height = 0;
+            return;
+          }
+
+          const host = wrap.querySelector('.pdfjs-canvas-host');
           wrap.style.width = `${Math.floor(vp.width)}px`;
           wrap.style.height = `${Math.floor(vp.height)}px`;
           wrap.style.minHeight = '0';
-          wrap.appendChild(canvas);
-          const badge = document.createElement('span');
-          badge.className = 'pdfjs-page-badge';
-          badge.textContent = `Trang ${pageNum} / ${pdfDoc.numPages}`;
-          wrap.appendChild(badge);
+          if (host) {
+            host.innerHTML = '';
+            host.appendChild(canvas);
+          }
           renderedPages.add(pageNum);
         } catch (err) {
-          if (!destroyed && wrap) {
-            wrap.innerHTML = `<div class="small muted" style="padding:16px;text-align:center;">Không tải được trang ${pageNum}. <button type="button" class="btn btn-sm btn-secondary js-retry-pg">Thử lại</button></div><span class="pdfjs-page-badge">Trang ${pageNum} / ${pdfDoc.numPages}</span>`;
-            const retryBtn = wrap.querySelector('.js-retry-pg');
-            if (retryBtn) retryBtn.onclick = () => renderPdfJsPage(pageNum, wrap);
+          activeRenderTasks.delete(pageNum);
+          if (err && err.name === 'RenderingCancelledException') return;
+          const host = wrap ? wrap.querySelector('.pdfjs-canvas-host') : null;
+          if (!destroyed && host && nearPages.has(pageNum)) {
+            host.innerHTML = `<div class="small muted" style="padding:16px;text-align:center;">Không tải được trang ${pageNum}. <button type="button" class="btn btn-sm btn-secondary js-retry-pg">Thử lại</button></div>`;
+            const retryBtn = host.querySelector('.js-retry-pg');
+            if (retryBtn) retryBtn.onclick = () => { nearPages.add(pageNum); renderPdfJsPage(pageNum, wrap); };
           }
         } finally {
           renderingPages.delete(pageNum);
@@ -2674,31 +2857,67 @@
       });
     };
 
+    const updateVisiblePageOnScroll = () => {
+      const box = $('.js-pdfjs-box', container);
+      if (!box || !pdfDoc || destroyed) return;
+      const wraps = $$('.pdfjs-page-wrap', box);
+      if (!wraps.length) return;
+      const targetY = box.scrollTop + 40;
+      let bestPg = currentPage;
+      for (let i = 0; i < wraps.length; i++) {
+        if (wraps[i].offsetTop <= targetY) {
+          bestPg = Number(wraps[i].dataset.page) || 1;
+        } else {
+          break;
+        }
+      }
+      if (bestPg !== currentPage) {
+        currentPage = bestPg;
+        if (pageInp && document.activeElement !== pageInp) pageInp.value = currentPage;
+        if (openLink) openLink.href = nativeUrl(currentPage);
+        setActivePartHighlight(currentPage);
+        if (typeof onPageChange === 'function') onPageChange(currentPage);
+      }
+    };
+
     const rebuildPdfJsPages = async (targetPage) => {
       if (!pdfDoc || destroyed) return;
       const box = $('.js-pdfjs-box', container);
       if (!box) return;
       if (observer) observer.disconnect();
+      activeRenderTasks.forEach((task) => { try { task.cancel(); } catch {} });
+      activeRenderTasks.clear();
+      $$('canvas', box).forEach((c) => { c.width = 0; c.height = 0; });
+      nearPages.clear();
       renderedPages.clear();
       renderingPages.clear();
       renderChain = Promise.resolve();
       box.innerHTML = '';
 
       const firstPage = await pdfDoc.getPage(1);
+      if (destroyed) return;
       const availWidth = Math.max(240, (box.clientWidth || 340) - 20);
+      lastBuiltWidth = box.clientWidth || availWidth;
       const baseVp = firstPage.getViewport({ scale: 1 });
+      const ratio = baseVp.height / Math.max(baseVp.width, 1);
       const fitScale = (availWidth / baseVp.width) * zoomScale;
       const estW = Math.floor(baseVp.width * fitScale);
       const estH = Math.floor(baseVp.height * fitScale);
+      const vbHeight = Math.max(200, Math.round(1000 * ratio));
 
       observer = new IntersectionObserver((entries) => {
         entries.forEach((ent) => {
+          const pg = Number(ent.target.dataset.page);
+          if (!pg) return;
           if (ent.isIntersecting) {
-            const pg = Number(ent.target.dataset.page);
+            nearPages.add(pg);
             renderPdfJsPage(pg, ent.target);
+          } else {
+            nearPages.delete(pg);
+            releasePdfJsPage(pg, ent.target);
           }
         });
-      }, { root: box, rootMargin: '240px 0px' });
+      }, { root: box, rootMargin: '850px 0px', threshold: 0 });
 
       const frag = document.createDocumentFragment();
       for (let i = 1; i <= pdfDoc.numPages; i++) {
@@ -2707,19 +2926,46 @@
         wrap.dataset.page = String(i);
         wrap.style.width = `${estW}px`;
         wrap.style.height = `${estH}px`;
-        wrap.innerHTML = `<span class="small muted">Đang tải trang ${i}...</span><span class="pdfjs-page-badge">Trang ${i} / ${pdfDoc.numPages}</span>`;
+
+        const host = document.createElement('div');
+        host.className = 'pdfjs-canvas-host';
+        host.innerHTML = `<span class="small muted">Trang ${i}</span>`;
+        wrap.appendChild(host);
+
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', `pdf-annotation-layer${drawTool !== 'none' ? ' is-drawing' : ''}`);
+        svg.setAttribute('viewBox', `0 0 1000 ${vbHeight}`);
+        svg.setAttribute('preserveAspectRatio', 'none');
+        renderPageSvgStrokes(i, svg);
+        attachSvgDrawEvents(svg, i, vbHeight);
+        wrap.appendChild(svg);
+
+        const badge = document.createElement('span');
+        badge.className = 'pdfjs-page-badge';
+        badge.textContent = `Trang ${i} / ${pdfDoc.numPages}`;
+        wrap.appendChild(badge);
+
         observer.observe(wrap);
         frag.appendChild(wrap);
       }
       box.appendChild(frag);
 
+      box.onscroll = () => {
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = null;
+          updateVisiblePageOnScroll();
+        });
+      };
+
       const safeP = Math.min(Math.max(1, targetPage), pdfDoc.numPages);
       const targetWrap = box.querySelector(`.pdfjs-page-wrap[data-page="${safeP}"]`);
       if (targetWrap) {
         box.scrollTop = Math.max(0, targetWrap.offsetTop - 8);
+        nearPages.add(safeP);
         renderPdfJsPage(safeP, targetWrap);
         const nextWrap = box.querySelector(`.pdfjs-page-wrap[data-page="${safeP + 1}"]`);
-        if (nextWrap) renderPdfJsPage(safeP + 1, nextWrap);
+        if (nextWrap) { nearPages.add(safeP + 1); renderPdfJsPage(safeP + 1, nextWrap); }
       }
     };
 
@@ -2736,6 +2982,7 @@
         const targetWrap = box.querySelector(`.pdfjs-page-wrap[data-page="${currentPage}"]`);
         if (targetWrap) {
           box.scrollTop = Math.max(0, targetWrap.offsetTop - 8);
+          nearPages.add(currentPage);
           renderPdfJsPage(currentPage, targetWrap);
         }
         return;
@@ -2748,10 +2995,55 @@
       }
     };
 
-    // Bind toolbar controls
+    // Bind toolbar controls & Ink tools
     $$('[data-pdf-part]', container).forEach((btn) => {
       btn.onclick = () => jumpToPage(getEtsPartStartPage(testNum, btn.dataset.pdfPart));
     });
+    if (penBtn) {
+      penBtn.onclick = () => { drawTool = drawTool === 'pen' ? 'none' : 'pen'; syncDrawToolUI(); };
+    }
+    if (hlBtn) {
+      hlBtn.onclick = () => { drawTool = drawTool === 'highlighter' ? 'none' : 'highlighter'; syncDrawToolUI(); };
+    }
+    if (drawDoneBtn) {
+      drawDoneBtn.onclick = () => { drawTool = 'none'; syncDrawToolUI(); };
+    }
+    if (undoBtn) {
+      undoBtn.onclick = () => {
+        let targetPg = strokeHistory.length ? strokeHistory.pop() : currentPage;
+        const key = String(targetPg);
+        if (!Array.isArray(pageAnnotations[key]) || !pageAnnotations[key].length) {
+          // Fallback: undo last stroke on currentPage if history empty after reload
+          const curKey = String(currentPage);
+          if (Array.isArray(pageAnnotations[curKey]) && pageAnnotations[curKey].length) {
+            targetPg = currentPage;
+          } else {
+            showToast('Không có nét vẽ nào để hoàn tác.', 'warning');
+            return;
+          }
+        }
+        pageAnnotations[String(targetPg)].pop();
+        saveTestPdfInk(testNum, pageAnnotations);
+        const svg = container.querySelector(`.pdfjs-page-wrap[data-page="${targetPg}"] .pdf-annotation-layer`);
+        renderPageSvgStrokes(targetPg, svg);
+      };
+    }
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        const key = String(currentPage);
+        const arr = pageAnnotations[key];
+        if (!Array.isArray(arr) || !arr.length) {
+          showToast(`Trang ${currentPage} chưa có nét vẽ nào.`, 'warning');
+          return;
+        }
+        delete pageAnnotations[key];
+        saveTestPdfInk(testNum, pageAnnotations);
+        const svg = container.querySelector(`.pdfjs-page-wrap[data-page="${currentPage}"] .pdf-annotation-layer`);
+        renderPageSvgStrokes(currentPage, svg);
+        showToast(`Đã xóa nét vẽ trên Trang ${currentPage}.`);
+      };
+    }
+
     const goBtn = $('.js-pdf-go', container);
     if (goBtn) goBtn.onclick = () => jumpToPage(pageInp.value);
     if (pageInp) {
@@ -2792,6 +3084,21 @@
     }
 
     if (engine === 'pdfjs') {
+      const box = $('.js-pdfjs-box', container);
+      if (box && typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => {
+          if (destroyed || !pdfDoc) return;
+          const w = box.clientWidth;
+          if (w > 120 && Math.abs(w - lastBuiltWidth) >= 36) {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+              if (!destroyed && pdfDoc) rebuildPdfJsPages(currentPage);
+            }, 220);
+          }
+        });
+        resizeObserver.observe(box);
+      }
+
       try {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         window.pdfjsLib.getDocument({
@@ -2816,9 +3123,20 @@
     const destroy = () => {
       destroyed = true;
       if (observer) observer.disconnect();
+      if (resizeObserver) resizeObserver.disconnect();
+      if (resizeTimer) clearTimeout(resizeTimer);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      activeRenderTasks.forEach((task) => { try { task.cancel(); } catch {} });
+      activeRenderTasks.clear();
+      $$('canvas', container).forEach((c) => { c.width = 0; c.height = 0; });
     };
 
-    return { jumpToPage, destroy, getPage: () => currentPage };
+    return {
+      jumpToPage,
+      destroy,
+      getPage: () => currentPage,
+      refit: () => { if (!destroyed && pdfDoc) rebuildPdfJsPages(currentPage); }
+    };
   }
 
   // --- ETS Mistake Bank Helpers ---
@@ -2997,7 +3315,7 @@
               ? '<span class="omr-status-mark bad" title="Sai">✕</span>'
               : '<span class="omr-status-mark blank" title="Bỏ trống">–</span>';
           return `
-            <div class="ets-row omr-row${bandAlt}${groupEnd}">
+            <div class="ets-row omr-row${bandAlt}${groupEnd}" data-ets-qrow="${q}">
               <button type="button" class="ets-qnum omr-qnum omr-qnum-btn" data-rev-jump-part="${r.part}" title="Nhảy tới trang PDF Part ${r.part}">${q}</button>
               <div class="omr-bubbles">${bubbles}</div>
               ${mark}
@@ -3085,43 +3403,54 @@
     };
 
     pane.innerHTML = `
-      <div class="exam-topbar">
-        <div class="exam-meta">
-          <span class="badge">📄 Chữa bài: ${esc(record.partLabel)}</span>
-          <span class="small text-success">Đúng: <strong>${record.summary.correct}</strong></span>
-          <span class="small text-danger">Sai: <strong>${record.summary.wrong}</strong></span>
-          <span class="small text-warning">Trống: <strong>${record.summary.blank}</strong></span>
-        </div>
-        <div class="exam-meta">
-          <button type="button" class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${testNum}">+ Lưu từ</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-ets-focus="1">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
-          ${(record.summary.wrong + record.summary.blank) > 0 ? `<button type="button" class="btn btn-danger-soft btn-sm" data-ets-retry-mistakes="${testNum}">🔁 Làm lại câu sai</button>` : ''}
-          <button type="button" class="btn btn-primary btn-sm" id="btnCloseEtsReview">← Quay lại Kết quả</button>
-        </div>
-      </div>
-
-      ${buildEtsAudioBarHtml(testNum)}
-
-      <div class="ets-split">
-        <div class="ets-pdf-pane" id="etsReviewPdfPane"></div>
-        <div class="ets-sheet-pane">
-          <div class="ets-sheet-tabs">
-            <button type="button" class="ets-tab-btn active" data-ets-rev-view="omr">📝 Tờ phiếu OMR</button>
-            <button type="button" class="ets-tab-btn" data-ets-rev-view="list">📋 Danh sách &amp; Ghi chú</button>
+      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}" data-mobile-layout="${etsMobileLayout}">
+        <div class="exam-topbar">
+          <div class="exam-meta">
+            <span class="badge">📄 Chữa bài: ${esc(record.partLabel)}</span>
+            <span class="small text-success">Đúng: <strong>${record.summary.correct}</strong></span>
+            <span class="small text-danger">Sai: <strong>${record.summary.wrong}</strong></span>
+            <span class="small text-warning">Trống: <strong>${record.summary.blank}</strong></span>
           </div>
-          <div class="ets-sheet-tabs" style="background:var(--surface);">
-            <button type="button" class="ets-tab-btn active" data-ets-rev-filter="all">Tất cả (${qNums.length})</button>
-            <button type="button" class="ets-tab-btn" data-ets-rev-filter="wrong">Sai (${record.summary.wrong})</button>
-            <button type="button" class="ets-tab-btn" data-ets-rev-filter="blank">Trống (${record.summary.blank})</button>
-            <button type="button" class="ets-tab-btn" data-ets-rev-filter="flagged">🚩 (${flaggedSet.size})</button>
+          <div class="exam-meta">
+            <button type="button" class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${testNum}">+ Lưu từ</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ets-focus="1">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
+            ${(record.summary.wrong + record.summary.blank) > 0 ? `<button type="button" class="btn btn-danger-soft btn-sm" data-ets-retry-mistakes="${testNum}">🔁 Làm lại câu sai</button>` : ''}
+            <button type="button" class="btn btn-primary btn-sm" id="btnCloseEtsReview">← Quay lại Kết quả</button>
           </div>
-          <div class="ets-sheet-scroll" id="etsReviewList">${buildGradedOmrHtml()}</div>
         </div>
+
+        ${buildEtsMobileBarHtml({ isReview: true })}
+
+        <div class="ets-audio-collapse">
+          ${buildEtsAudioBarHtml(testNum)}
+        </div>
+
+        <div class="ets-split">
+          <div class="ets-pdf-pane" id="etsReviewPdfPane"></div>
+          <div class="ets-sheet-pane">
+            <div class="ets-sheet-tabs">
+              <button type="button" class="ets-tab-btn active" data-ets-rev-view="omr">📝 Tờ phiếu OMR</button>
+              <button type="button" class="ets-tab-btn" data-ets-rev-view="list">📋 Danh sách &amp; Ghi chú</button>
+            </div>
+            <div class="ets-sheet-tabs" style="background:var(--surface);">
+              <button type="button" class="ets-tab-btn active" data-ets-rev-filter="all">Tất cả (${qNums.length})</button>
+              <button type="button" class="ets-tab-btn" data-ets-rev-filter="wrong">Sai (${record.summary.wrong})</button>
+              <button type="button" class="ets-tab-btn" data-ets-rev-filter="blank">Trống (${record.summary.blank})</button>
+              <button type="button" class="ets-tab-btn" data-ets-rev-filter="flagged">🚩 (${flaggedSet.size})</button>
+            </div>
+            <div class="ets-sheet-scroll" id="etsReviewList">${buildGradedOmrHtml()}</div>
+          </div>
+        </div>
+
+        <button type="button" class="ets-smart-sheet-fab" id="btnEtsSmartSheet" title="Mở nhanh phiếu OMR chữa bài">
+          📝 Mở phiếu chữa bài ▾
+        </button>
       </div>
     `;
 
     activePdfViewer = mountEtsPdfViewer($('#etsReviewPdfPane', pane), testNum, pdfSrcBase, getEtsPartStartPage(testNum, firstPart));
     bindEtsAudioPlayer(pane, testNum);
+    bindEtsMobileWorkspace(pane, { isReview: true });
 
     const bindReviewItems = () => {
       $$('[data-rev-jump-part]', pane).forEach((b) => {
@@ -3553,7 +3882,7 @@
         }).join('');
 
         return `
-          <div class="ets-row omr-row${bandAlt}${groupEnd}${answeredCls}" data-omr-part="${r.part}">
+          <div class="ets-row omr-row${bandAlt}${groupEnd}${answeredCls}" data-omr-part="${r.part}" data-ets-qrow="${q}">
             <span class="ets-qnum omr-qnum" title="Câu ${q}">${q}</span>
             <div class="omr-bubbles">${bubbles}</div>
             <button type="button" class="ets-flag omr-flag ${isFlag ? 'flagged' : ''}" data-ets-flag="${q}" title="Đánh dấu xem lại">⚑</button>
@@ -3648,6 +3977,7 @@
           const pCountEl = runner.querySelector(`[data-omr-part-count="${part}"]`);
           if (pCountEl) pCountEl.textContent = `${pDone}/${pTot}`;
         }
+        updateEtsSmartSheetLabels(runner, s);
       };
     });
 
@@ -3956,6 +4286,134 @@
     refreshBookmarksUI();
   }
 
+  function getNextUnansweredEtsQuestion(session) {
+    if (!session) return null;
+    const qNums = getSessionQuestionNumbers(session);
+    for (let i = 0; i < qNums.length; i++) {
+      const q = qNums[i];
+      if (!session.answers || !session.answers[q]) return q;
+    }
+    return null;
+  }
+
+  function updateEtsSmartSheetLabels(root, session) {
+    if (!root || !session) return;
+    const nextQ = getNextUnansweredEtsQuestion(session);
+    const fab = $('#btnEtsSmartSheet', root);
+    if (fab) {
+      fab.textContent = nextQ ? `📝 Tô câu ${nextQ} ▾` : '📝 Xem phiếu OMR (Đã đủ) ▾';
+    }
+    const jumpBtn = $('#btnOmrJumpNext', root);
+    if (jumpBtn) {
+      jumpBtn.textContent = nextQ ? `🎯 Câu ${nextQ}` : '✓ Đủ câu';
+      jumpBtn.disabled = !nextQ;
+    }
+    const mobileQuick = $('#btnEtsMobileQuickNext', root);
+    if (mobileQuick) {
+      mobileQuick.textContent = nextQ ? `🎯 C.${nextQ}` : '✓ Đủ';
+      mobileQuick.classList.toggle('hidden', !nextQ);
+    }
+  }
+
+  function buildEtsMobileBarHtml({ isReview = false, nextQ = null } = {}) {
+    return `
+      <div class="ets-mobile-bar">
+        <div class="ets-mobile-seg" role="group" aria-label="Chế độ chia màn hình Mobile/iPad">
+          <button type="button" class="ets-seg-btn${etsMobileLayout === 'split' ? ' active' : ''}" data-ets-layout="split" title="Chia đôi 2/3 PDF – 1/3 Phiếu OMR">◫ 2/3 – 1/3</button>
+          <button type="button" class="ets-seg-btn${etsMobileLayout === 'pdf' ? ' active' : ''}" data-ets-layout="pdf" title="Xem toàn màn hình đề PDF">📄 Full PDF</button>
+          <button type="button" class="ets-seg-btn${etsMobileLayout === 'sheet' ? ' active' : ''}" data-ets-layout="sheet" title="Xem toàn màn hình phiếu OMR">📝 Full OMR</button>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm ets-mobile-audio-btn${etsMobileAudioOpen ? ' is-open' : ''}" id="btnEtsMobileAudioToggle" title="Mở / Thu gọn thanh Audio Listening">
+          🎧 ${etsMobileAudioOpen ? 'Ẩn Audio' : 'Audio'}
+        </button>
+        ${!isReview && nextQ ? `<button type="button" class="btn btn-primary-soft btn-sm ets-mobile-next-btn" id="btnEtsMobileQuickNext" title="Nhảy tới câu chưa tô tiếp theo">🎯 C.${nextQ}</button>` : ''}
+      </div>
+    `;
+  }
+
+  function bindEtsMobileWorkspace(root, { isReview = false, session = null, onSwitchTab = null } = {}) {
+    const ws = $('.ets-workspace', root);
+    if (!ws) return;
+
+    const setLayout = (mode) => {
+      const prev = etsMobileLayout;
+      etsMobileLayout = ['split', 'pdf', 'sheet'].includes(mode) ? mode : 'split';
+      ws.dataset.mobileLayout = etsMobileLayout;
+      $$('[data-ets-layout]', root).forEach((b) => {
+        b.classList.toggle('active', b.dataset.etsLayout === etsMobileLayout);
+      });
+      if (prev === 'sheet' && etsMobileLayout !== 'sheet' && activePdfViewer && typeof activePdfViewer.refit === 'function') {
+        setTimeout(() => activePdfViewer && activePdfViewer.refit(), 60);
+      }
+    };
+
+    const jumpToNextUnanswered = () => {
+      if (etsMobileLayout === 'pdf') setLayout('split');
+      if (isReview || !session) return;
+      const nextQ = getNextUnansweredEtsQuestion(session);
+      if (!nextQ) {
+        showToast('Bạn đã tô hết tất cả câu trong phạm vi đề này!', 'success');
+        return;
+      }
+      const targetTab = nextQ <= 100 ? 'listening' : 'reading';
+      if (session.tab !== targetTab && typeof onSwitchTab === 'function') {
+        onSwitchTab(targetTab);
+      }
+      requestAnimationFrame(() => {
+        const row = root.querySelector(`[data-ets-qrow="${nextQ}"]`);
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          row.classList.remove('omr-row-pulse');
+          void row.offsetWidth;
+          row.classList.add('omr-row-pulse');
+        }
+      });
+    };
+
+    $$('[data-ets-layout]', root).forEach((btn) => {
+      btn.onclick = () => setLayout(btn.dataset.etsLayout);
+    });
+
+    const audioToggle = $('#btnEtsMobileAudioToggle', root);
+    const audioEl = $('#etsAudioEl', root);
+    const syncAudioBtn = () => {
+      if (!audioToggle) return;
+      const playing = Boolean(audioEl && !audioEl.paused && audioEl.src);
+      audioToggle.classList.toggle('is-open', etsMobileAudioOpen);
+      audioToggle.classList.toggle('is-playing', playing);
+      if (etsMobileAudioOpen) {
+        audioToggle.textContent = playing ? '🎧 Ẩn (▶)' : '🎧 Ẩn Audio';
+      } else {
+        audioToggle.textContent = playing ? '🎧 Đang phát' : '🎧 Audio';
+      }
+    };
+    if (audioToggle) {
+      audioToggle.onclick = () => {
+        etsMobileAudioOpen = !etsMobileAudioOpen;
+        ws.classList.toggle('is-mobile-audio-open', etsMobileAudioOpen);
+        syncAudioBtn();
+      };
+    }
+    if (audioEl) {
+      audioEl.addEventListener('play', syncAudioBtn);
+      audioEl.addEventListener('pause', syncAudioBtn);
+      audioEl.addEventListener('ended', syncAudioBtn);
+    }
+    syncAudioBtn();
+
+    const fab = $('#btnEtsSmartSheet', root);
+    if (fab) {
+      fab.onclick = () => {
+        if (isReview) setLayout('split');
+        else jumpToNextUnanswered();
+      };
+    }
+    const quickNext = $('#btnEtsMobileQuickNext', root);
+    if (quickNext) quickNext.onclick = jumpToNextUnanswered;
+    const omrJumpNext = $('#btnOmrJumpNext', root);
+    if (omrJumpNext) omrJumpNext.onclick = jumpToNextUnanswered;
+  }
+
   function renderEtsRunner() {
     const s = state.activeEts;
     const runner = $('#etsRunner');
@@ -3976,45 +4434,57 @@
     const answeredCount = Object.keys(s.answers).filter((k) => qSet.has(Number(k))).length;
     const keyCount = Object.keys(getEtsKeyData(s.testNum).answers).length;
     const timerCls = s.remainingSec <= 300 ? 'danger' : s.remainingSec <= 600 ? 'warn' : '';
+    const nextUnanswered = getNextUnansweredEtsQuestion(s);
 
     runner.innerHTML = `
-      <div class="exam-topbar">
-        <div class="exam-meta">
-          <span class="badge">ETS 2022 — Test ${s.testNum}${totalQ < 200 || s.isMistakeRetry ? ' · ' + esc(scopeLabel) : ''}</span>
-          ${!s.isMistakeRetry ? `
-          <select id="selEtsRunnerScope" class="select" style="width:auto;padding:4px 8px;font-size:0.82rem;" title="Chọn Part muốn làm">
-            <option value="all"${totalQ === 200 ? ' selected' : ''}>Full (200 câu)</option>
-            <option value="listening"${parts.join(',') === '1,2,3,4' ? ' selected' : ''}>Listening (P1–P4)</option>
-            <option value="reading"${parts.join(',') === '5,6,7' ? ' selected' : ''}>Reading (P5–P7)</option>
-            ${[1, 2, 3, 4, 5, 6, 7].map((p) => `<option value="p${p}"${parts.length === 1 && parts[0] === p ? ' selected' : ''}>Part ${p} (${ETS_PART_RANGES[p - 1].start}–${ETS_PART_RANGES[p - 1].end})</option>`).join('')}
-            ${totalQ < 200 && parts.length > 1 && parts.join(',') !== '1,2,3,4' && parts.join(',') !== '5,6,7' ? `<option value="custom" selected>${esc(scopeLabel)} (${totalQ} câu)</option>` : ''}
-          </select>` : ''}
-          <span class="small muted">Đã chọn: <strong>${answeredCount}/${totalQ}</strong></span>
-          <span class="small ${keyCount === 200 ? 'text-success' : 'text-warning'}">Key: <strong>${keyCount}/200</strong></span>
-        </div>
-        <div class="exam-meta">
-          <span class="timer-pill ${timerCls}" id="etsTimer">${formatTime(s.remainingSec)}</span>
-          <button class="btn ${s.timerRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btnEtsTimerToggle">${s.timerRunning ? '⏸ Tạm dừng' : s.hasStartedTimer ? '▶ Tiếp tục' : '▶ Bắt đầu'}</button>
-          <button class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${s.testNum}" title="Lưu nhanh từ mới vào Flashcards">+ Lưu từ</button>
-          <button class="btn btn-secondary btn-sm" data-ets-focus="1" title="Ẩn/hiện thanh menu (Alt+F)">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
-          <button class="btn btn-secondary btn-sm" data-ets-key="${s.testNum}" title="Sửa Answer Key">🔑</button>
-          <button class="btn btn-primary btn-sm" id="btnEtsSubmit">Nộp bài</button>
-          <button class="btn btn-ghost btn-sm" id="btnEtsExit">Thoát</button>
-        </div>
-      </div>
-
-      ${buildEtsAudioBarHtml(s.testNum)}
-
-      <div class="ets-split">
-        <div class="ets-pdf-pane" id="etsRunnerPdfPane"></div>
-
-        <div class="ets-sheet-pane">
-          <div class="ets-sheet-tabs">
-            ${hasListening ? `<button class="ets-tab-btn ${s.tab === 'listening' ? 'active' : ''}" data-ets-tab="listening">Listening</button>` : ''}
-            ${hasReading ? `<button class="ets-tab-btn ${s.tab === 'reading' ? 'active' : ''}" data-ets-tab="reading">Reading</button>` : ''}
+      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}" data-mobile-layout="${etsMobileLayout}">
+        <div class="exam-topbar">
+          <div class="exam-meta">
+            <span class="badge">ETS 2022 — Test ${s.testNum}${totalQ < 200 || s.isMistakeRetry ? ' · ' + esc(scopeLabel) : ''}</span>
+            ${!s.isMistakeRetry ? `
+            <select id="selEtsRunnerScope" class="select" style="width:auto;padding:4px 8px;font-size:0.82rem;" title="Chọn Part muốn làm">
+              <option value="all"${totalQ === 200 ? ' selected' : ''}>Full (200 câu)</option>
+              <option value="listening"${parts.join(',') === '1,2,3,4' ? ' selected' : ''}>Listening (P1–P4)</option>
+              <option value="reading"${parts.join(',') === '5,6,7' ? ' selected' : ''}>Reading (P5–P7)</option>
+              ${[1, 2, 3, 4, 5, 6, 7].map((p) => `<option value="p${p}"${parts.length === 1 && parts[0] === p ? ' selected' : ''}>Part ${p} (${ETS_PART_RANGES[p - 1].start}–${ETS_PART_RANGES[p - 1].end})</option>`).join('')}
+              ${totalQ < 200 && parts.length > 1 && parts.join(',') !== '1,2,3,4' && parts.join(',') !== '5,6,7' ? `<option value="custom" selected>${esc(scopeLabel)} (${totalQ} câu)</option>` : ''}
+            </select>` : ''}
+            <span class="small muted">Đã chọn: <strong>${answeredCount}/${totalQ}</strong></span>
+            <span class="small ${keyCount === 200 ? 'text-success' : 'text-warning'}">Key: <strong>${keyCount}/200</strong></span>
           </div>
-          <div class="ets-sheet-scroll" id="etsSheetScroll">${buildEtsSheetHtml(s)}</div>
+          <div class="exam-meta">
+            <span class="timer-pill ${timerCls}" id="etsTimer">${formatTime(s.remainingSec)}</span>
+            <button class="btn ${s.timerRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btnEtsTimerToggle">${s.timerRunning ? '⏸ Tạm dừng' : s.hasStartedTimer ? '▶ Tiếp tục' : '▶ Bắt đầu'}</button>
+            <button class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${s.testNum}" title="Lưu nhanh từ mới vào Flashcards">+ Lưu từ</button>
+            <button class="btn btn-secondary btn-sm" data-ets-focus="1" title="Ẩn/hiện thanh menu (Alt+F)">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
+            <button class="btn btn-secondary btn-sm" data-ets-key="${s.testNum}" title="Sửa Answer Key">🔑</button>
+            <button class="btn btn-primary btn-sm" id="btnEtsSubmit">Nộp bài</button>
+            <button class="btn btn-ghost btn-sm" id="btnEtsExit">Thoát</button>
+          </div>
         </div>
+
+        ${buildEtsMobileBarHtml({ isReview: false, nextQ: nextUnanswered })}
+
+        <div class="ets-audio-collapse">
+          ${buildEtsAudioBarHtml(s.testNum)}
+        </div>
+
+        <div class="ets-split">
+          <div class="ets-pdf-pane" id="etsRunnerPdfPane"></div>
+
+          <div class="ets-sheet-pane">
+            <div class="ets-sheet-tabs">
+              ${hasListening ? `<button class="ets-tab-btn ${s.tab === 'listening' ? 'active' : ''}" data-ets-tab="listening">Listening</button>` : ''}
+              ${hasReading ? `<button class="ets-tab-btn ${s.tab === 'reading' ? 'active' : ''}" data-ets-tab="reading">Reading</button>` : ''}
+              <button type="button" class="ets-tab-jump-btn" id="btnOmrJumpNext" title="Cuộn nhanh tới câu chưa tô tiếp theo"${nextUnanswered ? '' : ' disabled'}>${nextUnanswered ? `🎯 Câu ${nextUnanswered}` : '✓ Đủ câu'}</button>
+            </div>
+            <div class="ets-sheet-scroll" id="etsSheetScroll">${buildEtsSheetHtml(s)}</div>
+          </div>
+        </div>
+
+        <button type="button" class="ets-smart-sheet-fab" id="btnEtsSmartSheet" title="Mở nhanh phiếu OMR và cuộn tới câu chưa tô tiếp theo">
+          ${nextUnanswered ? `📝 Tô câu ${nextUnanswered} ▾` : '📝 Xem phiếu OMR (Đã đủ) ▾'}
+        </button>
       </div>
     `;
 
@@ -4077,21 +4547,25 @@
     bindEtsAudioPlayer(runner, s.testNum);
 
     // Switch Listening / Reading tab WITHOUT reloading PDF or interrupting Audio
+    const switchEtsSheetTab = (tabName) => {
+      if (tabName === 'listening' && !hasListening) return;
+      if (tabName === 'reading' && !hasReading) return;
+      s.tab = tabName;
+      saveState();
+      $$('[data-ets-tab]', runner).forEach((tb) => tb.classList.toggle('active', tb.dataset.etsTab === s.tab));
+      const scroll = $('#etsSheetScroll', runner);
+      if (scroll) {
+        scroll.innerHTML = buildEtsSheetHtml(s);
+        scroll.scrollTop = 0;
+        bindEtsSheetEvents(runner, s);
+      }
+    };
     $$('[data-ets-tab]', runner).forEach((b) => {
-      b.onclick = () => {
-        s.tab = b.dataset.etsTab;
-        saveState();
-        $$('[data-ets-tab]', runner).forEach((tb) => tb.classList.toggle('active', tb.dataset.etsTab === s.tab));
-        const scroll = $('#etsSheetScroll', runner);
-        if (scroll) {
-          scroll.innerHTML = buildEtsSheetHtml(s);
-          scroll.scrollTop = 0;
-          bindEtsSheetEvents(runner, s);
-        }
-      };
+      b.onclick = () => switchEtsSheetTab(b.dataset.etsTab);
     });
 
     bindEtsSheetEvents(runner, s);
+    bindEtsMobileWorkspace(runner, { isReview: false, session: s, onSwitchTab: switchEtsSheetTab });
 
     $('#btnEtsSubmit', runner).onclick = async () => {
       const answeredInScope = Object.keys(s.answers).filter((k) => qSet.has(Number(k))).length;
