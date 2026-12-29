@@ -90,6 +90,7 @@
   let etsAudioState = { loopA: null, loopB: null, loopActive: false, testNum: null };
   let etsMobileLayout = 'split'; // 'split' (2/3 PDF - 1/3 OMR) | 'pdf' | 'sheet'
   let etsMobileAudioOpen = false;
+  let etsMobileToolsOpen = false;
   let etsMenuMode = 'tests'; // 'tests' | 'bypart'
   let etsFocusedPart = 5;
   let etsTeacherReveal = false;
@@ -2635,8 +2636,8 @@
         <div class="ets-pdf-controls">
           ${engine === 'pdfjs' ? `
             <div class="pdf-ink-group" role="group" aria-label="Công cụ gạch chân và tô sáng PDF">
-              <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-pen" title="Bút vẽ / gạch chân từ khóa trên PDF">✏️ Bút</button>
-              <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-hl" title="Bút nhớ dòng (Highlight) trên PDF">🖍️ Highlight</button>
+              <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-pen" title="Bút vẽ / gạch chân từ khóa trên PDF">✏️<span class="pdf-tool-label"> Bút</span></button>
+              <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-hl" title="Bút nhớ dòng (Highlight) trên PDF">🖍️<span class="pdf-tool-label"> Highlight</span></button>
               <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-undo" title="Hoàn tác nét vẽ vừa rồi">↩</button>
               <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-clear" title="Xóa toàn bộ nét vẽ trên trang hiện tại">🗑</button>
             </div>
@@ -3412,19 +3413,29 @@
     };
 
     pane.innerHTML = `
-      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}" data-mobile-layout="${etsMobileLayout}">
-        <div class="exam-topbar">
-          <div class="exam-meta">
-            <span class="badge">📄 Chữa bài: ${esc(record.partLabel)}</span>
-            <span class="small text-success">Đúng: <strong>${record.summary.correct}</strong></span>
-            <span class="small text-danger">Sai: <strong>${record.summary.wrong}</strong></span>
-            <span class="small text-warning">Trống: <strong>${record.summary.blank}</strong></span>
-          </div>
-          <div class="exam-meta">
-            <button type="button" class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${testNum}">+ Lưu từ</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-ets-focus="1">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
-            ${(record.summary.wrong + record.summary.blank) > 0 ? `<button type="button" class="btn btn-danger-soft btn-sm" data-ets-retry-mistakes="${testNum}">🔁 Làm lại câu sai</button>` : ''}
-            <button type="button" class="btn btn-primary btn-sm" id="btnCloseEtsReview">← Quay lại Kết quả</button>
+      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}${etsMobileToolsOpen ? ' is-mobile-tools-open' : ''}" data-mobile-layout="${etsMobileLayout}">
+        <div class="ets-mobile-header">
+          <span class="badge ets-mh-badge">Chữa T${testNum}</span>
+          <span class="small text-success"><strong>✓${record.summary.correct}</strong></span>
+          <span class="small text-danger"><strong>✕${record.summary.wrong}</strong></span>
+          <button type="button" class="btn btn-primary btn-sm ets-mh-action" id="btnCloseEtsReviewMobile">← Kết quả</button>
+          <button type="button" class="btn btn-secondary btn-sm ets-mh-more${etsMobileToolsOpen ? ' is-open' : ''}" id="btnEtsMobileToolsToggle" title="Mở / Thu gọn công cụ">⚙</button>
+        </div>
+
+        <div class="ets-topbar-collapse">
+          <div class="exam-topbar">
+            <div class="exam-meta">
+              <span class="badge">📄 Chữa bài: ${esc(record.partLabel)}</span>
+              <span class="small text-success">Đúng: <strong>${record.summary.correct}</strong></span>
+              <span class="small text-danger">Sai: <strong>${record.summary.wrong}</strong></span>
+              <span class="small text-warning">Trống: <strong>${record.summary.blank}</strong></span>
+            </div>
+            <div class="exam-meta">
+              <button type="button" class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${testNum}">+ Lưu từ</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-ets-focus="1">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
+              ${(record.summary.wrong + record.summary.blank) > 0 ? `<button type="button" class="btn btn-danger-soft btn-sm" data-ets-retry-mistakes="${testNum}">🔁 Làm lại câu sai</button>` : ''}
+              <button type="button" class="btn btn-primary btn-sm" id="btnCloseEtsReview">← Quay lại Kết quả</button>
+            </div>
           </div>
         </div>
 
@@ -3504,13 +3515,16 @@
       };
     });
 
-    $('#btnCloseEtsReview', pane).onclick = () => {
+    const closeReview = () => {
       stopEtsAudio();
       activeEtsReviewId = null;
       if (activePdfViewer) { activePdfViewer.destroy(); activePdfViewer = null; }
       setFocusMode(false);
       navigateTo('results');
     };
+    $('#btnCloseEtsReview', pane).onclick = closeReview;
+    const closeRevMob = $('#btnCloseEtsReviewMobile', pane);
+    if (closeRevMob) closeRevMob.onclick = closeReview;
   }
 
   function getEtsQuestionNumbers(parts) {
@@ -3632,9 +3646,15 @@
       }
       saveState();
       const tEl = $('#etsTimer');
+      const tCls = `timer-pill ${s.remainingSec <= 300 ? 'danger' : s.remainingSec <= 600 ? 'warn' : ''}`;
       if (tEl) {
         tEl.textContent = formatTime(s.remainingSec);
-        tEl.className = `timer-pill ${s.remainingSec <= 300 ? 'danger' : s.remainingSec <= 600 ? 'warn' : ''}`;
+        tEl.className = tCls;
+      }
+      const mTimer = $('#btnEtsMobileTimer');
+      if (mTimer) {
+        mTimer.textContent = `${s.timerRunning ? '⏸' : '▶'} ${formatTime(s.remainingSec)}`;
+        mTimer.className = `${tCls} ets-mh-timer`;
       }
       if (s.remainingSec <= 0) {
         clearEtsTimer();
@@ -4231,6 +4251,8 @@
     const answeredInScope = Object.keys(s.answers).filter((k) => qSet.has(Number(k))).length;
     const countEl = $('.exam-topbar .exam-meta strong', runner);
     if (countEl) countEl.textContent = `${answeredInScope}/${qSet.size}`;
+    const mobCountEl = $('#etsMobileCount', runner);
+    if (mobCountEl) mobCountEl.textContent = `${answeredInScope}/${qSet.size}`;
     updateEtsSmartSheetLabels(runner, s);
     showToast(`Đã đặt lại Part ${p} — bạn có thể làm lại ngay!`);
   }
@@ -4284,6 +4306,8 @@
         const answeredInScope = Object.keys(s.answers).filter((k) => qSet.has(Number(k))).length;
         const countEl = $('.exam-topbar .exam-meta strong', runner);
         if (countEl) countEl.textContent = `${answeredInScope}/${totalQ}`;
+        const mobCountEl = $('#etsMobileCount', runner);
+        if (mobCountEl) mobCountEl.textContent = `${answeredInScope}/${totalQ}`;
 
         // Update section & per-part live counters
         const tabQs = Array.from(qSet).filter((n) => (s.tab === 'listening' ? n <= 100 : n >= 101));
@@ -4640,18 +4664,17 @@
     }
   }
 
-  function buildEtsMobileBarHtml({ isReview = false, nextQ = null } = {}) {
+  function buildEtsMobileBarHtml() {
     return `
       <div class="ets-mobile-bar">
         <div class="ets-mobile-seg" role="group" aria-label="Chế độ chia màn hình Mobile/iPad">
-          <button type="button" class="ets-seg-btn${etsMobileLayout === 'split' ? ' active' : ''}" data-ets-layout="split" title="Chia đôi 2/3 PDF – 1/3 Phiếu OMR">◫ 2/3 – 1/3</button>
-          <button type="button" class="ets-seg-btn${etsMobileLayout === 'pdf' ? ' active' : ''}" data-ets-layout="pdf" title="Xem toàn màn hình đề PDF">📄 Full PDF</button>
-          <button type="button" class="ets-seg-btn${etsMobileLayout === 'sheet' ? ' active' : ''}" data-ets-layout="sheet" title="Xem toàn màn hình phiếu OMR">📝 Full OMR</button>
+          <button type="button" class="ets-seg-btn${etsMobileLayout === 'split' ? ' active' : ''}" data-ets-layout="split" title="Chia đôi 2/3 PDF – 1/3 Phiếu OMR">◫ 2/3–1/3</button>
+          <button type="button" class="ets-seg-btn${etsMobileLayout === 'pdf' ? ' active' : ''}" data-ets-layout="pdf" title="Xem toàn màn hình đề PDF">📄 PDF</button>
+          <button type="button" class="ets-seg-btn${etsMobileLayout === 'sheet' ? ' active' : ''}" data-ets-layout="sheet" title="Xem toàn màn hình phiếu OMR">📝 OMR</button>
         </div>
         <button type="button" class="btn btn-secondary btn-sm ets-mobile-audio-btn${etsMobileAudioOpen ? ' is-open' : ''}" id="btnEtsMobileAudioToggle" title="Mở / Thu gọn thanh Audio Listening">
-          🎧 ${etsMobileAudioOpen ? 'Ẩn Audio' : 'Audio'}
+          🎧 ${etsMobileAudioOpen ? 'Ẩn' : 'Audio'}
         </button>
-        ${!isReview && nextQ ? `<button type="button" class="btn btn-primary-soft btn-sm ets-mobile-next-btn" id="btnEtsMobileQuickNext" title="Nhảy tới câu chưa tô tiếp theo">🎯 C.${nextQ}</button>` : ''}
       </div>
     `;
   }
@@ -4699,6 +4722,15 @@
       btn.onclick = () => setLayout(btn.dataset.etsLayout);
     });
 
+    const toolsToggle = $('#btnEtsMobileToolsToggle', root);
+    if (toolsToggle) {
+      toolsToggle.onclick = () => {
+        etsMobileToolsOpen = !etsMobileToolsOpen;
+        ws.classList.toggle('is-mobile-tools-open', etsMobileToolsOpen);
+        toolsToggle.classList.toggle('is-open', etsMobileToolsOpen);
+      };
+    }
+
     const audioToggle = $('#btnEtsMobileAudioToggle', root);
     const audioEl = $('#etsAudioEl', root);
     const syncAudioBtn = () => {
@@ -4707,9 +4739,9 @@
       audioToggle.classList.toggle('is-open', etsMobileAudioOpen);
       audioToggle.classList.toggle('is-playing', playing);
       if (etsMobileAudioOpen) {
-        audioToggle.textContent = playing ? '🎧 Ẩn (▶)' : '🎧 Ẩn Audio';
+        audioToggle.textContent = playing ? '🎧 Ẩn ▶' : '🎧 Ẩn';
       } else {
-        audioToggle.textContent = playing ? '🎧 Đang phát' : '🎧 Audio';
+        audioToggle.textContent = playing ? '🎧 ▶' : '🎧 Audio';
       }
     };
     if (audioToggle) {
@@ -4762,34 +4794,44 @@
     const nextUnanswered = getNextUnansweredEtsQuestion(s);
 
     runner.innerHTML = `
-      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}" data-mobile-layout="${etsMobileLayout}">
-        <div class="exam-topbar">
-          <div class="exam-meta">
-            <span class="badge">ETS 2022 — Test ${s.testNum}${totalQ < 200 || s.isMistakeRetry ? ' · ' + esc(scopeLabel) : ''}</span>
-            ${!s.isMistakeRetry ? `
-            <select id="selEtsRunnerScope" class="select" style="width:auto;padding:4px 8px;font-size:0.82rem;" title="Chọn Part muốn làm">
-              <option value="all"${totalQ === 200 ? ' selected' : ''}>Full (200 câu)</option>
-              <option value="listening"${parts.join(',') === '1,2,3,4' ? ' selected' : ''}>Listening (P1–P4)</option>
-              <option value="reading"${parts.join(',') === '5,6,7' ? ' selected' : ''}>Reading (P5–P7)</option>
-              ${[1, 2, 3, 4, 5, 6, 7].map((p) => `<option value="p${p}"${parts.length === 1 && parts[0] === p ? ' selected' : ''}>Part ${p} (${ETS_PART_RANGES[p - 1].start}–${ETS_PART_RANGES[p - 1].end})</option>`).join('')}
-              ${totalQ < 200 && parts.length > 1 && parts.join(',') !== '1,2,3,4' && parts.join(',') !== '5,6,7' ? `<option value="custom" selected>${esc(scopeLabel)} (${totalQ} câu)</option>` : ''}
-            </select>` : ''}
-            <span class="small muted">Đã chọn: <strong>${answeredCount}/${totalQ}</strong></span>
-            <span class="small ${keyCount === 200 ? 'text-success' : 'text-warning'}">Key: <strong>${keyCount}/200</strong></span>
-          </div>
-          <div class="exam-meta">
-            <span class="timer-pill ${timerCls}" id="etsTimer">${formatTime(s.remainingSec)}</span>
-            <button class="btn ${s.timerRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btnEtsTimerToggle">${s.timerRunning ? '⏸ Tạm dừng' : s.hasStartedTimer ? '▶ Tiếp tục' : '▶ Bắt đầu'}</button>
-            <button class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${s.testNum}" title="Lưu nhanh từ mới vào Flashcards">+ Lưu từ</button>
-            <button class="btn btn-secondary btn-sm" data-ets-focus="1" title="Ẩn/hiện thanh menu (Alt+F)">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
-            ${isTeacherOrAdmin() ? `<button class="btn ${etsTeacherReveal ? 'btn-primary' : 'btn-secondary'} btn-sm" id="btnEtsTeacherReveal" title="Chế độ Giáo viên: hiện/ẩn đáp án đúng trực tiếp trên phiếu OMR">${etsTeacherReveal ? '🙈 Ẩn đáp án GV' : '👁 Chữa bài (GV)'}</button>` : ''}
-            <button class="btn btn-secondary btn-sm" data-ets-key="${s.testNum}" title="Sửa Answer Key">🔑</button>
-            <button class="btn btn-primary btn-sm" id="btnEtsSubmit">Nộp bài</button>
-            <button class="btn btn-ghost btn-sm" id="btnEtsExit">Thoát</button>
+      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}${etsMobileToolsOpen ? ' is-mobile-tools-open' : ''}" data-mobile-layout="${etsMobileLayout}">
+        <div class="ets-mobile-header">
+          <span class="badge ets-mh-badge">T${s.testNum}${parts.length === 1 ? '·P' + parts[0] : ''}</span>
+          <button type="button" class="timer-pill ${timerCls} ets-mh-timer" id="btnEtsMobileTimer" title="Chạm để Bắt đầu / Tạm dừng đồng hồ">${s.timerRunning ? '⏸' : '▶'} ${formatTime(s.remainingSec)}</button>
+          <span class="ets-mh-count" id="etsMobileCount">${answeredCount}/${totalQ}</span>
+          <button type="button" class="btn btn-primary btn-sm ets-mh-action" id="btnEtsMobileSubmit">Nộp</button>
+          <button type="button" class="btn btn-secondary btn-sm ets-mh-more${etsMobileToolsOpen ? ' is-open' : ''}" id="btnEtsMobileToolsToggle" title="Chọn Part, Lưu từ, Chữa bài GV, Mở rộng, Thoát">⚙</button>
+        </div>
+
+        <div class="ets-topbar-collapse">
+          <div class="exam-topbar">
+            <div class="exam-meta">
+              <span class="badge">ETS 2022 — Test ${s.testNum}${totalQ < 200 || s.isMistakeRetry ? ' · ' + esc(scopeLabel) : ''}</span>
+              ${!s.isMistakeRetry ? `
+              <select id="selEtsRunnerScope" class="select" style="width:auto;padding:4px 8px;font-size:0.82rem;" title="Chọn Part muốn làm">
+                <option value="all"${totalQ === 200 ? ' selected' : ''}>Full (200 câu)</option>
+                <option value="listening"${parts.join(',') === '1,2,3,4' ? ' selected' : ''}>Listening (P1–P4)</option>
+                <option value="reading"${parts.join(',') === '5,6,7' ? ' selected' : ''}>Reading (P5–P7)</option>
+                ${[1, 2, 3, 4, 5, 6, 7].map((p) => `<option value="p${p}"${parts.length === 1 && parts[0] === p ? ' selected' : ''}>Part ${p} (${ETS_PART_RANGES[p - 1].start}–${ETS_PART_RANGES[p - 1].end})</option>`).join('')}
+                ${totalQ < 200 && parts.length > 1 && parts.join(',') !== '1,2,3,4' && parts.join(',') !== '5,6,7' ? `<option value="custom" selected>${esc(scopeLabel)} (${totalQ} câu)</option>` : ''}
+              </select>` : ''}
+              <span class="small muted">Đã chọn: <strong>${answeredCount}/${totalQ}</strong></span>
+              <span class="small ${keyCount === 200 ? 'text-success' : 'text-warning'}">Key: <strong>${keyCount}/200</strong></span>
+            </div>
+            <div class="exam-meta">
+              <span class="timer-pill ${timerCls}" id="etsTimer">${formatTime(s.remainingSec)}</span>
+              <button class="btn ${s.timerRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btnEtsTimerToggle">${s.timerRunning ? '⏸ Tạm dừng' : s.hasStartedTimer ? '▶ Tiếp tục' : '▶ Bắt đầu'}</button>
+              <button class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${s.testNum}" title="Lưu nhanh từ mới vào Flashcards">+ Lưu từ</button>
+              <button class="btn btn-secondary btn-sm" data-ets-focus="1" title="Ẩn/hiện thanh menu (Alt+F)">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
+              ${isTeacherOrAdmin() ? `<button class="btn ${etsTeacherReveal ? 'btn-primary' : 'btn-secondary'} btn-sm" id="btnEtsTeacherReveal" title="Chế độ Giáo viên: hiện/ẩn đáp án đúng trực tiếp trên phiếu OMR">${etsTeacherReveal ? '🙈 Ẩn đáp án GV' : '👁 Chữa bài (GV)'}</button>` : ''}
+              <button class="btn btn-secondary btn-sm" data-ets-key="${s.testNum}" title="Sửa Answer Key">🔑</button>
+              <button class="btn btn-primary btn-sm" id="btnEtsSubmit">Nộp bài</button>
+              <button class="btn btn-ghost btn-sm" id="btnEtsExit">Thoát</button>
+            </div>
           </div>
         </div>
 
-        ${buildEtsMobileBarHtml({ isReview: false, nextQ: nextUnanswered })}
+        ${buildEtsMobileBarHtml()}
 
         <div class="ets-audio-collapse">
           ${buildEtsAudioBarHtml(s.testNum)}
@@ -4847,27 +4889,34 @@
       };
     }
 
-    // Start / Pause / Resume timer toggle
+    // Start / Pause / Resume timer toggle (shared between desktop & mobile compact strip)
     const timerToggleBtn = $('#btnEtsTimerToggle', runner);
-    if (timerToggleBtn) {
-      timerToggleBtn.onclick = () => {
-        if (s.timerRunning) {
-          s.timerRunning = false;
-          clearEtsTimer();
+    const mobileTimerBtn = $('#btnEtsMobileTimer', runner);
+    const handleTimerToggle = () => {
+      if (s.timerRunning) {
+        s.timerRunning = false;
+        clearEtsTimer();
+        if (timerToggleBtn) {
           timerToggleBtn.textContent = '▶ Tiếp tục';
           timerToggleBtn.className = 'btn btn-primary btn-sm';
-          showToast('Đã tạm dừng đồng hồ làm bài.', 'warning');
-        } else {
-          s.timerRunning = true;
-          s.hasStartedTimer = true;
-          startEtsTimer();
+        }
+        if (mobileTimerBtn) mobileTimerBtn.textContent = `▶ ${formatTime(s.remainingSec)}`;
+        showToast('Đã tạm dừng đồng hồ làm bài.', 'warning');
+      } else {
+        s.timerRunning = true;
+        s.hasStartedTimer = true;
+        startEtsTimer();
+        if (timerToggleBtn) {
           timerToggleBtn.textContent = '⏸ Tạm dừng';
           timerToggleBtn.className = 'btn btn-secondary btn-sm';
-          showToast('Bắt đầu tính giờ làm bài!', 'success');
         }
-        saveState();
-      };
-    }
+        if (mobileTimerBtn) mobileTimerBtn.textContent = `⏸ ${formatTime(s.remainingSec)}`;
+        showToast('Bắt đầu tính giờ làm bài!', 'success');
+      }
+      saveState();
+    };
+    if (timerToggleBtn) timerToggleBtn.onclick = handleTimerToggle;
+    if (mobileTimerBtn) mobileTimerBtn.onclick = handleTimerToggle;
 
     // Bind upgraded ETS audio player (seek ±5s/±10s, speed, A-B loop, bookmarks)
     bindEtsAudioPlayer(runner, s.testNum);
@@ -4910,7 +4959,7 @@
       };
     }
 
-    $('#btnEtsSubmit', runner).onclick = async () => {
+    const handleEtsSubmit = async () => {
       const answeredInScope = Object.keys(s.answers).filter((k) => qSet.has(Number(k))).length;
       const left = totalQ - answeredInScope;
       const warnKey = keyCount === 0 ? ' (Lưu ý: Bạn chưa nhập Answer Key nên điểm sẽ hiện sau khi nhập đáp án.)' : '';
@@ -4924,6 +4973,9 @@
         navigateTo('results');
       }
     };
+    $('#btnEtsSubmit', runner).onclick = handleEtsSubmit;
+    const mobSubmitBtn = $('#btnEtsMobileSubmit', runner);
+    if (mobSubmitBtn) mobSubmitBtn.onclick = handleEtsSubmit;
 
     $('#btnEtsExit', runner).onclick = async () => {
       const ok = await confirmDialog('Thoát đề hiện tại?', 'Bài làm dở sẽ bị hủy và không lưu vào lịch sử.', 'Thoát', true);

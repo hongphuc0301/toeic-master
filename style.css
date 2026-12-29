@@ -2637,17 +2637,66 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
 .ets-workspace {
   position: relative;
 }
+.ets-mobile-header {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 8px;
+  margin-bottom: 5px;
+  flex-wrap: nowrap;
+}
+.ets-mh-badge {
+  font-size: 0.72rem;
+  padding: 3px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ets-mh-timer {
+  border: none;
+  cursor: pointer;
+  font-size: 0.76rem !important;
+  padding: 4px 8px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: inherit;
+}
+.ets-mh-count {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+  margin-right: auto;
+}
+.ets-mh-action {
+  padding: 4px 10px !important;
+  font-size: 0.75rem !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ets-mh-more {
+  padding: 4px 8px !important;
+  font-size: 0.82rem !important;
+  flex-shrink: 0;
+}
+.ets-mh-more.is-open {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
 .ets-mobile-bar {
   display: none;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 6px 8px;
-  margin-bottom: 8px;
+  border-radius: 10px;
+  padding: 4px 6px;
+  margin-bottom: 6px;
 }
 .ets-mobile-seg {
   display: inline-flex;
@@ -2718,6 +2767,17 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
 @media (max-width: 1080px) {
   .ets-mobile-bar {
     display: flex;
+    flex-shrink: 0;
+  }
+  .ets-workspace {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 124px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: 500px;
+  }
+  .ets-workspace .ets-topbar-collapse,
+  .ets-workspace .ets-audio-collapse {
+    flex-shrink: 0;
   }
   .ets-workspace .ets-audio-collapse {
     display: none;
@@ -2728,22 +2788,23 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
   .ets-workspace .ets-split {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    height: calc(100dvh - 196px);
-    min-height: 440px;
+    gap: 6px;
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto !important;
   }
   .app-shell.focus-mode .topbar,
   .app-shell.focus-mode ~ .mobile-bottom-nav {
     display: none !important;
   }
   .app-shell.focus-mode .content {
-    padding: calc(6px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: calc(4px + env(safe-area-inset-top, 0px)) 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
   }
-  .app-shell.focus-mode .ets-workspace .ets-split {
-    height: calc(100dvh - 108px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  .app-shell.focus-mode .ets-workspace {
+    height: calc(100dvh - 10px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
   .app-shell.focus-mode .ets-smart-sheet-fab {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   }
   .ets-workspace[data-mobile-layout="split"] .ets-pdf-pane {
     flex: 2 1 0;
@@ -2775,17 +2836,27 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
     min-height: 0;
   }
   .ets-pdf-toolbar {
-    padding: 5px 8px;
-    gap: 5px;
+    padding: 4px 6px;
+    gap: 4px;
   }
 }
 
-/* Compact ETS PDF toolbar & OMR sheet on Phones (<= 640px) */
-@media (max-width: 640px) {
+/* Compact ETS header, PDF toolbar & OMR sheet on Phones (<= 768px) */
+@media (max-width: 768px) {
+  .ets-mobile-header {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .ets-workspace .ets-topbar-collapse {
+    display: none;
+  }
+  .ets-workspace.is-mobile-tools-open .ets-topbar-collapse {
+    display: block;
+  }
   .ets-workspace .exam-topbar {
     padding: 6px 8px;
     gap: 6px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .ets-workspace .exam-topbar .btn-sm {
     padding: 4px 7px;
@@ -2794,8 +2865,8 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
   .ets-workspace .ets-pdf-toolbar {
     flex-direction: column;
     align-items: stretch;
-    padding: 5px 6px;
-    gap: 4px;
+    padding: 4px 6px;
+    gap: 3px;
   }
   .ets-workspace .ets-part-jumps {
     flex-wrap: nowrap;
@@ -2807,8 +2878,8 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
   .ets-workspace .ets-part-jumps > strong { display: none; }
   .ets-workspace .ets-part-jump-btn {
     flex: 1 0 auto;
-    padding: 3px 6px;
-    font-size: 0.72rem;
+    padding: 2px 5px;
+    font-size: 0.71rem;
     text-align: center;
   }
   .ets-workspace .ets-pdf-controls {
@@ -2819,49 +2890,54 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
     align-items: center;
   }
   .ets-workspace .ets-pdf-controls::-webkit-scrollbar { display: none; }
+  .ets-workspace .pdf-tool-label { display: none; }
   .ets-workspace .pdf-ink-group {
     flex-shrink: 0;
     margin-right: 2px;
     gap: 2px;
   }
   .ets-workspace .pdf-tool-btn {
-    padding: 3px 6px !important;
-    font-size: 0.7rem !important;
+    padding: 2px 6px !important;
+    font-size: 0.76rem !important;
     white-space: nowrap;
   }
   .ets-workspace .js-pdf-page-inp {
-    width: 44px !important;
+    width: 42px !important;
     padding: 2px 4px !important;
-    font-size: 0.78rem !important;
+    font-size: 0.76rem !important;
+    height: 26px;
     flex-shrink: 0;
   }
   .ets-workspace .js-pdf-go,
   .ets-workspace .js-pdf-zin,
-  .ets-workspace .js-pdf-zout,
-  .ets-workspace .js-pdf-engine,
-  .ets-workspace .js-pdf-open {
-    padding: 3px 6px !important;
+  .ets-workspace .js-pdf-zout {
+    padding: 2px 6px !important;
     font-size: 0.72rem !important;
+    height: 26px;
     flex-shrink: 0;
     white-space: nowrap;
   }
+  .ets-workspace .js-pdf-engine,
+  .ets-workspace .js-pdf-open {
+    display: none;
+  }
   .ets-workspace .ets-tab-btn {
-    padding: 8px 6px;
-    font-size: 0.8rem;
+    padding: 7px 6px;
+    font-size: 0.78rem;
   }
   .ets-workspace .ets-tab-jump-btn {
-    padding: 6px 8px;
-    font-size: 0.74rem;
+    padding: 5px 8px;
+    font-size: 0.72rem;
   }
   .ets-workspace .ets-sheet-scroll {
-    padding: 6px;
+    padding: 5px;
   }
   .ets-workspace .omr-sheet-paper {
-    padding: 6px;
+    padding: 5px;
   }
   .ets-workspace .pdfjs-container {
-    padding: 6px;
-    gap: 8px;
+    padding: 5px;
+    gap: 6px;
   }
 }
 
