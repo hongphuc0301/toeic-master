@@ -1,12 +1,12 @@
 /* TOEIC Master — Service Worker (PWA & Offline Support) */
-const SHELL_CACHE = 'toeic-master-shell-v25';
+const SHELL_CACHE = 'toeic-master-shell-v26';
 const PDF_CACHE = 'toeic-master-pdfs-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './style.css?v=23',
-  './app.js?v=19',
+  './style.css?v=24',
+  './app.js?v=20',
   './manifest.json',
   './icon.svg',
   './icon-180.png',

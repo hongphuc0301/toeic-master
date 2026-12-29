@@ -2803,12 +2803,17 @@
     };
 
     const getTargetPageDims = (box) => {
-      const boxW = box ? box.clientWidth : 340;
-      const pad = window.innerWidth <= 768 ? 12 : 24;
-      const availWidth = Math.max(220, boxW - pad);
+      const paneW = container ? container.clientWidth : 0;
+      const boxW = box ? box.clientWidth : 0;
+      const winW = typeof window !== 'undefined' ? window.innerWidth : 390;
+      // Never allow measured base width to exceed the viewport width (prevents flex expansion feedback loops)
+      const measuredW = Math.min(paneW || boxW || winW, boxW || paneW || winW, winW);
+      const pad = winW <= 768 ? 14 : 24;
+      const availWidth = Math.max(220, measuredW - pad);
       const fitScale = (availWidth / Math.max(basePageW, 1)) * zoomScale;
       return {
         fitScale,
+        measuredW,
         width: Math.max(160, Math.floor(basePageW * fitScale)),
         height: Math.max(200, Math.floor(basePageH * fitScale))
       };
@@ -2929,8 +2934,8 @@
       const ratioY = (box.scrollTop + box.clientHeight / 2) / prevScrollH;
       const ratioX = (box.scrollLeft + box.clientWidth / 2) / prevScrollW;
 
-      const { width: estW, height: estH } = getTargetPageDims(box);
-      lastBuiltWidth = box.clientWidth || lastBuiltWidth;
+      const { width: estW, height: estH, measuredW } = getTargetPageDims(box);
+      lastBuiltWidth = measuredW || lastBuiltWidth;
 
       isAdjustingZoom = true;
       for (let i = 0; i < wraps.length; i++) {
@@ -2984,8 +2989,8 @@
       basePageW = Math.max(1, baseVp.width);
       basePageH = Math.max(1, baseVp.height);
       const ratio = basePageH / basePageW;
-      lastBuiltWidth = box.clientWidth || 340;
-      const { width: estW, height: estH } = getTargetPageDims(box);
+      const { width: estW, height: estH, measuredW } = getTargetPageDims(box);
+      lastBuiltWidth = measuredW || 340;
       const vbHeight = Math.max(200, Math.round(1000 * ratio));
 
       observer = new IntersectionObserver((entries) => {
@@ -3167,19 +3172,18 @@
     }
 
     if (engine === 'pdfjs') {
-      const box = $('.js-pdfjs-box', container);
-      if (box && typeof ResizeObserver !== 'undefined') {
+      if (typeof ResizeObserver !== 'undefined') {
         resizeObserver = new ResizeObserver(() => {
-          if (destroyed || !pdfDoc) return;
-          const w = box.clientWidth;
+          if (destroyed || !pdfDoc || isAdjustingZoom) return;
+          const w = Math.min(container.clientWidth || 0, window.innerWidth || 9999);
           if (w > 120 && Math.abs(w - lastBuiltWidth) >= 40) {
             if (resizeTimer) clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
-              if (!destroyed && pdfDoc) applySmoothZoom();
-            }, 220);
+              if (!destroyed && pdfDoc && !isAdjustingZoom) applySmoothZoom();
+            }, 240);
           }
         });
-        resizeObserver.observe(box);
+        resizeObserver.observe(container);
       }
 
       try {
