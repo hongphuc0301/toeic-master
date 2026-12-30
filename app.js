@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = 'toeic_master_state_v1';
   const PDF_INK_STORAGE_KEY = 'toeic_master_pdf_ink_v1';
+  const NAV_SESSION_KEY = 'toeic_master_nav_v1';
   const SUPABASE_URL = 'https://mzykxsqrkypvoomasrjs.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_GvFDUCKsoHBIjL9nQZQKcQ_PNwlrlY2';
   const LETTERS = ['A', 'B', 'C', 'D'];
@@ -62,8 +63,19 @@
   let selectedGramId = null;
   let activeView = 'dashboard';
   let gramQuizState = {};
-  let boosterData = { paraphrases: [], minimalPairs: [], indirectPart2: [], dictations: [], collocations: [] };
+  let boosterData = { paraphrases: [], minimalPairs: [], indirectPart2: [], dictations: [], collocations: [], wordFamilies: [] };
   let boosterTab = 'paraphrase';
+  let wfOrder = [];
+  let wfPos = 0;
+  let wfPicked = null;
+  let wfOptions = [];
+  let wfCombo = 0;
+  let wfTimerEnabled = true;
+  let wfTimeLeft = 12;
+  let wfTimerHandle = null;
+  let fcAutoplayActive = false;
+  let fcAutoplayTimer = null;
+  let fcAutoplayRunId = 0;
   let ppSearchText = '';
   let ppMatchState = null;
   let mpQuiz = null;
@@ -408,9 +420,118 @@
     utter.lang = accentCode;
     if (voice) utter.voice = voice;
     utter.rate = Number(opts.rate || state.speechRate) || 1.0;
+    if (typeof opts.onEnd === 'function') {
+      let fired = false;
+      const done = () => { if (!fired) { fired = true; clearTimeout(fallback); opts.onEnd(meta); } };
+      const estMs = Math.max(2200, Math.min(18000, Math.round((clean.length * 85) / (utter.rate || 1)) + 1800));
+      const fallback = setTimeout(done, estMs);
+      utter.onend = done;
+      utter.onerror = done;
+    }
     syncAccentUI(meta);
     window.speechSynthesis.speak(utter);
     return meta;
+  }
+
+  // --- Flashcards Hands-free Audio Loop (Autoplay) ---
+  function stopFlashcardAutoplay(silent = false) {
+    const wasRunning = fcAutoplayActive;
+    fcAutoplayActive = false;
+    fcAutoplayRunId += 1;
+    if (fcAutoplayTimer) { clearTimeout(fcAutoplayTimer); fcAutoplayTimer = null; }
+    if (wasRunning) stopAudio();
+    const btn = $('#btnFcAutoplay');
+    if (btn) {
+      btn.textContent = '🎧 Nghe thụ động (Autoplay)';
+      btn.classList.remove('btn-danger-soft');
+      btn.classList.add('btn-primary-soft');
+    }
+    const st = $('#fcAutoplayStatus');
+    if (st) { st.textContent = ''; st.classList.add('hidden'); }
+    if (wasRunning && !silent) showToast('Đã dừng chế độ nghe thụ động Flashcards.');
+  }
+
+  function runFlashcardAutoplayStep(runId) {
+    if (!fcAutoplayActive || runId !== fcAutoplayRunId) return;
+    if (!fcFiltered.length) {
+      stopFlashcardAutoplay(true);
+      showToast('Không có thẻ từ vựng nào khớp bộ lọc để phát.', 'warning');
+      return;
+    }
+    if (fcIndex >= fcFiltered.length) fcIndex = 0;
+    const w = fcFiltered[fcIndex];
+    fcFlipped = false;
+    renderFlashcard();
+
+    const st = $('#fcAutoplayStatus');
+    const readExample = Boolean($('#chkFcAutoExample')?.checked);
+    const autoFlip = Boolean($('#chkFcAutoFlip')?.checked);
+    const gapMs = Number($('#selFcAutoGap')?.value) || 2500;
+
+    const scheduleNextCard = () => {
+      if (!fcAutoplayActive || runId !== fcAutoplayRunId) return;
+      fcAutoplayTimer = setTimeout(() => {
+        if (!fcAutoplayActive || runId !== fcAutoplayRunId) return;
+        fcIndex = (fcIndex + 1) % fcFiltered.length;
+        runFlashcardAutoplayStep(runId);
+      }, gapMs);
+    };
+
+    const afterWordSpoken = (meta) => {
+      if (!fcAutoplayActive || runId !== fcAutoplayRunId) return;
+      fcAutoplayTimer = setTimeout(() => {
+        if (!fcAutoplayActive || runId !== fcAutoplayRunId) return;
+        if (autoFlip) {
+          fcFlipped = true;
+          renderFlashcard();
+        }
+        if (readExample && w.example) {
+          if (st) {
+            st.textContent = `🔊 Ví dụ (${fcIndex + 1}/${fcFiltered.length}) ${meta ? '· ' + meta.flag + ' ' + meta.short : ''}`;
+            st.classList.remove('hidden');
+          }
+          stopAudio();
+          speakText(w.example, {
+            accent: meta ? meta.code : undefined,
+            onEnd: () => scheduleNextCard()
+          });
+        } else {
+          scheduleNextCard();
+        }
+      }, 950);
+    };
+
+    stopAudio();
+    const spokenMeta = speakText(w.word, { onEnd: afterWordSpoken });
+    if (st) {
+      st.textContent = `🔊 Thẻ ${fcIndex + 1}/${fcFiltered.length}: "${w.word}"${spokenMeta ? ` · ${spokenMeta.flag} ${spokenMeta.short}` : ''}`;
+      st.classList.remove('hidden');
+    }
+  }
+
+  function toggleFlashcardAutoplay() {
+    if (fcAutoplayActive) {
+      stopFlashcardAutoplay();
+      return;
+    }
+    if (!fcFiltered.length) {
+      showToast('Không có từ vựng nào trong bộ lọc hiện tại.', 'warning');
+      return;
+    }
+    if (!('speechSynthesis' in window)) {
+      showToast('Trình duyệt không hỗ trợ đọc tự động (Web Speech API).', 'warning');
+      return;
+    }
+    fcAutoplayActive = true;
+    fcAutoplayRunId += 1;
+    const btn = $('#btnFcAutoplay');
+    if (btn) {
+      btn.textContent = '⏹ Dừng nghe thụ động';
+      btn.classList.remove('btn-primary-soft');
+      btn.classList.add('btn-danger-soft');
+    }
+    showToast('🎧 Bắt đầu nghe thụ động Flashcards!', 'success');
+    runFlashcardAutoplayStep(fcAutoplayRunId);
   }
 
   // --- Data Loading ---
@@ -502,7 +623,31 @@
     return Boolean(shell && shell.classList.contains('focus-mode'));
   }
 
-  // --- Navigation ---
+  // --- Navigation & Session Persistence ---
+  let pendingCloudView = null;
+
+  function saveNavSession(viewId = activeView) {
+    try {
+      sessionStorage.setItem(NAV_SESSION_KEY, JSON.stringify({
+        view: viewId,
+        boosterTab,
+        etsMenuMode,
+        etsFocusedPart
+      }));
+    } catch {}
+  }
+
+  function loadNavSession() {
+    try {
+      const raw = sessionStorage.getItem(NAV_SESSION_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
   function getViewFromHash() {
     const raw = location.hash.slice(1);
     const viewId = raw.startsWith('/') ? raw.slice(1) : raw;
@@ -516,14 +661,17 @@
     if (location.hash !== hash) location.hash = `/${viewId}`;
   }
 
-  function switchView(viewId) {
+  function switchView(viewId, opts = {}) {
     if (!VIEW_META[viewId]) return false;
     if (viewId === 'ets2022' && !isCloudApproved()) {
+      if (opts.silentGate) return false;
       showToast('🔒 Vui lòng đăng nhập tài khoản đã được Admin duyệt để mở bộ 10 đề ETS 2022.', 'warning');
       const m = $('#cloudSyncModal');
       if (m) { renderCloudModalState(); m.classList.remove('hidden'); }
       return false;
     }
+    if (viewId !== 'flashcards') stopFlashcardAutoplay(true);
+    if (viewId !== 'booster') clearWfTimer();
     if (viewId !== 'ets2022') {
       setFocusMode(false);
       activeEtsReviewId = null;
@@ -546,6 +694,7 @@
     if (viewId === 'results') { renderResultsView(); }
     if (viewId === 'settings') { renderSettingsStatus(); }
     activeView = viewId;
+    saveNavSession(viewId);
     return true;
   }
 
@@ -2053,10 +2202,62 @@
 
   function ensureBoosterStats() {
     if (!state.boosterStats) {
-      state.boosterStats = { paraphraseRounds: 0, minimalCorrect: 0, dictationDone: [], collocationCorrect: 0 };
+      state.boosterStats = { paraphraseRounds: 0, minimalCorrect: 0, dictationDone: [], collocationCorrect: 0, wordFamilyCorrect: 0, wordFamilyBestCombo: 0 };
     }
     if (!Array.isArray(state.boosterStats.dictationDone)) state.boosterStats.dictationDone = [];
+    if (typeof state.boosterStats.wordFamilyCorrect !== 'number') state.boosterStats.wordFamilyCorrect = 0;
+    if (typeof state.boosterStats.wordFamilyBestCombo !== 'number') state.boosterStats.wordFamilyBestCombo = 0;
     return state.boosterStats;
+  }
+
+  function clearWfTimer() {
+    if (wfTimerHandle) { clearInterval(wfTimerHandle); wfTimerHandle = null; }
+  }
+
+  function initWordFamilyQuestion(advance = false) {
+    clearWfTimer();
+    const list = boosterData.wordFamilies || [];
+    if (!list.length) return;
+    if (!wfOrder.length || wfOrder.length !== list.length) {
+      wfOrder = shuffleArr(list.map((_, idx) => idx));
+      wfPos = 0;
+    } else if (advance) {
+      wfPos += 1;
+      if (wfPos >= wfOrder.length) {
+        wfOrder = shuffleArr(list.map((_, idx) => idx));
+        wfPos = 0;
+      }
+    }
+    wfPicked = null;
+    wfTimeLeft = 12;
+    const cur = list[wfOrder[wfPos]];
+    wfOptions = shuffleArr([...(cur.options || [])]);
+  }
+
+  function startWfTimer(container) {
+    clearWfTimer();
+    if (!wfTimerEnabled || wfPicked !== null) return;
+    wfTimerHandle = setInterval(() => {
+      if (activeView !== 'booster' || boosterTab !== 'wordfamily' || wfPicked !== null) {
+        clearWfTimer();
+        return;
+      }
+      wfTimeLeft = Math.max(0, +(wfTimeLeft - 0.2).toFixed(1));
+      const bar = $('#wfTimerFill', container);
+      const lbl = $('#wfTimerLabel', container);
+      if (bar) {
+        bar.style.width = `${Math.round((wfTimeLeft / 12) * 100)}%`;
+        bar.classList.toggle('is-warn', wfTimeLeft <= 5 && wfTimeLeft > 2.5);
+        bar.classList.toggle('is-danger', wfTimeLeft <= 2.5);
+      }
+      if (lbl) lbl.textContent = `${Math.ceil(wfTimeLeft)}s`;
+      if (wfTimeLeft <= 0) {
+        clearWfTimer();
+        wfPicked = '__TIMEOUT__';
+        wfCombo = 0;
+        renderBoosterView();
+      }
+    }, 200);
   }
 
   function initParaphraseMatch() {
@@ -2090,6 +2291,7 @@
   function renderBoosterView() {
     const container = $('#boosterContent');
     if (!container) return;
+    clearWfTimer();
     $$('[data-booster-tab]').forEach((b) => {
       b.classList.toggle('btn-primary', b.dataset.boosterTab === boosterTab);
       b.classList.toggle('btn-secondary', b.dataset.boosterTab !== boosterTab);
@@ -2099,6 +2301,7 @@
     else if (boosterTab === 'traps') renderBoosterTraps(container);
     else if (boosterTab === 'dictation') renderBoosterDictation(container);
     else if (boosterTab === 'collocations') renderBoosterCollocations(container);
+    else if (boosterTab === 'wordfamily') renderBoosterWordFamily(container);
   }
 
   function renderBoosterParaphrase(container) {
@@ -2519,6 +2722,132 @@
         renderBoosterView();
       };
     });
+  }
+
+  function renderBoosterWordFamily(container) {
+    const stats = ensureBoosterStats();
+    const list = boosterData.wordFamilies || [];
+    if (!list.length) {
+      container.innerHTML = '<div class="card">Chưa có dữ liệu Word Family Sprint.</div>';
+      return;
+    }
+    if (!wfOrder.length || !wfOptions.length) initWordFamilyQuestion(false);
+    const cur = list[wfOrder[wfPos]];
+    const answered = wfPicked !== null;
+    const isCorrect = wfPicked === cur.answer;
+    const isTimeout = wfPicked === '__TIMEOUT__';
+    const filledSentence = cur.sentence.replace('______', cur.answer);
+
+    container.innerHTML = `
+      <div class="card wf-sprint-card">
+        <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3>⚡ Word Family Sprint — Phản xạ Từ loại Part 5</h3>
+            <span class="small muted">Câu ${wfPos + 1}/${list.length} · Chuỗi đúng: <strong class="text-warning">🔥 ${wfCombo}</strong> · Kỷ lục: <strong>${stats.wordFamilyBestCombo}</strong> · Tổng đúng: <strong class="text-success">${stats.wordFamilyCorrect}</strong></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${wfTimerEnabled ? 'btn-primary' : 'btn-secondary'}" id="btnWfToggleTimer" title="Bật / Tắt đếm ngược 12 giây mỗi câu">⏱ 12s: ${wfTimerEnabled ? 'BẬT' : 'TẮT'}</button>
+            <button type="button" class="btn btn-sm btn-primary-soft" id="btnWfNext">Câu tiếp →</button>
+          </div>
+        </div>
+
+        ${wfTimerEnabled ? `
+          <div class="wf-timer-row">
+            <div class="wf-timer-track"><div class="wf-timer-fill${wfTimeLeft <= 2.5 ? ' is-danger' : wfTimeLeft <= 5 ? ' is-warn' : ''}" id="wfTimerFill" style="width:${Math.round((wfTimeLeft / 12) * 100)}%"></div></div>
+            <span class="wf-timer-label" id="wfTimerLabel">${Math.ceil(wfTimeLeft)}s</span>
+          </div>` : ''}
+
+        <div class="wf-sentence-box">
+          <div class="wf-sentence-text">${esc(cur.sentence).replace('______', `<span class="wf-blank${answered ? (isCorrect ? ' is-ok' : ' is-bad') : ''}">${answered ? esc(cur.answer) : '______'}</span>`)}</div>
+          <div class="small muted" style="margin-top:6px;">Gốc từ: <strong>${esc(cur.root)}</strong>${answered ? ` · Cần từ loại: <span class="badge">${esc(cur.pos)}</span>` : ''}</div>
+        </div>
+
+        <div class="wf-options-grid">
+          ${wfOptions.map((opt, idx) => {
+            let cls = 'wf-opt-btn';
+            if (answered) {
+              if (opt === cur.answer) cls += ' is-correct';
+              else if (opt === wfPicked) cls += ' is-wrong';
+            }
+            return `<button type="button" class="${cls}" data-wf-pick="${esc(opt)}" ${answered ? 'disabled' : ''}>
+              <span class="wf-opt-letter">${LETTERS[idx]}</span>
+              <span>${esc(opt)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        ${answered ? `
+          <div class="explain-box" style="margin-top:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong class="${isCorrect ? 'text-success' : 'text-danger'}">
+                ${isCorrect ? `✓ Chính xác! (+1 · Chuỗi 🔥 ${wfCombo})` : isTimeout ? `⏰ Hết 12 giây! Đáp án đúng: "${cur.answer}" (${cur.pos})` : `✕ Chưa đúng — Đáp án là "${cur.answer}" (${cur.pos})`}
+              </strong>
+              <button type="button" class="btn btn-sm btn-secondary" id="btnWfSpeak">🔊 Nghe câu hoàn chỉnh</button>
+            </div>
+            <div class="small" style="margin-top:6px;">💡 <strong>Mẹo vị trí:</strong> ${esc(cur.tip)}</div>
+            <div class="small muted" style="margin-top:4px;">🇻🇳 ${esc(cur.vi)}</div>
+          </div>` : ''}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>📌 Bảng tra nhanh Hậu tố Từ loại ăn điểm Part 5</h3>
+          <span class="small muted">Nhìn đuôi chọn đáp án trong 5 giây</span>
+        </div>
+        <div class="wf-cheat-grid">
+          <div class="wf-cheat-item">
+            <strong>Danh từ (Noun)</strong>
+            <div class="small muted"><code>-tion / -sion</code> · <code>-ment</code> · <code>-ance / -ence</code> · <code>-ity</code> · <code>-al</code> (approval, renewal) · <code>-er / -or / -ist</code></div>
+            <div class="small">Đứng sau mạo từ (<em>a/an/the</em>), tính từ sở hữu (<em>our, its</em>), giới từ, hoặc làm chủ ngữ.</div>
+          </div>
+          <div class="wf-cheat-item">
+            <strong>Tính từ (Adjective)</strong>
+            <div class="small muted"><code>-ive</code> · <code>-al</code> · <code>-able / -ible</code> · <code>-ous</code> · <code>-ful</code> · <code>-ic</code> · <code>-ed / -ing</code></div>
+            <div class="small">Đứng trước Danh từ, sau <em>be / become / prove / seem</em>, hoặc sau <em>very / highly / fully</em>.</div>
+          </div>
+          <div class="wf-cheat-item">
+            <strong>Trạng từ (Adverb)</strong>
+            <div class="small muted"><code>-ly</code> (effectively, promptly, substantially, consistently)</div>
+            <div class="small">Bổ nghĩa Động từ, Tính từ, hoặc đứng giữa trợ động từ và V3 (<em>has consistently earned</em>).</div>
+          </div>
+          <div class="wf-cheat-item">
+            <strong>Động từ (Verb)</strong>
+            <div class="small muted"><code>-ize / -ise</code> · <code>-ify</code> · <code>-ate</code> · <code>-en</code></div>
+            <div class="small">Đứng sau chủ ngữ, sau <em>to</em> (nguyên thể), hoặc sau động từ khuyết thiếu (<em>must, will, can</em>).</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    $('#btnWfNext', container).onclick = () => { initWordFamilyQuestion(true); renderBoosterView(); };
+    $('#btnWfToggleTimer', container).onclick = () => {
+      wfTimerEnabled = !wfTimerEnabled;
+      wfTimeLeft = 12;
+      renderBoosterView();
+    };
+    const speakBtn = $('#btnWfSpeak', container);
+    if (speakBtn) speakBtn.onclick = () => playAudio('', filledSentence);
+
+    $$('[data-wf-pick]', container).forEach((btn) => {
+      btn.onclick = () => {
+        if (wfPicked !== null) return;
+        clearWfTimer();
+        wfPicked = btn.dataset.wfPick;
+        if (wfPicked === cur.answer) {
+          wfCombo += 1;
+          stats.wordFamilyCorrect += 1;
+          if (wfCombo > stats.wordFamilyBestCombo) stats.wordFamilyBestCombo = wfCombo;
+          logDaily('booster', 1);
+          saveState();
+          touchStreak();
+        } else {
+          wfCombo = 0;
+        }
+        renderBoosterView();
+      };
+    });
+
+    if (wfTimerEnabled && !answered) startWfTimer(container);
   }
 
   // --- ETS 2022 (10 Đề PDF tách riêng + Phiếu trả lời 200 câu) ---
@@ -3219,11 +3548,38 @@
       $$('canvas', container).forEach((c) => { c.width = 0; c.height = 0; });
     };
 
+    const captureCurrentPageImage = () => {
+      const box = $('.js-pdfjs-box', container);
+      if (!box) return null;
+      const curCanvas = box.querySelector(`.pdfjs-page-wrap[data-page="${currentPage}"] .pdfjs-canvas-host canvas`)
+        || box.querySelector('.pdfjs-canvas-host canvas');
+      if (!curCanvas || !curCanvas.width || !curCanvas.height) return null;
+      try {
+        const maxW = 1280;
+        const scale = curCanvas.width > maxW ? (maxW / curCanvas.width) : 1;
+        const out = document.createElement('canvas');
+        out.width = Math.max(1, Math.round(curCanvas.width * scale));
+        out.height = Math.max(1, Math.round(curCanvas.height * scale));
+        const ctx = out.getContext('2d', { alpha: false });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(curCanvas, 0, 0, out.width, out.height);
+        const dataUrl = out.toDataURL('image/jpeg', 0.82);
+        const base64 = dataUrl.split(',')[1] || '';
+        out.width = 0; out.height = 0;
+        if (!base64) return null;
+        return { base64, mimeType: 'image/jpeg', dataUrl, pageNum: currentPage };
+      } catch {
+        return null;
+      }
+    };
+
     return {
       jumpToPage,
       destroy,
       getPage: () => currentPage,
-      refit: () => { if (!destroyed && pdfDoc) applySmoothZoom(); }
+      refit: () => { if (!destroyed && pdfDoc) applySmoothZoom(); },
+      captureCurrentPageImage
     };
   }
 
@@ -3483,6 +3839,7 @@
               <div>
                 <strong>Câu ${q}</strong>
                 <button type="button" class="ets-part-jump-btn" style="margin-left:6px;" data-rev-jump-part="${part}" title="Mở trang PDF Part ${part}">Part ${part} ↗</button>
+                <button type="button" class="ets-part-jump-btn ets-ai-mini-btn" style="margin-left:4px;" data-ets-ai-open="${testNum}" data-ets-ai-q="${q}" data-ets-ai-user="${esc(userAns)}" title="Hỏi Trợ lý AI giải thích câu ${q}">🤖 AI</button>
                 <span class="badge ${status === 'correct' ? 'badge-mastered' : status === 'wrong' ? 'badge-danger' : 'badge-learning'}" style="margin-left:4px;">
                   ${!key ? 'Chưa có key' : status === 'correct' ? 'Đúng' : status === 'wrong' ? 'Sai' : 'Bỏ trống'}
                 </span>
@@ -3515,6 +3872,7 @@
               <span class="small text-warning">Trống: <strong>${record.summary.blank}</strong></span>
             </div>
             <div class="exam-meta">
+              <button type="button" class="btn btn-primary-soft btn-sm" data-ets-ai-open="${testNum}" title="Hỏi Trợ lý AI giải thích câu hỏi &amp; lưu từ vựng 1 chạm">🤖 Hỏi AI</button>
               <button type="button" class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${testNum}">+ Lưu từ</button>
               <button type="button" class="btn btn-secondary btn-sm" data-ets-focus="1">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
               ${(record.summary.wrong + record.summary.blank) > 0 ? `<button type="button" class="btn btn-danger-soft btn-sm" data-ets-retry-mistakes="${testNum}">🔁 Làm lại câu sai</button>` : ''}
@@ -3852,6 +4210,7 @@
     $$('[data-ets-focus-part]', wrap).forEach((btn) => {
       btn.onclick = () => {
         etsFocusedPart = Number(btn.dataset.etsFocusPart) || 1;
+        saveNavSession();
         renderEtsByPartView(partStatsMap, mistakesMap);
       };
     });
@@ -3911,6 +4270,7 @@
       b.classList.toggle('btn-secondary', !active);
       b.onclick = () => {
         etsMenuMode = b.dataset.etsMenuMode;
+        saveNavSession();
         renderEtsView();
       };
     });
@@ -4905,6 +5265,7 @@
             <div class="exam-meta">
               <span class="timer-pill ${timerCls}" id="etsTimer">${formatTime(s.remainingSec)}</span>
               <button class="btn ${s.timerRunning ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btnEtsTimerToggle">${s.timerRunning ? '⏸ Tạm dừng' : s.hasStartedTimer ? '▶ Tiếp tục' : '▶ Bắt đầu'}</button>
+              <button class="btn btn-primary-soft btn-sm" data-ets-ai-open="${s.testNum}" title="Hỏi Trợ lý AI giải thích câu hỏi ETS &amp; lưu Flashcard 1 chạm">🤖 Hỏi AI</button>
               <button class="btn btn-secondary btn-sm" data-quick-add-vocab="ETS 2022 Test ${s.testNum}" title="Lưu nhanh từ mới vào Flashcards">+ Lưu từ</button>
               <button class="btn btn-secondary btn-sm" data-ets-focus="1" title="Ẩn/hiện thanh menu (Alt+F)">${isFocusMode() ? '⤢ Hiện menu' : '⛶ Mở rộng'}</button>
               ${isTeacherOrAdmin() ? `<button class="btn ${etsTeacherReveal ? 'btn-primary' : 'btn-secondary'} btn-sm" id="btnEtsTeacherReveal" title="Chế độ Giáo viên: hiện/ẩn đáp án đúng trực tiếp trên phiếu OMR">${etsTeacherReveal ? '🙈 Ẩn đáp án GV' : '👁 Chữa bài (GV)'}</button>` : ''}
@@ -5371,6 +5732,16 @@
       const etsFocus = e.target.closest('[data-ets-focus]');
       if (etsFocus) { setFocusMode(!isFocusMode()); return; }
 
+      const aiOpen = e.target.closest('[data-ets-ai-open]');
+      if (aiOpen) {
+        openAiExplainModal({
+          testNum: Number(aiOpen.dataset.etsAiOpen) || 1,
+          questionNum: aiOpen.dataset.etsAiQ ? Number(aiOpen.dataset.etsAiQ) : null,
+          userAnswer: aiOpen.dataset.etsAiUser || ''
+        });
+        return;
+      }
+
       const quickAdd = e.target.closest('[data-quick-add-vocab]');
       if (quickAdd) { openAddVocabModal(quickAdd.dataset.quickAddVocab); return; }
 
@@ -5485,9 +5856,11 @@
     $('#fcCardWrap').onkeydown = (e) => {
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleFlip(); }
     };
-    $('#btnFcFlip').onclick = toggleFlip;
-    $('#btnFcPrev').onclick = () => { fcIndex -= 1; fcFlipped = false; renderFlashcard(); };
-    $('#btnFcNext').onclick = () => { fcIndex += 1; fcFlipped = false; renderFlashcard(); };
+    $('#btnFcFlip').onclick = () => { stopFlashcardAutoplay(true); toggleFlip(); };
+    $('#btnFcPrev').onclick = () => { stopFlashcardAutoplay(true); fcIndex -= 1; fcFlipped = false; renderFlashcard(); };
+    $('#btnFcNext').onclick = () => { stopFlashcardAutoplay(true); fcIndex += 1; fcFlipped = false; renderFlashcard(); };
+    const btnFcAutoplay = $('#btnFcAutoplay');
+    if (btnFcAutoplay) btnFcAutoplay.onclick = toggleFlashcardAutoplay;
 
     $('#btnFcFav').onclick = (e) => {
       e.stopPropagation();
@@ -5579,7 +5952,7 @@
     const btnFcTabDeck = $('#btnFcTabDeck');
     const btnFcTabQuiz = $('#btnFcTabQuiz');
     if (btnFcTabDeck) btnFcTabDeck.onclick = () => setFlashcardSubMode('deck');
-    if (btnFcTabQuiz) btnFcTabQuiz.onclick = () => setFlashcardSubMode('quiz');
+    if (btnFcTabQuiz) btnFcTabQuiz.onclick = () => { stopFlashcardAutoplay(true); setFlashcardSubMode('quiz'); };
     const btnStartQuiz = $('#btnStartVocabQuiz');
     if (btnStartQuiz) btnStartQuiz.onclick = startVocabQuiz;
     const btnQuickAddFc = $('#btnQuickAddVocabFc');
@@ -5612,6 +5985,7 @@
     $$('[data-booster-tab]').forEach((btn) => {
       btn.onclick = () => {
         boosterTab = btn.dataset.boosterTab;
+        saveNavSession();
         renderBoosterView();
       };
     });
@@ -5793,6 +6167,12 @@
     renderDailyPlan();
   }
 
+  // --- Admin Panel state (uses shared nihongo-hajime Edge Function: admin-users) ---
+  let cloudModalTab = 'sync'; // 'sync' | 'admin'
+  let adminUsersCache = [];
+  let adminFilter = 'pending';
+  let adminBusyId = null;
+
   function renderCloudModalState() {
     syncEtsMenuVisibility();
     const authBox = $('#cloudAuthBox');
@@ -5803,7 +6183,29 @@
     const syncBtn = $('#btnCloudSyncNow');
     const manualRow = $('#cloudManualRow');
     const badge = $('#cloudBadgeState');
+    const adminTabs = $('#cloudAdminTabs');
+    const syncPane = $('#cloudSyncPane');
+    const adminPane = $('#cloudAdminPane');
+    const modalBox = $('#cloudModalBox');
     if (!authBox || !accBox) return;
+
+    const isAdmin = Boolean(cloudUser && cloudProfile && cloudProfile.role === 'admin' && isCloudApproved());
+    if (adminTabs) adminTabs.classList.toggle('hidden', !isAdmin);
+    if (!isAdmin) {
+      cloudModalTab = 'sync';
+      if (syncPane) syncPane.classList.remove('hidden');
+      if (adminPane) adminPane.classList.add('hidden');
+      if (modalBox) modalBox.style.maxWidth = '480px';
+    } else {
+      $$('[data-cloud-tab]').forEach((b) => {
+        const active = b.dataset.cloudTab === cloudModalTab;
+        b.classList.toggle('btn-primary', active);
+        b.classList.toggle('btn-secondary', !active);
+      });
+      if (syncPane) syncPane.classList.toggle('hidden', cloudModalTab !== 'sync');
+      if (adminPane) adminPane.classList.toggle('hidden', cloudModalTab !== 'admin');
+      if (modalBox) modalBox.style.maxWidth = cloudModalTab === 'admin' ? '580px' : '480px';
+    }
 
     if (cloudUser) {
       authBox.classList.add('hidden');
@@ -5851,21 +6253,206 @@
     }
   }
 
+  async function invokeAdminUsers(body) {
+    if (!sbClient) throw new Error('Chưa kết nối Supabase.');
+    const { data, error } = await sbClient.functions.invoke('admin-users', { body });
+    if (error || !data || !data.ok) {
+      const msg = (data && data.error) || (error && error.message) || 'Thao tác quản trị thất bại.';
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  function showAdminFeedback(msg, type = 'success') {
+    const el = $('#cloudAdminFeedback');
+    if (!el) return;
+    if (!msg) { el.classList.add('hidden'); return; }
+    el.textContent = msg;
+    el.className = `small ${type === 'error' ? 'text-danger' : 'text-success'}`;
+    el.classList.remove('hidden');
+  }
+
+  function renderAdminUsersList() {
+    const listEl = $('#cloudAdminUserList');
+    const badgeEl = $('#cloudAdminPendingBadge');
+    if (!listEl) return;
+
+    const pendingCount = adminUsersCache.filter((u) => u.approvalStatus === 'pending').length;
+    if (badgeEl) {
+      badgeEl.textContent = String(pendingCount);
+      badgeEl.classList.toggle('hidden', pendingCount === 0);
+    }
+
+    $$('[data-admin-filter]').forEach((b) => {
+      const active = b.dataset.adminFilter === adminFilter;
+      b.classList.toggle('btn-primary', active);
+      b.classList.toggle('btn-secondary', !active);
+    });
+
+    const q = ($('#inpAdminSearch')?.value || '').trim().toLowerCase();
+    const filtered = adminUsersCache.filter((u) => {
+      if (adminFilter === 'pending' && u.approvalStatus !== 'pending') return false;
+      if (adminFilter === 'approved' && u.approvalStatus !== 'approved') return false;
+      if (q) {
+        const hay = `${u.displayName || ''} ${u.email || ''} ${u.username || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="small muted" style="text-align:center;padding:18px;">${adminFilter === 'pending' ? '✓ Hiện không có tài khoản nào đang chờ duyệt.' : 'Không tìm thấy tài khoản phù hợp.'}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((u) => {
+      const isSelf = cloudUser && u.id === cloudUser.id;
+      const busy = adminBusyId === u.id;
+      const roleLbl = u.role === 'admin' ? 'Admin' : u.role === 'teacher' ? 'Giáo viên' : 'Học viên';
+      const stBadge = u.approvalStatus === 'pending'
+        ? '<span class="badge badge-learning">Chờ duyệt</span>'
+        : u.approvalStatus === 'rejected'
+          ? '<span class="badge badge-danger">Đã từ chối</span>'
+          : u.isActive === false
+            ? '<span class="badge badge-danger">Đang khóa</span>'
+            : '<span class="badge badge-mastered">Đã duyệt</span>';
+
+      let actions = '';
+      if (u.approvalStatus === 'pending' || u.approvalStatus === 'rejected') {
+        actions = `
+          <button type="button" class="btn btn-primary btn-sm" data-admin-approve="${esc(u.id)}" data-admin-role="student" ${busy ? 'disabled' : ''}>✓ Duyệt HV</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-admin-approve="${esc(u.id)}" data-admin-role="teacher" ${busy ? 'disabled' : ''}>✓ Duyệt GV</button>
+          ${u.approvalStatus === 'pending' ? `<button type="button" class="btn btn-danger-soft btn-sm" data-admin-reject="${esc(u.id)}" ${busy ? 'disabled' : ''}>✕ Từ chối</button>` : ''}
+        `;
+      } else if (!isSelf) {
+        actions = `
+          <button type="button" class="btn ${u.isActive === false ? 'btn-primary' : 'btn-danger-soft'} btn-sm" data-admin-toggle="${esc(u.id)}" data-admin-next="${u.isActive === false ? '1' : '0'}" ${busy ? 'disabled' : ''}>
+            ${u.isActive === false ? '🔓 Mở khóa' : '🔒 Tạm khóa'}
+          </button>
+        `;
+      }
+
+      return `
+        <div class="cloud-admin-item">
+          <div class="cloud-admin-meta">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>${esc(u.displayName || u.username || u.email)}</strong>
+              <span class="badge">${roleLbl}</span>
+              ${stBadge}
+            </div>
+            <div class="small muted">${esc(u.email || u.username || '')}</div>
+          </div>
+          ${actions ? `<div class="cloud-admin-actions">${actions}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    $$('[data-admin-approve]', listEl).forEach((btn) => {
+      btn.onclick = async () => {
+        const uid = btn.dataset.adminApprove;
+        const role = btn.dataset.adminRole || 'student';
+        const target = adminUsersCache.find((x) => x.id === uid);
+        adminBusyId = uid;
+        renderAdminUsersList();
+        try {
+          await invokeAdminUsers({
+            action: 'approve_user',
+            userId: uid,
+            role,
+            allowedLevels: (target && Array.isArray(target.allowedLevels) && target.allowedLevels.length) ? target.allowedLevels : ['N5']
+          });
+          if (target) {
+            target.approvalStatus = 'approved';
+            target.role = role;
+            target.isActive = true;
+          }
+          showAdminFeedback(`✓ Đã duyệt ${target?.displayName || target?.email || 'tài khoản'} (${role === 'teacher' ? 'Giáo viên' : 'Học viên'})!`);
+          showToast('Đã duyệt tài khoản thành công!', 'success');
+        } catch (err) {
+          showAdminFeedback(err.message || 'Không duyệt được tài khoản.', 'error');
+        } finally {
+          adminBusyId = null;
+          renderAdminUsersList();
+        }
+      };
+    });
+
+    $$('[data-admin-reject]', listEl).forEach((btn) => {
+      btn.onclick = async () => {
+        const uid = btn.dataset.adminReject;
+        const target = adminUsersCache.find((x) => x.id === uid);
+        adminBusyId = uid;
+        renderAdminUsersList();
+        try {
+          await invokeAdminUsers({ action: 'reject_user', userId: uid });
+          if (target) target.approvalStatus = 'rejected';
+          showAdminFeedback(`Đã từ chối yêu cầu của ${target?.displayName || target?.email || 'tài khoản'}.`);
+        } catch (err) {
+          showAdminFeedback(err.message || 'Không từ chối được.', 'error');
+        } finally {
+          adminBusyId = null;
+          renderAdminUsersList();
+        }
+      };
+    });
+
+    $$('[data-admin-toggle]', listEl).forEach((btn) => {
+      btn.onclick = async () => {
+        const uid = btn.dataset.adminToggle;
+        const nextActive = btn.dataset.adminNext === '1';
+        const target = adminUsersCache.find((x) => x.id === uid);
+        adminBusyId = uid;
+        renderAdminUsersList();
+        try {
+          await invokeAdminUsers({ action: 'toggle_active', userId: uid, isActive: nextActive });
+          if (target) target.isActive = nextActive;
+          showAdminFeedback(nextActive ? `✓ Đã mở khóa ${target?.displayName || ''}.` : `🔒 Đã tạm khóa ${target?.displayName || ''}.`);
+        } catch (err) {
+          showAdminFeedback(err.message || 'Thao tác thất bại.', 'error');
+        } finally {
+          adminBusyId = null;
+          renderAdminUsersList();
+        }
+      };
+    });
+  }
+
+  async function loadAdminUsers(silent = false) {
+    if (!cloudUser || !cloudProfile || cloudProfile.role !== 'admin') return;
+    const listEl = $('#cloudAdminUserList');
+    if (listEl && !silent) {
+      listEl.innerHTML = '<div class="small muted" style="text-align:center;padding:18px;">Đang tải danh sách tài khoản...</div>';
+    }
+    try {
+      const res = await invokeAdminUsers({ action: 'list_users' });
+      adminUsersCache = Array.isArray(res.users) ? res.users : [];
+      if (!silent) showAdminFeedback('');
+      renderAdminUsersList();
+    } catch (err) {
+      if (!silent) {
+        showAdminFeedback(err.message || 'Không tải được danh sách quản trị.', 'error');
+        if (listEl) listEl.innerHTML = '<div class="small text-danger" style="text-align:center;padding:14px;">Lỗi tải danh sách tài khoản.</div>';
+      }
+    }
+  }
+
   function buildCloudPayload() {
     const {
       theme, speechRate, speechAccent, practiceTranscript, vocabProgress, customVocab,
       grammarMastered, boosterStats, dailyLog, goal, streak, history,
-      etsNotes, etsKeys, etsAudioSpeed, etsAudioBookmarks, etsPdfEngine, updatedAt
+      activeEts, etsNotes, etsKeys, etsAudioSpeed, etsAudioBookmarks, etsPdfEngine, updatedAt
     } = state;
     const scored = (history || []).filter((h) => h.totalScore !== null).map((h) => h.totalScore);
     const bestScore = scored.length ? Math.max(...scored) : 0;
     const masteredCount = Object.values(vocabProgress || {}).filter((p) => p && p.status === 'mastered').length;
+    const syncedActiveEts = activeEts ? { ...activeEts, timerRunning: false } : null;
     return {
       user_id: cloudUser.id,
       state_data: {
         theme, speechRate, speechAccent, practiceTranscript, vocabProgress, customVocab,
         grammarMastered, boosterStats, dailyLog, goal, streak, history,
-        etsNotes, etsKeys, etsAudioSpeed, etsAudioBookmarks, etsPdfEngine, updatedAt: updatedAt || Date.now()
+        activeEts: syncedActiveEts, etsNotes, etsKeys, etsAudioSpeed, etsAudioBookmarks, etsPdfEngine,
+        updatedAt: updatedAt || Date.now()
       },
       best_score: Math.min(990, Math.max(0, Number(bestScore) || 0)),
       streak_days: Math.max(0, Number(streak?.count) || 0),
@@ -5880,7 +6467,7 @@
     const hCount = (state.history || []).length;
     const gCount = (state.grammarMastered || []).length;
     const bmCount = Object.values(state.etsAudioBookmarks || {}).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
-    return vCount > 0 || hCount > 0 || gCount > 0 || (state.customVocab || []).length > 0 || bmCount > 0;
+    return vCount > 0 || hCount > 0 || gCount > 0 || (state.customVocab || []).length > 0 || bmCount > 0 || Boolean(state.activeEts);
   }
 
   function mergeCloudAndLocalState(localSt, cloudSt, localTs, cloudTs) {
@@ -5980,9 +6567,11 @@
       paraphraseRounds: Math.max(Number(lb.paraphraseRounds) || 0, Number(cb.paraphraseRounds) || 0),
       minimalCorrect: Math.max(Number(lb.minimalCorrect) || 0, Number(cb.minimalCorrect) || 0),
       collocationCorrect: Math.max(Number(lb.collocationCorrect) || 0, Number(cb.collocationCorrect) || 0),
+      wordFamilyCorrect: Math.max(Number(lb.wordFamilyCorrect) || 0, Number(cb.wordFamilyCorrect) || 0),
+      wordFamilyBestCombo: Math.max(Number(lb.wordFamilyBestCombo) || 0, Number(cb.wordFamilyBestCombo) || 0),
       dictationDone: mergedDictDone
     };
-    if (mergedDictDone.length > (cb.dictationDone || []).length || mergedBooster.paraphraseRounds > (Number(cb.paraphraseRounds) || 0) || mergedBooster.minimalCorrect > (Number(cb.minimalCorrect) || 0) || mergedBooster.collocationCorrect > (Number(cb.collocationCorrect) || 0)) {
+    if (mergedDictDone.length > (cb.dictationDone || []).length || mergedBooster.paraphraseRounds > (Number(cb.paraphraseRounds) || 0) || mergedBooster.minimalCorrect > (Number(cb.minimalCorrect) || 0) || mergedBooster.collocationCorrect > (Number(cb.collocationCorrect) || 0) || mergedBooster.wordFamilyCorrect > (Number(cb.wordFamilyCorrect) || 0) || mergedBooster.wordFamilyBestCombo > (Number(cb.wordFamilyBestCombo) || 0)) {
       summary.localHadExtra = true;
     }
 
@@ -6050,6 +6639,41 @@
       mergedBookmarks[tKey] = combined;
     }
 
+    // 10. In-progress ETS attempt (activeEts): merge answers/gradedParts if same Test, ignore if already submitted later
+    const lEts = localSt.activeEts || null;
+    const cEts = cloudSt.activeEts || null;
+    const wasTestSubmittedAfter = (etsObj) => {
+      if (!etsObj || !etsObj.testNum || !etsObj.startedAt) return false;
+      return mergedHistory.some((h) => h.mode === 'ets2022' && Number(h.etsTestNum) === Number(etsObj.testNum) && (Date.parse(h.submittedAt || '') || 0) > Number(etsObj.startedAt) && (h.questionIds || []).length >= getSessionQuestionNumbers(etsObj).length);
+    };
+    let mergedActiveEts = null;
+    if (lEts && cEts && Number(lEts.testNum) === Number(cEts.testNum)) {
+      const pEts = cloudNewer ? cEts : lEts;
+      const sEts = cloudNewer ? lEts : cEts;
+      const mergedAns = { ...(sEts.answers || {}), ...(pEts.answers || {}) };
+      const mergedGraded = { ...(sEts.gradedParts || {}), ...(pEts.gradedParts || {}) };
+      const mergedFlags = Array.from(new Set([...(sEts.flagged || []), ...(pEts.flagged || [])]));
+      const mergedParts = Array.from(new Set([...(sEts.selectedParts || []), ...(pEts.selectedParts || [])])).sort((a, b) => a - b);
+      mergedActiveEts = {
+        ...pEts,
+        selectedParts: mergedParts.length ? mergedParts : pEts.selectedParts,
+        answers: mergedAns,
+        gradedParts: mergedGraded,
+        flagged: mergedFlags,
+        timerRunning: false
+      };
+      if (Object.keys(mergedAns).length > Object.keys(cEts.answers || {}).length) summary.localHadExtra = true;
+      if (Object.keys(mergedAns).length > Object.keys(lEts.answers || {}).length) summary.cloudHadExtra = true;
+    } else if (lEts && !cEts) {
+      mergedActiveEts = wasTestSubmittedAfter(lEts) ? null : lEts;
+      if (mergedActiveEts) summary.localHadExtra = true;
+    } else if (cEts && !lEts) {
+      mergedActiveEts = wasTestSubmittedAfter(cEts) ? null : { ...cEts, timerRunning: false };
+      if (mergedActiveEts) summary.cloudHadExtra = true;
+    } else if (lEts && cEts) {
+      mergedActiveEts = cloudNewer ? { ...cEts, timerRunning: false } : lEts;
+    }
+
     const mergedTs = Math.max(localTs, cloudTs, Date.now());
     const merged = {
       theme: primary.theme ?? localSt.theme ?? 'light',
@@ -6066,6 +6690,7 @@
       dailyLog: mergedDaily,
       streak: mergedStreak,
       history: mergedHistory,
+      activeEts: mergedActiveEts,
       etsNotes: mergedNotes,
       etsKeys: mergedKeys,
       etsAudioBookmarks: mergedBookmarks,
@@ -6357,13 +6982,334 @@
       cloudUser = null;
       cloudProfile = null;
       cloudLastSyncedAt = null;
+      cloudModalTab = 'sync';
+      adminUsersCache = [];
       renderCloudModalState();
       showToast('Đã đăng xuất Cloud Sync (tiến độ cục bộ vẫn được giữ).', 'warning');
     };
 
+    // Cloud Modal Admin tab switcher & filters
+    $$('[data-cloud-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        cloudModalTab = btn.dataset.cloudTab;
+        renderCloudModalState();
+        if (cloudModalTab === 'admin') loadAdminUsers(false);
+      };
+    });
+    $$('[data-admin-filter]').forEach((btn) => {
+      btn.onclick = () => {
+        adminFilter = btn.dataset.adminFilter;
+        renderAdminUsersList();
+      };
+    });
+    const btnAdminRefresh = $('#btnAdminRefresh');
+    if (btnAdminRefresh) btnAdminRefresh.onclick = () => loadAdminUsers(false);
+    const inpAdminSearch = $('#inpAdminSearch');
+    if (inpAdminSearch) inpAdminSearch.oninput = () => renderAdminUsersList();
+
     window.addEventListener('online', () => { if (cloudUser) smartCloudSync(true); });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && cloudUser) smartCloudSync(true);
+    });
+    bindAiExplainEvents();
+  }
+
+  // --- AI Assistant Modal (ETS 2022 Explain via Supabase Edge Function + 1-click Flashcard Save) ---
+  let aiCaptureState = null; // { base64, mimeType, dataUrl, label }
+  let aiCurrentUserAns = '';
+  let aiLastVocabItems = [];
+
+  function syncAiKeySummary() {
+    const t = Number($('#selAiTestNum')?.value) || 1;
+    const q = Math.min(200, Math.max(1, Number($('#inpAiQuestionNum')?.value) || 1));
+    const kd = getEtsKeyData(t);
+    const k = (kd.answers && kd.answers[q]) || '';
+    const part = etsPartOf(q);
+    const el = $('#aiKeySummary');
+    if (el) {
+      el.innerHTML = `<span>Part ${part}</span> · Key: <strong class="text-success">${k || '—'}</strong>${aiCurrentUserAns ? ` · Chọn: <strong class="${aiCurrentUserAns === k ? 'text-success' : 'text-danger'}">${esc(aiCurrentUserAns)}</strong>` : ''}`;
+    }
+    const refreshBtn = $('#btnAiForceRefresh');
+    if (refreshBtn) refreshBtn.classList.toggle('hidden', !isTeacherOrAdmin());
+  }
+
+  function setAiCapturedImage(cap) {
+    aiCaptureState = cap || null;
+    const wrap = $('#aiImgPreviewWrap');
+    const img = $('#aiImgPreview');
+    const lbl = $('#aiImgLabel');
+    if (!wrap || !img) return;
+    if (aiCaptureState && aiCaptureState.dataUrl) {
+      img.src = aiCaptureState.dataUrl;
+      if (lbl) lbl.textContent = aiCaptureState.label || '📸 Đã đính kèm ảnh đề';
+      wrap.classList.remove('hidden');
+    } else {
+      img.removeAttribute('src');
+      wrap.classList.add('hidden');
+    }
+  }
+
+  function capturePdfForAi(silent = false) {
+    if (!activePdfViewer || typeof activePdfViewer.captureCurrentPageImage !== 'function') {
+      if (!silent) showToast('Không thấy trang PDF.js đang mở — hãy dán text hoặc Ctrl+V ảnh chụp màn hình.', 'warning');
+      return false;
+    }
+    const cap = activePdfViewer.captureCurrentPageImage();
+    if (!cap) {
+      if (!silent) showToast('Trang PDF đang tải, hãy đợi 1 giây rồi bấm Chụp lại.', 'warning');
+      return false;
+    }
+    setAiCapturedImage({
+      base64: cap.base64,
+      mimeType: cap.mimeType,
+      dataUrl: cap.dataUrl,
+      label: `📸 Đã chụp Trang ${cap.pageNum} từ PDF`
+    });
+    if (!silent) showToast(`Đã chụp Trang ${cap.pageNum} từ đề PDF!`, 'success');
+    return true;
+  }
+
+  function guessQuestionNumForCurrentPage(testNum) {
+    const pg = activePdfViewer && typeof activePdfViewer.getPage === 'function' ? activePdfViewer.getPage() : 1;
+    let activeP = 1;
+    for (let p = 1; p <= 7; p++) {
+      if (pg >= getEtsPartStartPage(testNum, p)) activeP = p;
+    }
+    return ETS_PART_RANGES[activeP - 1]?.start || 101;
+  }
+
+  function openAiExplainModal({ testNum = 1, questionNum = null, userAnswer = '' } = {}) {
+    if (!isCloudApproved()) {
+      showToast('🔒 Vui lòng đăng nhập tài khoản đã được Admin duyệt để dùng Trợ lý AI.', 'warning');
+      const m = $('#cloudSyncModal');
+      if (m) { renderCloudModalState(); m.classList.remove('hidden'); }
+      return;
+    }
+    const t = Math.min(10, Math.max(1, Number(testNum) || (state.activeEts ? state.activeEts.testNum : 1)));
+    let q = questionNum ? Number(questionNum) : null;
+    if (!q && state.activeEts && Number(state.activeEts.testNum) === t) {
+      q = getNextUnansweredEtsQuestion(state.activeEts) || guessQuestionNumForCurrentPage(t);
+    }
+    if (!q) q = guessQuestionNumForCurrentPage(t);
+
+    aiCurrentUserAns = userAnswer || (state.activeEts && Number(state.activeEts.testNum) === t && state.activeEts.answers[q]) || '';
+    if ($('#selAiTestNum')) $('#selAiTestNum').value = String(t);
+    if ($('#inpAiQuestionNum')) $('#inpAiQuestionNum').value = String(q);
+    if ($('#inpAiQuestionText')) $('#inpAiQuestionText').value = '';
+    if ($('#aiExplainError')) $('#aiExplainError').classList.add('hidden');
+    if ($('#aiExplainLoading')) $('#aiExplainLoading').classList.add('hidden');
+    if ($('#aiExplainResult')) { $('#aiExplainResult').classList.add('hidden'); $('#aiExplainResult').innerHTML = ''; }
+
+    syncAiKeySummary();
+    setAiCapturedImage(null);
+    capturePdfForAi(true);
+    $('#aiExplainModal').classList.remove('hidden');
+  }
+
+  function saveVocabFromAi(item, testNum) {
+    if (!item || !item.word) return false;
+    const word = String(item.word).trim();
+    const exists = vocabList.some((v) => v.word.toLowerCase() === word.toLowerCase());
+    if (exists) return false;
+    const entry = {
+      id: `ai_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      word,
+      ipa: String(item.ipa || '').trim() || `/${word}/`,
+      pos: String(item.pos || 'Noun').trim(),
+      meaning: String(item.meaning || '').trim(),
+      example: String(item.example || '').trim(),
+      exampleVi: String(item.exampleVi || '').trim(),
+      topic: `ETS 2022 Test ${testNum}`,
+      audioUrl: ''
+    };
+    if (!Array.isArray(state.customVocab)) state.customVocab = [];
+    state.customVocab.unshift(entry);
+    syncVocabList();
+    populateTopicFilters();
+    rebuildFlashcardDeck(false);
+    saveState();
+    return true;
+  }
+
+  function renderAiExplanationResult(payload, testNum, qNum) {
+    const resEl = $('#aiExplainResult');
+    if (!resEl) return;
+    const exp = payload.explanation || {};
+    const ans = String(exp.correctAnswer || getEtsKeyData(testNum).answers?.[qNum] || '').toUpperCase();
+    const wr = exp.wrongReasons && typeof exp.wrongReasons === 'object' ? exp.wrongReasons : {};
+    const vocabItems = Array.isArray(exp.vocab) ? exp.vocab : [];
+    aiLastVocabItems = vocabItems;
+
+    const wrongHtml = LETTERS
+      .filter((l) => l !== ans && wr[l] && String(wr[l]).trim())
+      .map((l) => {
+        const isUserPick = aiCurrentUserAns && aiCurrentUserAns === l;
+        return `<li${isUserPick ? ' class="ai-wrong-picked"' : ''}><strong>(${l})${isUserPick ? ' [Bạn chọn nhầm]' : ''}:</strong> ${esc(wr[l])}</li>`;
+      }).join('');
+
+    const vocabHtml = vocabItems.length ? `
+      <div class="ai-vocab-section">
+        <div class="ai-vocab-head">
+          <strong>📚 Từ vựng ăn điểm (${vocabItems.length} từ)</strong>
+          <button type="button" class="btn btn-primary-soft btn-sm" id="btnAiSaveAllVocab">+ Lưu tất cả vào Flashcards</button>
+        </div>
+        <div class="ai-vocab-list">
+          ${vocabItems.map((v, idx) => {
+            const already = vocabList.some((x) => x.word.toLowerCase() === String(v.word || '').trim().toLowerCase());
+            return `
+              <div class="ai-vocab-card">
+                <div class="ai-vocab-top">
+                  <div>
+                    <strong class="text-primary">${esc(v.word)}</strong>
+                    <span class="small muted">${esc(v.ipa || '')}</span>
+                    <span class="badge">${esc(v.pos || '')}</span>
+                  </div>
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    <button type="button" class="btn btn-ghost btn-sm" data-ai-speak="${idx}" title="Nghe phát âm (4 giọng TOEIC)">🔊</button>
+                    <button type="button" class="btn btn-sm ${already ? 'btn-secondary' : 'btn-primary'}" data-ai-save-vocab="${idx}" ${already ? 'disabled' : ''}>${already ? '✓ Đã có' : '+ Lưu Flashcard'}</button>
+                  </div>
+                </div>
+                <div class="small"><strong>${esc(v.meaning)}</strong></div>
+                ${v.example ? `<div class="small muted" style="margin-top:2px;"><em>${esc(v.example)}</em>${v.exampleVi ? ` — ${esc(v.exampleVi)}` : ''}</div>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+      </div>` : '';
+
+    resEl.innerHTML = `
+      <div class="ai-res-header">
+        <span class="badge ${payload.cached ? 'badge-mastered' : ''}">
+          ${payload.cached ? '⚡ Từ bộ nhớ chung (0đ · tức thì)' : `🤖 AI vừa phân tích (${esc(payload.model || 'Gemini')})`}
+        </span>
+        <span class="badge badge-mastered">Đáp án đúng: ${esc(ans || '—')}</span>
+      </div>
+      ${exp.questionSummary ? `<div class="ai-block"><div class="small muted"><strong>Câu ${qNum} — Test ${testNum}:</strong></div><div class="small">${esc(exp.questionSummary)}</div></div>` : ''}
+      ${exp.translationVi ? `<div class="ai-block"><strong>🇻🇳 Dịch nghĩa</strong><div class="small" style="white-space:pre-line;margin-top:4px;">${esc(exp.translationVi)}</div></div>` : ''}
+      ${exp.correctReason ? `<div class="ai-block is-correct"><strong>✅ Vì sao chọn (${esc(ans)})?</strong><div class="small" style="margin-top:4px;">${esc(exp.correctReason)}</div></div>` : ''}
+      ${wrongHtml ? `<div class="ai-block"><strong>❌ Loại trừ đáp án sai</strong><ul class="ai-wrong-list">${wrongHtml}</ul></div>` : ''}
+      ${exp.grammarTip ? `<div class="ai-block is-tip"><strong>💡 Mẹo ăn điểm &amp; Ngữ pháp / Paraphrase</strong><div class="small" style="margin-top:4px;">${esc(exp.grammarTip)}</div></div>` : ''}
+      ${vocabHtml}
+    `;
+    resEl.classList.remove('hidden');
+
+    $$('[data-ai-speak]', resEl).forEach((b) => {
+      b.onclick = () => {
+        const it = aiLastVocabItems[Number(b.dataset.aiSpeak)];
+        if (it) playAudio('', `${it.word}. ${it.example || ''}`);
+      };
+    });
+    $$('[data-ai-save-vocab]', resEl).forEach((b) => {
+      b.onclick = () => {
+        const it = aiLastVocabItems[Number(b.dataset.aiSaveVocab)];
+        if (it && saveVocabFromAi(it, testNum)) {
+          b.textContent = '✓ Đã lưu';
+          b.className = 'btn btn-sm btn-secondary';
+          b.disabled = true;
+          showToast(`Đã lưu "${it.word}" vào Flashcards (ETS 2022 Test ${testNum})!`, 'success');
+        }
+      };
+    });
+    const saveAllBtn = $('#btnAiSaveAllVocab', resEl);
+    if (saveAllBtn) {
+      saveAllBtn.onclick = () => {
+        let added = 0;
+        aiLastVocabItems.forEach((it) => { if (saveVocabFromAi(it, testNum)) added += 1; });
+        $$('[data-ai-save-vocab]', resEl).forEach((b) => {
+          b.textContent = '✓ Đã lưu';
+          b.className = 'btn btn-sm btn-secondary';
+          b.disabled = true;
+        });
+        saveAllBtn.disabled = true;
+        saveAllBtn.textContent = added > 0 ? `✓ Đã lưu +${added} từ` : '✓ Đã có sẵn tất cả';
+        showToast(added > 0 ? `Đã lưu +${added} từ vào Flashcards (ETS 2022 Test ${testNum})!` : 'Các từ này đã có sẵn trong Flashcards.', 'success');
+      };
+    }
+  }
+
+  async function requestAiExplanation(forceRefresh = false) {
+    if (!sbClient || !isCloudApproved()) {
+      showToast('Vui lòng đăng nhập tài khoản đã duyệt để gọi AI.', 'warning');
+      return;
+    }
+    const testNum = Number($('#selAiTestNum')?.value) || 1;
+    const questionNum = Math.min(200, Math.max(1, Number($('#inpAiQuestionNum')?.value) || 1));
+    const questionText = ($('#inpAiQuestionText')?.value || '').trim();
+    const answerKey = (getEtsKeyData(testNum).answers && getEtsKeyData(testNum).answers[questionNum]) || '';
+
+    const errEl = $('#aiExplainError');
+    const loadEl = $('#aiExplainLoading');
+    const resEl = $('#aiExplainResult');
+    const askBtn = $('#btnAiAsk');
+    if (errEl) errEl.classList.add('hidden');
+    if (resEl) resEl.classList.add('hidden');
+    if (loadEl) loadEl.classList.remove('hidden');
+    if (askBtn) askBtn.disabled = true;
+
+    try {
+      const { data, error } = await sbClient.functions.invoke('toeic-ai-explain', {
+        body: {
+          testNum,
+          questionNum,
+          answerKey,
+          userAnswer: aiCurrentUserAns,
+          questionText,
+          imageBase64: aiCaptureState ? aiCaptureState.base64 : '',
+          imageMimeType: aiCaptureState ? aiCaptureState.mimeType : 'image/jpeg',
+          forceRefresh: Boolean(forceRefresh)
+        }
+      });
+      if (error || !data || !data.ok) {
+        const msg = (data && data.error) || (error && error.message) || 'Không thể gọi Trợ lý AI.';
+        throw new Error(msg);
+      }
+      renderAiExplanationResult(data, testNum, questionNum);
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message || 'Lỗi kết nối Trợ lý AI.';
+        errEl.classList.remove('hidden');
+      }
+    } finally {
+      if (loadEl) loadEl.classList.add('hidden');
+      if (askBtn) askBtn.disabled = false;
+    }
+  }
+
+  function bindAiExplainEvents() {
+    const close = () => $('#aiExplainModal')?.classList.add('hidden');
+    const btnClose = $('#btnAiClose');
+    if (btnClose) btnClose.onclick = close;
+    const selT = $('#selAiTestNum');
+    const inpQ = $('#inpAiQuestionNum');
+    if (selT) selT.onchange = () => { aiCurrentUserAns = ''; syncAiKeySummary(); };
+    if (inpQ) inpQ.oninput = () => { aiCurrentUserAns = ''; syncAiKeySummary(); };
+    const btnCap = $('#btnAiCapturePdf');
+    if (btnCap) btnCap.onclick = () => capturePdfForAi(false);
+    const btnClearImg = $('#btnAiClearImg');
+    if (btnClearImg) btnClearImg.onclick = () => setAiCapturedImage(null);
+    const btnAsk = $('#btnAiAsk');
+    if (btnAsk) btnAsk.onclick = () => requestAiExplanation(false);
+    const btnRef = $('#btnAiForceRefresh');
+    if (btnRef) btnRef.onclick = () => requestAiExplanation(true);
+
+    // Support Ctrl+V pasting a screenshot directly into AI Explain Modal
+    document.addEventListener('paste', (e) => {
+      const modal = $('#aiExplainModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+      const imgItem = items.find((it) => it.type && it.type.startsWith('image/'));
+      if (!imgItem) return;
+      const file = imgItem.getAsFile();
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const base64 = dataUrl.split(',')[1] || '';
+        if (base64) {
+          setAiCapturedImage({ base64, mimeType: file.type || 'image/png', dataUrl, label: '📋 Ảnh vừa dán từ Clipboard' });
+          showToast('Đã dán ảnh câu hỏi vào Trợ lý AI!', 'success');
+        }
+      };
+      reader.readAsDataURL(file);
     });
   }
 
@@ -6380,7 +7326,16 @@
         cloudUser = data.session.user;
         await fetchCloudProfile();
         renderCloudModalState();
-        if (isCloudApproved()) await smartCloudSync(true);
+        if (isCloudApproved()) {
+          await smartCloudSync(true);
+          if (pendingCloudView === 'ets2022') {
+            pendingCloudView = null;
+            navigateTo('ets2022');
+          }
+          if (cloudProfile && cloudProfile.role === 'admin') {
+            loadAdminUsers(true);
+          }
+        }
       } else {
         renderCloudModalState();
       }
@@ -6388,6 +7343,10 @@
         cloudUser = session ? session.user : null;
         if (cloudUser) await fetchCloudProfile(); else cloudProfile = null;
         renderCloudModalState();
+        if (isCloudApproved() && pendingCloudView === 'ets2022') {
+          pendingCloudView = null;
+          navigateTo('ets2022');
+        }
       });
     } catch {
       setCloudUIStatus('idle', '☁ Sync');
@@ -6395,14 +7354,29 @@
   }
 
   // --- Boot ---
+  const savedNav = loadNavSession();
+  if (savedNav.boosterTab && ['paraphrase', 'traps', 'dictation', 'collocations', 'wordfamily'].includes(savedNav.boosterTab)) {
+    boosterTab = savedNav.boosterTab;
+  }
+  if (savedNav.etsMenuMode && ['tests', 'bypart'].includes(savedNav.etsMenuMode)) {
+    etsMenuMode = savedNav.etsMenuMode;
+  }
+  if (savedNav.etsFocusedPart >= 1 && savedNav.etsFocusedPart <= 7) {
+    etsFocusedPart = Number(savedNav.etsFocusedPart);
+  }
+
   applyTheme(state.theme);
   syncAccentUI();
   bindEvents();
-  const initialView = getViewFromHash() || 'dashboard';
-  if (switchView(initialView)) {
-    if (location.hash !== `#/${initialView}`) history.replaceState(null, '', `#/${initialView}`);
+  const requestedView = getViewFromHash() || savedNav.view || 'dashboard';
+  if (requestedView === 'ets2022' && !isCloudApproved()) {
+    // Wait for initCloudSync() to restore Supabase session before opening ETS 2022 on reload
+    pendingCloudView = 'ets2022';
+    switchView('dashboard', { silentGate: true });
+  } else if (switchView(requestedView, { silentGate: true })) {
+    if (location.hash !== `#/${requestedView}`) history.replaceState(null, '', `#/${requestedView}`);
   } else {
-    switchView('dashboard');
+    switchView('dashboard', { silentGate: true });
     history.replaceState(null, '', '#/dashboard');
   }
   window.addEventListener('hashchange', () => {

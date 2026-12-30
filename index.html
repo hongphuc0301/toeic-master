@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
-  <link rel="stylesheet" href="style.css?v=24" />
+  <link rel="stylesheet" href="style.css?v=26" />
 </head>
 <body>
   <div class="app-shell">
@@ -295,6 +295,22 @@
             <button class="btn btn-secondary" id="btnFcNext">Sau →</button>
           </div>
 
+          <div class="card fc-autoplay-bar" id="fcAutoplayBar">
+            <div class="fc-autoplay-top">
+              <button type="button" class="btn btn-primary-soft btn-sm" id="btnFcAutoplay">🎧 Nghe thụ động (Autoplay)</button>
+              <span class="small muted hidden" id="fcAutoplayStatus"></span>
+            </div>
+            <div class="fc-autoplay-opts">
+              <label class="fc-auto-chk"><input type="checkbox" id="chkFcAutoExample" checked /> Đọc cả ví dụ</label>
+              <label class="fc-auto-chk"><input type="checkbox" id="chkFcAutoFlip" checked /> Tự lật xem nghĩa</label>
+              <select id="selFcAutoGap" class="select select-sm" aria-label="Thời gian nghỉ giữa các thẻ" style="width:auto;">
+                <option value="1500">Nghỉ 1.5s</option>
+                <option value="2500" selected>Nghỉ 2.5s</option>
+                <option value="4000">Nghỉ 4.0s</option>
+              </select>
+            </div>
+          </div>
+
           <div class="srs-panel card">
             <div class="srs-label">Đánh giá mức độ ghi nhớ (Spaced Repetition):</div>
             <div class="srs-buttons">
@@ -411,6 +427,7 @@
             <button class="btn btn-secondary" data-booster-tab="traps">🎧 2. Bẫy Part 1–2</button>
             <button class="btn btn-secondary" data-booster-tab="dictation">✍️ 3. Nghe Chép (Dictation)</button>
             <button class="btn btn-secondary" data-booster-tab="collocations">🧩 4. Collocations</button>
+            <button class="btn btn-secondary" data-booster-tab="wordfamily">⚡ 5. Word Family (Part 5)</button>
           </div>
           <div id="boosterContent"></div>
         </section>
@@ -733,7 +750,7 @@
 
   <!-- Cloud Sync Modal (Supabase nihongo-hajime -> public.toeic_progress) -->
   <div class="modal-backdrop hidden" id="cloudSyncModal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
-    <div class="modal" style="max-width:450px;">
+    <div class="modal" id="cloudModalBox" style="max-width:480px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
         <h3 id="cloudModalTitle" style="margin:0;">☁ Đồng bộ tiến độ Cloud</h3>
         <button type="button" class="icon-btn" id="btnCloudClose" aria-label="Đóng" style="width:32px;height:32px;">✕</button>
@@ -761,24 +778,106 @@
 
       <!-- Signed In Status -->
       <div id="cloudAccountBox" class="hidden">
-        <div class="cloud-account-banner">
-          <div>
-            <div class="small muted">Đang đồng bộ tài khoản</div>
-            <strong id="cloudUserEmail">—</strong>
-          </div>
-          <span class="badge badge-mastered" id="cloudBadgeState">Đã kết nối</span>
+        <div class="cloud-admin-tabs hidden" id="cloudAdminTabs" role="tablist">
+          <button type="button" class="btn btn-sm btn-primary" data-cloud-tab="sync">☁ Đồng bộ của tôi</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-cloud-tab="admin">🛡️ Duyệt học viên <span class="badge badge-danger hidden" id="cloudAdminPendingBadge">0</span></button>
         </div>
-        <div id="cloudPendingNotice" class="info-callout card hidden" style="margin:10px 0;padding:12px;font-size:0.85rem;"></div>
-        <div class="small muted" id="cloudLastSyncText" style="margin:10px 0 14px;">Chưa đồng bộ lần nào trong phiên này.</div>
-        <div class="stack-actions">
-          <button type="button" class="btn btn-primary" id="btnCloudSyncNow">🔄 Đồng bộ tự động ngay</button>
-          <div style="display:flex;gap:8px;" id="cloudManualRow">
-            <button type="button" class="btn btn-secondary btn-sm" id="btnCloudForcePush" style="flex:1;">⬆ Đẩy máy này lên</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btnCloudForcePull" style="flex:1;">⬇ Tải từ Cloud về</button>
+
+        <div id="cloudSyncPane">
+          <div class="cloud-account-banner">
+            <div>
+              <div class="small muted">Đang đồng bộ tài khoản</div>
+              <strong id="cloudUserEmail">—</strong>
+            </div>
+            <span class="badge badge-mastered" id="cloudBadgeState">Đã kết nối</span>
           </div>
-          <button type="button" class="btn btn-danger-soft" id="btnCloudSignOut">Đăng xuất Cloud</button>
+          <div id="cloudPendingNotice" class="info-callout card hidden" style="margin:10px 0;padding:12px;font-size:0.85rem;"></div>
+          <div class="small muted" id="cloudLastSyncText" style="margin:10px 0 14px;">Chưa đồng bộ lần nào trong phiên này.</div>
+          <div class="stack-actions">
+            <button type="button" class="btn btn-primary" id="btnCloudSyncNow">🔄 Đồng bộ tự động ngay</button>
+            <div style="display:flex;gap:8px;" id="cloudManualRow">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCloudForcePush" style="flex:1;">⬆ Đẩy máy này lên</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCloudForcePull" style="flex:1;">⬇ Tải từ Cloud về</button>
+            </div>
+            <button type="button" class="btn btn-danger-soft" id="btnCloudSignOut">Đăng xuất Cloud</button>
+          </div>
+        </div>
+
+        <!-- Admin Approval Pane (only visible when cloudProfile.role === 'admin') -->
+        <div id="cloudAdminPane" class="hidden">
+          <div class="cloud-admin-bar">
+            <div class="cloud-admin-filters">
+              <button type="button" class="btn btn-sm btn-primary" data-admin-filter="pending">Chờ duyệt</button>
+              <button type="button" class="btn btn-sm btn-secondary" data-admin-filter="all">Tất cả</button>
+              <button type="button" class="btn btn-sm btn-secondary" data-admin-filter="approved">Đã duyệt</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnAdminRefresh" title="Tải lại danh sách">🔄</button>
+          </div>
+          <input type="search" id="inpAdminSearch" class="input" placeholder="Tìm tên hoặc email học viên..." style="width:100%;margin:8px 0;" />
+          <div id="cloudAdminFeedback" class="small hidden" style="margin-bottom:8px;"></div>
+          <div id="cloudAdminUserList" class="cloud-admin-list">
+            <div class="small muted" style="text-align:center;padding:16px;">Nhấn để tải danh sách tài khoản...</div>
+          </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- AI Explain Modal (ETS 2022 -> Supabase toeic-ai-explain + 1-click Flashcard save) -->
+  <div class="modal-backdrop hidden" id="aiExplainModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal ai-modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <h3 id="aiModalTitle" style="margin:0;">🤖 Trợ lý AI giải thích ETS 2022</h3>
+        <button type="button" class="icon-btn" id="btnAiClose" aria-label="Đóng" style="width:32px;height:32px;">✕</button>
+      </div>
+
+      <div class="ai-input-grid">
+        <div>
+          <label class="small muted">Đề ETS</label>
+          <select id="selAiTestNum" class="select select-sm">
+            <option value="1">Test 1</option>
+            <option value="2">Test 2</option>
+            <option value="3">Test 3</option>
+            <option value="4">Test 4</option>
+            <option value="5">Test 5</option>
+            <option value="6">Test 6</option>
+            <option value="7">Test 7</option>
+            <option value="8">Test 8</option>
+            <option value="9">Test 9</option>
+            <option value="10">Test 10</option>
+          </select>
+        </div>
+        <div>
+          <label class="small muted">Câu số (1–200)</label>
+          <input type="number" id="inpAiQuestionNum" class="input" min="1" max="200" value="101" style="padding:6px 10px;" />
+        </div>
+        <div class="ai-key-summary" id="aiKeySummary">Key: —</div>
+      </div>
+
+      <div class="ai-capture-row">
+        <div id="aiImgPreviewWrap" class="ai-img-preview hidden">
+          <img id="aiImgPreview" alt="Ảnh trang PDF" />
+          <div class="ai-img-meta">
+            <span class="small" id="aiImgLabel">📸 Đã chụp trang PDF</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnAiClearImg">✕ Bỏ ảnh</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnAiCapturePdf">📸 Chụp trang PDF đang mở</button>
+          <span class="small muted">hoặc dán ảnh (<code>Ctrl+V</code>) / gõ text bên dưới</span>
+        </div>
+      </div>
+
+      <textarea id="inpAiQuestionText" class="input" rows="2" style="width:100%;margin-top:8px;" placeholder="(Tuỳ chọn) Dán câu hỏi tiếng Anh nếu không dùng ảnh chụp PDF..."></textarea>
+
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btnAiAsk" style="flex:1;">✨ Giải thích ngay</button>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="btnAiForceRefresh" title="Dành cho Admin/GV: gọi AI tạo lại lời giải mới thay thế cache">↻ Tạo lại</button>
+      </div>
+
+      <div id="aiExplainError" class="small text-danger hidden" style="margin-top:10px;"></div>
+      <div id="aiExplainLoading" class="ai-loading hidden">⏳ AI đang đọc đề &amp; phân tích chi tiết (câu đã có cache sẽ mở tức thì)...</div>
+      <div id="aiExplainResult" class="ai-result hidden"></div>
     </div>
   </div>
 
@@ -842,6 +941,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="app.js?v=20" defer></script>
+  <script src="app.js?v=22" defer></script>
 </body>
 </html>
