@@ -667,7 +667,7 @@
       if (opts.silentGate) return false;
       showToast('🔒 Vui lòng đăng nhập tài khoản đã được Admin duyệt để mở bộ 10 đề ETS 2022.', 'warning');
       const m = $('#cloudSyncModal');
-      if (m) { renderCloudModalState(); m.classList.remove('hidden'); }
+      if (m) { m.classList.remove('hidden'); m.inert = false; renderCloudModalState(); }
       return false;
     }
     if (viewId !== 'flashcards') stopFlashcardAutoplay(true);
@@ -2976,7 +2976,7 @@
               <button type="button" class="btn btn-sm btn-ghost pdf-tool-btn js-pdf-clear" title="Xóa toàn bộ nét vẽ trên trang hiện tại">🗑</button>
             </div>
           ` : ''}
-          <input type="number" class="input js-pdf-page-inp" min="1" value="${currentPage}" style="width:58px;padding:3px 6px;font-size:0.82rem;" title="Số trang" />
+          <input type="number" inputmode="numeric" autocomplete="off" class="input js-pdf-page-inp" min="1" value="${currentPage}" style="width:58px;padding:3px 6px;font-size:0.82rem;" title="Số trang" />
           <button type="button" class="btn btn-sm btn-secondary js-pdf-go">Tới</button>
           ${engine === 'pdfjs' ? `
             <button type="button" class="btn btn-sm btn-ghost js-pdf-zout" title="Thu nhỏ">−</button>
@@ -3462,9 +3462,9 @@
     }
 
     const goBtn = $('.js-pdf-go', container);
-    if (goBtn) goBtn.onclick = () => jumpToPage(pageInp.value);
+    if (goBtn) goBtn.onclick = () => { if (pageInp) pageInp.blur(); jumpToPage(pageInp.value); };
     if (pageInp) {
-      pageInp.onkeydown = (e) => { if (e.key === 'Enter') jumpToPage(pageInp.value); };
+      pageInp.onkeydown = (e) => { if (e.key === 'Enter') { pageInp.blur(); jumpToPage(pageInp.value); } };
     }
 
     const zIn = $('.js-pdf-zin', container);
@@ -4876,7 +4876,7 @@
             <button type="button" class="btn btn-ghost btn-sm ets-ab-clear hidden" id="btnEtsLoopClear" title="Xóa đoạn lặp A–B">✕</button>
           </div>
           <div class="ets-bm-add-group">
-            <input type="text" id="inpEtsBookmarkLabel" class="input ets-bm-input" placeholder="Nhãn mốc (vd: Part 2 · Q18)..." maxlength="40" />
+            <input type="text" id="inpEtsBookmarkLabel" class="input ets-bm-input" autocomplete="off" placeholder="Nhãn mốc (vd: Part 2 · Q18)..." maxlength="40" />
             <button type="button" class="btn btn-primary-soft btn-sm" id="btnEtsAddBookmark" title="Lưu mốc thời gian hiện tại (Alt+B)">+ 🔖 Lưu mốc</button>
           </div>
         </div>
@@ -5702,6 +5702,14 @@
         $('#sidebarBackdrop').classList.add('open');
       });
     }
+    // Prevent iOS Safari stuck keyboard / AutoFill popup when tapping non-input elements
+    document.addEventListener('pointerdown', (e) => {
+      const ae = document.activeElement;
+      if (!ae || !['INPUT', 'TEXTAREA'].includes(ae.tagName)) return;
+      if (e.target && e.target.closest('input, textarea, select, label')) return;
+      ae.blur();
+    }, { passive: true });
+
     document.body.addEventListener('click', (e) => {
       const goto = e.target.closest('[data-goto]');
       if (goto) { navigateTo(goto.dataset.goto); return; }
@@ -6173,8 +6181,22 @@
   let adminFilter = 'pending';
   let adminBusyId = null;
 
+  function syncCloudAuthInputState() {
+    const modal = $('#cloudSyncModal');
+    const isModalOpen = Boolean(modal && !modal.classList.contains('hidden'));
+    const enableInputs = isModalOpen && !cloudUser;
+    if (modal) modal.inert = !isModalOpen;
+    [$('#inpCloudEmail'), $('#inpCloudPassword')].forEach((inp) => {
+      if (!inp) return;
+      if (!enableInputs && document.activeElement === inp) inp.blur();
+      inp.disabled = !enableInputs;
+      inp.tabIndex = enableInputs ? 0 : -1;
+    });
+  }
+
   function renderCloudModalState() {
     syncEtsMenuVisibility();
+    syncCloudAuthInputState();
     const authBox = $('#cloudAuthBox');
     const accBox = $('#cloudAccountBox');
     const emailEl = $('#cloudUserEmail');
@@ -6883,12 +6905,26 @@
 
   function bindCloudEvents() {
     const openModal = () => {
+      const m = $('#cloudSyncModal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.inert = false;
+      }
       renderCloudModalState();
       const errEl = $('#cloudAuthError');
       if (errEl) errEl.classList.add('hidden');
-      $('#cloudSyncModal').classList.remove('hidden');
     };
-    const closeModal = () => $('#cloudSyncModal').classList.add('hidden');
+    const closeModal = () => {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      const m = $('#cloudSyncModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.inert = true;
+      }
+      syncCloudAuthInputState();
+    };
 
     const btnTop = $('#btnCloudSync');
     if (btnTop) btnTop.onclick = openModal;
@@ -6916,6 +6952,8 @@
           const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
           if (error) throw error;
           cloudUser = data.user;
+          if ($('#inpCloudPassword')) $('#inpCloudPassword').value = '';
+          if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
           $('#cloudAuthError').classList.add('hidden');
           await fetchCloudProfile();
           renderCloudModalState();
@@ -7082,7 +7120,7 @@
     if (!isCloudApproved()) {
       showToast('🔒 Vui lòng đăng nhập tài khoản đã được Admin duyệt để dùng Trợ lý AI.', 'warning');
       const m = $('#cloudSyncModal');
-      if (m) { renderCloudModalState(); m.classList.remove('hidden'); }
+      if (m) { m.classList.remove('hidden'); m.inert = false; renderCloudModalState(); }
       return;
     }
     const t = Math.min(10, Math.max(1, Number(testNum) || (state.activeEts ? state.activeEts.testNum : 1)));
@@ -7103,7 +7141,8 @@
     syncAiKeySummary();
     setAiCapturedImage(null);
     capturePdfForAi(true);
-    $('#aiExplainModal').classList.remove('hidden');
+    const aiModal = $('#aiExplainModal');
+    if (aiModal) { aiModal.classList.remove('hidden'); aiModal.inert = false; }
   }
 
   function saveVocabFromAi(item, testNum) {
@@ -7275,7 +7314,11 @@
   }
 
   function bindAiExplainEvents() {
-    const close = () => $('#aiExplainModal')?.classList.add('hidden');
+    const close = () => {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+      const m = $('#aiExplainModal');
+      if (m) { m.classList.add('hidden'); m.inert = true; }
+    };
     const btnClose = $('#btnAiClose');
     if (btnClose) btnClose.onclick = close;
     const selT = $('#selAiTestNum');

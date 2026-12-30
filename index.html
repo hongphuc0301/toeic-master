@@ -749,7 +749,7 @@
   </div>
 
   <!-- Cloud Sync Modal (Supabase nihongo-hajime -> public.toeic_progress) -->
-  <div class="modal-backdrop hidden" id="cloudSyncModal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+  <div class="modal-backdrop hidden" id="cloudSyncModal" inert role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
     <div class="modal" id="cloudModalBox" style="max-width:480px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
         <h3 id="cloudModalTitle" style="margin:0;">☁ Đồng bộ tiến độ Cloud</h3>
@@ -763,11 +763,11 @@
         </p>
         <div style="margin-bottom:10px;">
           <label class="small muted"><strong>Email</strong></label>
-          <input type="email" id="inpCloudEmail" class="input" placeholder="email@example.com" autocomplete="email" style="width:100%;margin-top:4px;" />
+          <input type="email" id="inpCloudEmail" class="input" placeholder="email@example.com" autocomplete="username" disabled tabindex="-1" style="width:100%;margin-top:4px;" />
         </div>
         <div style="margin-bottom:12px;">
           <label class="small muted"><strong>Mật khẩu</strong></label>
-          <input type="password" id="inpCloudPassword" class="input" placeholder="••••••••" autocomplete="current-password" style="width:100%;margin-top:4px;" />
+          <input type="password" id="inpCloudPassword" class="input" placeholder="••••••••" autocomplete="current-password" disabled tabindex="-1" style="width:100%;margin-top:4px;" />
         </div>
         <div id="cloudAuthError" class="small text-danger hidden" style="margin-bottom:10px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -824,7 +824,7 @@
   </div>
 
   <!-- AI Explain Modal (ETS 2022 -> Supabase toeic-ai-explain + 1-click Flashcard save) -->
-  <div class="modal-backdrop hidden" id="aiExplainModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+  <div class="modal-backdrop hidden" id="aiExplainModal" inert role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
     <div class="modal ai-modal">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <h3 id="aiModalTitle" style="margin:0;">🤖 Trợ lý AI giải thích ETS 2022</h3>
@@ -941,6 +941,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="app.js?v=22" defer></script>
+  <script src="app.js?v=23" defer></script>
 </body>
 </html>
