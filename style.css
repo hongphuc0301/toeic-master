@@ -3567,3 +3567,120 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
     grid-column: 1 / -1;
   }
 }
+
+/* ==================== MOBILE ULTRA-CLEAN FOCUS MODE (30px MICRO-BAR) ==================== */
+.ets-focus-microbar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  height: 32px;
+  padding: 2px 5px;
+  margin-bottom: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.ets-fm-seg,
+.ets-fm-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.ets-fm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+.ets-fm-btn.active,
+.ets-fm-btn.is-open {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.ets-fm-btn.is-playing {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.16);
+  color: #16a34a;
+}
+.ets-fm-btn.is-exit {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.ets-fm-timer {
+  border: 1px solid var(--border);
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ets-fm-timer.warn { color: #b45309; background: rgba(245, 158, 11, 0.18); }
+.ets-fm-timer.danger { color: #dc2626; background: rgba(220, 38, 38, 0.16); }
+.ets-fm-stat {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+  margin-right: auto;
+}
+
+@media (max-width: 1080px) {
+  .app-shell.focus-mode .ets-focus-microbar {
+    display: flex;
+  }
+  .app-shell.focus-mode .ets-mobile-header,
+  .app-shell.focus-mode .ets-mobile-bar,
+  .app-shell.focus-mode .ets-topbar-collapse {
+    display: none !important;
+  }
+  .app-shell.focus-mode .ets-workspace:not(.is-focus-pdfbar-open) .ets-pdf-toolbar {
+    display: none !important;
+  }
+  .app-shell.focus-mode .ets-workspace .ets-split {
+    gap: 4px;
+  }
+  .app-shell.focus-mode .ets-workspace .ets-pdf-pane,
+  .app-shell.focus-mode .ets-workspace .ets-sheet-pane {
+    border-radius: 8px;
+  }
+  .app-shell.focus-mode .ets-workspace .ets-tab-btn {
+    padding: 5px 6px;
+    font-size: 0.76rem;
+  }
+  .app-shell.focus-mode .ets-workspace .ets-tab-jump-btn {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+  .app-shell.focus-mode .ets-workspace .omr-paper-header {
+    display: none !important;
+  }
+  .app-shell.focus-mode .ets-workspace .ets-part-divider {
+    margin: 4px 0 4px;
+    padding: 3px 8px;
+    font-size: 0.72rem;
+  }
+  .app-shell.focus-mode .content {
+    padding: calc(2px + env(safe-area-inset-top, 0px)) 4px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .app-shell.focus-mode .ets-workspace {
+    height: calc(100dvh - 6px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+}

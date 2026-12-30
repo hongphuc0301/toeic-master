@@ -103,6 +103,7 @@
   let etsMobileLayout = 'split'; // 'split' (2/3 PDF - 1/3 OMR) | 'pdf' | 'sheet'
   let etsMobileAudioOpen = false;
   let etsMobileToolsOpen = false;
+  let etsFocusPdfBarOpen = false;
   let etsMenuMode = 'tests'; // 'tests' | 'bypart'
   let etsFocusedPart = 5;
   let etsTeacherReveal = false;
@@ -612,10 +613,26 @@
 
   function setFocusMode(enabled) {
     const shell = $('.app-shell');
-    if (shell) shell.classList.toggle('focus-mode', Boolean(enabled));
+    const on = Boolean(enabled);
+    if (shell) shell.classList.toggle('focus-mode', on);
+    if (on) {
+      etsMobileToolsOpen = false;
+      etsFocusPdfBarOpen = false;
+      $$('.ets-workspace').forEach((ws) => {
+        ws.classList.remove('is-mobile-tools-open', 'is-focus-pdfbar-open');
+      });
+      $$('#btnEtsMobileToolsToggle, #btnEtsFocusPdfBar').forEach((b) => b.classList.remove('is-open'));
+    }
     $$('[data-ets-focus]').forEach((btn) => {
-      btn.textContent = enabled ? '⤢ Hiện menu' : '⛶ Mở rộng';
+      if (btn.classList.contains('ets-focus-icon-btn')) {
+        btn.textContent = on ? '⤢' : '⛶';
+      } else {
+        btn.textContent = on ? '⤢ Hiện menu' : '⛶ Mở rộng';
+      }
     });
+    if (activePdfViewer && typeof activePdfViewer.refit === 'function') {
+      setTimeout(() => activePdfViewer && activePdfViewer.refit(), 80);
+    }
   }
 
   function isFocusMode() {
@@ -3854,12 +3871,28 @@
     };
 
     pane.innerHTML = `
-      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}${etsMobileToolsOpen ? ' is-mobile-tools-open' : ''}" data-mobile-layout="${etsMobileLayout}">
+      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}${etsMobileToolsOpen ? ' is-mobile-tools-open' : ''}${etsFocusPdfBarOpen ? ' is-focus-pdfbar-open' : ''}" data-mobile-layout="${etsMobileLayout}">
+        <div class="ets-focus-microbar">
+          <div class="ets-fm-seg" role="group" aria-label="Bố cục toàn màn hình">
+            <button type="button" class="ets-fm-btn${etsMobileLayout === 'split' ? ' active' : ''}" data-ets-layout="split" title="Chia 2/3 PDF – 1/3 OMR">◫</button>
+            <button type="button" class="ets-fm-btn${etsMobileLayout === 'pdf' ? ' active' : ''}" data-ets-layout="pdf" title="Full PDF">📄</button>
+            <button type="button" class="ets-fm-btn${etsMobileLayout === 'sheet' ? ' active' : ''}" data-ets-layout="sheet" title="Full OMR">📝</button>
+          </div>
+          <span class="ets-fm-stat">T${testNum} · ✓${record.summary.correct}</span>
+          <div class="ets-fm-right">
+            <button type="button" class="ets-fm-btn" id="btnEtsFocusAudio" title="Mở / Ẩn Audio">🎧</button>
+            <button type="button" class="ets-fm-btn${etsFocusPdfBarOpen ? ' is-open' : ''}" id="btnEtsFocusPdfBar" title="Mở / Ẩn thanh Part, Bút vẽ, Zoom">🛠</button>
+            <button type="button" class="ets-fm-btn" data-ets-ai-open="${testNum}" title="Hỏi Trợ lý AI">🤖</button>
+            <button type="button" class="ets-fm-btn is-exit ets-focus-icon-btn" data-ets-focus="1" title="Thoát chế độ Mở rộng">⤢</button>
+          </div>
+        </div>
+
         <div class="ets-mobile-header">
           <span class="badge ets-mh-badge">Chữa T${testNum}</span>
           <span class="small text-success"><strong>✓${record.summary.correct}</strong></span>
           <span class="small text-danger"><strong>✕${record.summary.wrong}</strong></span>
           <button type="button" class="btn btn-primary btn-sm ets-mh-action" id="btnCloseEtsReviewMobile">← Kết quả</button>
+          <button type="button" class="btn btn-secondary btn-sm ets-mh-more ets-focus-icon-btn" data-ets-focus="1" title="Mở rộng tối đa Đề &amp; OMR">${isFocusMode() ? '⤢' : '⛶'}</button>
           <button type="button" class="btn btn-secondary btn-sm ets-mh-more${etsMobileToolsOpen ? ' is-open' : ''}" id="btnEtsMobileToolsToggle" title="Mở / Thu gọn công cụ">⚙</button>
         </div>
 
@@ -4097,6 +4130,11 @@
       if (mTimer) {
         mTimer.textContent = `${s.timerRunning ? '⏸' : '▶'} ${formatTime(s.remainingSec)}`;
         mTimer.className = `${tCls} ets-mh-timer`;
+      }
+      const fmTimer = $('#btnEtsFocusTimer');
+      if (fmTimer) {
+        fmTimer.textContent = `${s.timerRunning ? '⏸' : '▶'} ${formatTime(s.remainingSec)}`;
+        fmTimer.className = `ets-fm-timer ${s.remainingSec <= 300 ? 'danger' : s.remainingSec <= 600 ? 'warn' : ''}`;
       }
       if (s.remainingSec <= 0) {
         clearEtsTimer();
@@ -4697,6 +4735,8 @@
     if (countEl) countEl.textContent = `${answeredInScope}/${qSet.size}`;
     const mobCountEl = $('#etsMobileCount', runner);
     if (mobCountEl) mobCountEl.textContent = `${answeredInScope}/${qSet.size}`;
+    const fmCountEl = $('#etsFocusCount', runner);
+    if (fmCountEl) fmCountEl.textContent = `${answeredInScope}/${qSet.size}`;
     updateEtsSmartSheetLabels(runner, s);
     showToast(`Đã đặt lại Part ${p} — bạn có thể làm lại ngay!`);
   }
@@ -4752,6 +4792,8 @@
         if (countEl) countEl.textContent = `${answeredInScope}/${totalQ}`;
         const mobCountEl = $('#etsMobileCount', runner);
         if (mobCountEl) mobCountEl.textContent = `${answeredInScope}/${totalQ}`;
+        const fmCountEl = $('#etsFocusCount', runner);
+        if (fmCountEl) fmCountEl.textContent = `${answeredInScope}/${totalQ}`;
 
         // Update section & per-part live counters
         const tabQs = Array.from(qSet).filter((n) => (s.tab === 'listening' ? n <= 100 : n >= 101));
@@ -5176,23 +5218,38 @@
     }
 
     const audioToggle = $('#btnEtsMobileAudioToggle', root);
+    const focusAudioBtn = $('#btnEtsFocusAudio', root);
     const audioEl = $('#etsAudioEl', root);
     const syncAudioBtn = () => {
-      if (!audioToggle) return;
       const playing = Boolean(audioEl && !audioEl.paused && audioEl.src);
-      audioToggle.classList.toggle('is-open', etsMobileAudioOpen);
-      audioToggle.classList.toggle('is-playing', playing);
-      if (etsMobileAudioOpen) {
-        audioToggle.textContent = playing ? '🎧 Ẩn ▶' : '🎧 Ẩn';
-      } else {
-        audioToggle.textContent = playing ? '🎧 ▶' : '🎧 Audio';
+      if (audioToggle) {
+        audioToggle.classList.toggle('is-open', etsMobileAudioOpen);
+        audioToggle.classList.toggle('is-playing', playing);
+        if (etsMobileAudioOpen) {
+          audioToggle.textContent = playing ? '🎧 Ẩn ▶' : '🎧 Ẩn';
+        } else {
+          audioToggle.textContent = playing ? '🎧 ▶' : '🎧 Audio';
+        }
+      }
+      if (focusAudioBtn) {
+        focusAudioBtn.classList.toggle('is-open', etsMobileAudioOpen);
+        focusAudioBtn.classList.toggle('is-playing', playing);
       }
     };
-    if (audioToggle) {
-      audioToggle.onclick = () => {
-        etsMobileAudioOpen = !etsMobileAudioOpen;
-        ws.classList.toggle('is-mobile-audio-open', etsMobileAudioOpen);
-        syncAudioBtn();
+    const toggleMobileAudio = () => {
+      etsMobileAudioOpen = !etsMobileAudioOpen;
+      ws.classList.toggle('is-mobile-audio-open', etsMobileAudioOpen);
+      syncAudioBtn();
+    };
+    if (audioToggle) audioToggle.onclick = toggleMobileAudio;
+    if (focusAudioBtn) focusAudioBtn.onclick = toggleMobileAudio;
+
+    const focusPdfBtn = $('#btnEtsFocusPdfBar', root);
+    if (focusPdfBtn) {
+      focusPdfBtn.onclick = () => {
+        etsFocusPdfBarOpen = !etsFocusPdfBarOpen;
+        ws.classList.toggle('is-focus-pdfbar-open', etsFocusPdfBarOpen);
+        focusPdfBtn.classList.toggle('is-open', etsFocusPdfBarOpen);
       };
     }
     if (audioEl) {
@@ -5238,12 +5295,29 @@
     const nextUnanswered = getNextUnansweredEtsQuestion(s);
 
     runner.innerHTML = `
-      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}${etsMobileToolsOpen ? ' is-mobile-tools-open' : ''}" data-mobile-layout="${etsMobileLayout}">
+      <div class="ets-workspace${etsMobileAudioOpen ? ' is-mobile-audio-open' : ''}${etsMobileToolsOpen ? ' is-mobile-tools-open' : ''}${etsFocusPdfBarOpen ? ' is-focus-pdfbar-open' : ''}" data-mobile-layout="${etsMobileLayout}">
+        <div class="ets-focus-microbar">
+          <div class="ets-fm-seg" role="group" aria-label="Bố cục toàn màn hình">
+            <button type="button" class="ets-fm-btn${etsMobileLayout === 'split' ? ' active' : ''}" data-ets-layout="split" title="Chia 2/3 PDF – 1/3 OMR">◫</button>
+            <button type="button" class="ets-fm-btn${etsMobileLayout === 'pdf' ? ' active' : ''}" data-ets-layout="pdf" title="Full PDF">📄</button>
+            <button type="button" class="ets-fm-btn${etsMobileLayout === 'sheet' ? ' active' : ''}" data-ets-layout="sheet" title="Full OMR">📝</button>
+          </div>
+          <button type="button" class="ets-fm-timer ${timerCls}" id="btnEtsFocusTimer" title="Chạm để Bắt đầu / Tạm dừng đồng hồ">${s.timerRunning ? '⏸' : '▶'} ${formatTime(s.remainingSec)}</button>
+          <span class="ets-fm-stat" id="etsFocusCount">${answeredCount}/${totalQ}</span>
+          <div class="ets-fm-right">
+            <button type="button" class="ets-fm-btn" id="btnEtsFocusAudio" title="Mở / Ẩn Audio">🎧</button>
+            <button type="button" class="ets-fm-btn${etsFocusPdfBarOpen ? ' is-open' : ''}" id="btnEtsFocusPdfBar" title="Mở / Ẩn thanh Part, Bút vẽ, Zoom">🛠</button>
+            <button type="button" class="ets-fm-btn" data-ets-ai-open="${s.testNum}" title="Hỏi Trợ lý AI">🤖</button>
+            <button type="button" class="ets-fm-btn is-exit ets-focus-icon-btn" data-ets-focus="1" title="Thoát chế độ Mở rộng">⤢</button>
+          </div>
+        </div>
+
         <div class="ets-mobile-header">
           <span class="badge ets-mh-badge">T${s.testNum}${parts.length === 1 ? '·P' + parts[0] : ''}</span>
           <button type="button" class="timer-pill ${timerCls} ets-mh-timer" id="btnEtsMobileTimer" title="Chạm để Bắt đầu / Tạm dừng đồng hồ">${s.timerRunning ? '⏸' : '▶'} ${formatTime(s.remainingSec)}</button>
           <span class="ets-mh-count" id="etsMobileCount">${answeredCount}/${totalQ}</span>
           <button type="button" class="btn btn-primary btn-sm ets-mh-action" id="btnEtsMobileSubmit">Nộp</button>
+          <button type="button" class="btn btn-secondary btn-sm ets-mh-more ets-focus-icon-btn" data-ets-focus="1" title="Mở rộng tối đa Đề &amp; OMR">${isFocusMode() ? '⤢' : '⛶'}</button>
           <button type="button" class="btn btn-secondary btn-sm ets-mh-more${etsMobileToolsOpen ? ' is-open' : ''}" id="btnEtsMobileToolsToggle" title="Chọn Part, Lưu từ, Chữa bài GV, Mở rộng, Thoát">⚙</button>
         </div>
 
@@ -5337,6 +5411,7 @@
     // Start / Pause / Resume timer toggle (shared between desktop & mobile compact strip)
     const timerToggleBtn = $('#btnEtsTimerToggle', runner);
     const mobileTimerBtn = $('#btnEtsMobileTimer', runner);
+    const focusTimerBtn = $('#btnEtsFocusTimer', runner);
     const handleTimerToggle = () => {
       if (s.timerRunning) {
         s.timerRunning = false;
@@ -5346,6 +5421,7 @@
           timerToggleBtn.className = 'btn btn-primary btn-sm';
         }
         if (mobileTimerBtn) mobileTimerBtn.textContent = `▶ ${formatTime(s.remainingSec)}`;
+        if (focusTimerBtn) focusTimerBtn.textContent = `▶ ${formatTime(s.remainingSec)}`;
         showToast('Đã tạm dừng đồng hồ làm bài.', 'warning');
       } else {
         s.timerRunning = true;
@@ -5356,12 +5432,14 @@
           timerToggleBtn.className = 'btn btn-secondary btn-sm';
         }
         if (mobileTimerBtn) mobileTimerBtn.textContent = `⏸ ${formatTime(s.remainingSec)}`;
+        if (focusTimerBtn) focusTimerBtn.textContent = `⏸ ${formatTime(s.remainingSec)}`;
         showToast('Bắt đầu tính giờ làm bài!', 'success');
       }
       saveState();
     };
     if (timerToggleBtn) timerToggleBtn.onclick = handleTimerToggle;
     if (mobileTimerBtn) mobileTimerBtn.onclick = handleTimerToggle;
+    if (focusTimerBtn) focusTimerBtn.onclick = handleTimerToggle;
 
     // Bind upgraded ETS audio player (seek ±5s/±10s, speed, A-B loop, bookmarks)
     bindEtsAudioPlayer(runner, s.testNum);
