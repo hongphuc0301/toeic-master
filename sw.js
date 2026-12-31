@@ -1,12 +1,22 @@
 /* TOEIC Master — Service Worker (PWA & Offline Support) */
-const SHELL_CACHE = 'toeic-master-shell-v35';
+const SHELL_CACHE = 'toeic-master-shell-v36';
 const PDF_CACHE = 'toeic-master-pdfs-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './style.css?v=31',
-  './app.js?v=28',
+  './js/config.js',
+  './js/store.js',
+  './js/utils.js',
+  './js/charts.js',
+  './js/dashboard.js',
+  './js/flashcards.js',
+  './js/grammar-booster.js',
+  './js/exams.js',
+  './js/ets.js',
+  './js/cloud-ai.js',
+  './js/main.js?v=1',
   './manifest.json',
   './icon.svg',
   './icon-180.png',
