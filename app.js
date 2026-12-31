@@ -99,6 +99,7 @@
   let etsPdfBlobUrl = null;
   let etsAudioBlobUrl = null;
   let etsAudioName = '';
+  let etsAudioCustomTestNum = null;
   let etsAudioState = { loopA: null, loopB: null, loopActive: false, testNum: null };
   let etsMobileLayout = 'split'; // 'split' (2/3 PDF - 1/3 OMR) | 'pdf' | 'sheet'
   let etsMobileAudioOpen = false;
@@ -2926,6 +2927,31 @@
     const padded = String(Number(testNum)).padStart(2, '0');
     return `ets2022/ETS-2022-Test-${padded}.pdf`;
   }
+  const ETS_AUDIO_R2_BASE = 'https://pub-f6c3fdbbfc31439fb17c54c59b0798a8.r2.dev/toeic/ets2022';
+  const ETS_AUDIO_PART_TIMES = {
+    1:  { 1: 0, 2: 264, 3: 812, 4: 1920 },
+    2:  { 1: 0, 2: 271, 3: 807, 4: 1917 },
+    3:  { 1: 0, 2: 269, 3: 803, 4: 1918 },
+    4:  { 1: 0, 2: 261, 3: 796, 4: 1910 },
+    5:  { 1: 0, 2: 267, 3: 795, 4: 1917 },
+    6:  { 1: 0, 2: 265, 3: 794, 4: 1889 },
+    7:  { 1: 0, 2: 264, 3: 798, 4: 1899 },
+    8:  { 1: 0, 2: 263, 3: 805, 4: 1897 },
+    9:  { 1: 0, 2: 271, 3: 818, 4: 1893 },
+    10: { 1: 0, 2: 272, 3: 807, 4: 1904 }
+  };
+  function getEtsAudioR2Url(testNum) {
+    const padded = String(Number(testNum)).padStart(2, '0');
+    return `${ETS_AUDIO_R2_BASE}/ETS-2022-Test-${padded}.mp3`;
+  }
+  function getEtsAudioLocalUrl(testNum) {
+    const padded = String(Number(testNum)).padStart(2, '0');
+    return `ets2022-audio/Test${padded}.mp3`;
+  }
+  function getEtsAudioPartTime(testNum, part) {
+    const map = ETS_AUDIO_PART_TIMES[Number(testNum)];
+    return map && typeof map[Number(part)] === 'number' ? map[Number(part)] : 0;
+  }
   const ETS_PART_RANGES = [
     { part: 1, section: 'listening', start: 1, end: 6, label: 'Part 1: Photographs (1–6)' },
     { part: 2, section: 'listening', start: 7, end: 31, label: 'Part 2: Question-Response (7–31)' },
@@ -3998,7 +4024,8 @@
     `;
 
     activePdfViewer = mountEtsPdfViewer($('#etsReviewPdfPane', pane), testNum, pdfSrcBase, getEtsPartStartPage(testNum, firstPart));
-    bindEtsAudioPlayer(pane, testNum);
+    const reviewListenPart = (record.selectedParts || []).find((p) => p <= 4) || 1;
+    bindEtsAudioPlayer(pane, testNum, { initialPart: reviewListenPart });
     bindEtsMobileWorkspace(pane, { isReview: true });
 
     const bindReviewItems = () => {
@@ -4939,28 +4966,45 @@
   }
 
   function buildEtsAudioBarHtml(testNum) {
+    const tNum = Number(testNum) || 1;
+    const padded = String(tNum).padStart(2, '0');
     const spd = Number(state.etsAudioSpeed) || 1;
     const speeds = [0.75, 0.85, 0.9, 1, 1.1, 1.15, 1.25, 1.5];
+    const hasCustomForTest = Boolean(etsAudioBlobUrl && etsAudioCustomTestNum === tNum);
+    const defaultSrc = hasCustomForTest ? etsAudioBlobUrl : getEtsAudioR2Url(tNum);
+    const defaultLabel = hasCustomForTest
+      ? `🎧 ${etsAudioName}`
+      : `☁️ ETS 2022 Test ${padded} (Audio sẵn sàng)`;
+    const partBtns = [1, 2, 3, 4].map((p) => {
+      const sec = getEtsAudioPartTime(tNum, p);
+      return `<button type="button" class="ets-audio-part-btn" data-audio-part="${p}" data-audio-time="${sec}" title="Nhảy Audio tới Part ${p} (${formatAudioTime(sec)})">P${p} <span>${formatAudioTime(sec)}</span></button>`;
+    }).join('');
     return `
-      <div class="ets-audio-bar" data-ets-audio-test="${testNum}">
+      <div class="ets-audio-bar" data-ets-audio-test="${tNum}">
         <div class="ets-audio-top">
           <div class="ets-audio-left">
-            <label class="btn btn-secondary btn-sm file-label" title="Chọn file audio Listening (.mp3, .m4a, .wav...)">
-              🎧 Chọn Audio
+            <label class="btn btn-secondary btn-sm file-label" title="Chọn file audio Listening khác từ máy (.mp3, .m4a, .wav...)">
+              🎧 Chọn file
               <input type="file" id="inpEtsAudio" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden />
             </label>
-            <span class="ets-audio-name" id="etsAudioName" title="${esc(etsAudioName || 'Chưa chọn file audio')}">${esc(etsAudioName || 'Chưa chọn file audio MP3')}</span>
+            <button type="button" class="btn btn-ghost btn-sm${hasCustomForTest ? '' : ' hidden'}" id="btnEtsAudioUseDefault" title="Quay lại Audio ETS 2022 mặc định">☁️ Audio gốc</button>
+            <span class="ets-audio-name" id="etsAudioName" title="${esc(defaultLabel)}">${esc(defaultLabel)}</span>
           </div>
           <div class="ets-audio-player">
             <button class="btn btn-ghost btn-sm ets-seek-btn" id="btnEtsAudioBack10" type="button" title="Tua lùi 10 giây (Alt+Shift+←)">-10s</button>
             <button class="btn btn-ghost btn-sm ets-seek-btn" id="btnEtsAudioBack5" type="button" title="Tua lùi 5 giây (Alt+←)">-5s</button>
-            <audio id="etsAudioEl" controls preload="metadata"${etsAudioBlobUrl ? ` src="${esc(etsAudioBlobUrl)}"` : ''}></audio>
+            <audio id="etsAudioEl" controls preload="metadata" src="${esc(defaultSrc)}"></audio>
             <button class="btn btn-ghost btn-sm ets-seek-btn" id="btnEtsAudioFwd5" type="button" title="Tua tới 5 giây (Alt+→)">+5s</button>
             <button class="btn btn-ghost btn-sm ets-seek-btn" id="btnEtsAudioFwd10" type="button" title="Tua tới 10 giây (Alt+Shift+→)">+10s</button>
             <select id="selEtsAudioSpeed" class="select ets-audio-speed" title="Tốc độ phát Audio">
               ${speeds.map((v) => `<option value="${v}"${Math.abs(spd - v) < 0.01 ? ' selected' : ''}>${v === 1 ? '1.0' : v}x</option>`).join('')}
             </select>
           </div>
+        </div>
+
+        <div class="ets-audio-parts" role="group" aria-label="Nhảy nhanh Audio theo Part Listening">
+          <span class="small muted ets-tools-label">Nghe nhanh:</span>
+          ${partBtns}
         </div>
 
         <div class="ets-audio-tools">
@@ -4977,14 +5021,18 @@
           </div>
         </div>
 
-        <div class="ets-bookmark-strip" id="etsBookmarkStrip">${buildEtsBookmarksHtml(testNum)}</div>
+        <div class="ets-bookmark-strip" id="etsBookmarkStrip">${buildEtsBookmarksHtml(tNum)}</div>
       </div>
     `;
   }
 
-  function bindEtsAudioPlayer(root, testNum) {
+  function bindEtsAudioPlayer(root, testNum, opts = {}) {
+    const tNum = Number(testNum) || 1;
+    const padded = String(tNum).padStart(2, '0');
     const audioEl = $('#etsAudioEl', root);
     const inpAudio = $('#inpEtsAudio', root);
+    const btnUseDefault = $('#btnEtsAudioUseDefault', root);
+    const nameEl = $('#etsAudioName', root);
     const speedSel = $('#selEtsAudioSpeed', root);
     const btnLoopA = $('#btnEtsLoopA', root);
     const btnLoopB = $('#btnEtsLoopB', root);
@@ -4993,14 +5041,96 @@
     const inpBmLabel = $('#inpEtsBookmarkLabel', root);
     const btnAddBm = $('#btnEtsAddBookmark', root);
     const bmStrip = $('#etsBookmarkStrip', root);
+    const partBtns = $$('[data-audio-part]', root);
     if (!audioEl) return;
 
-    if (etsAudioState.testNum !== testNum) {
+    if (etsAudioState.testNum !== tNum) {
       resetEtsAudioLoop();
-      etsAudioState.testNum = testNum;
+      etsAudioState.testNum = tNum;
     }
 
     audioEl.playbackRate = Number(state.etsAudioSpeed) || 1;
+    let audioSourceMode = (etsAudioBlobUrl && etsAudioCustomTestNum === tNum) ? 'custom' : 'r2';
+    let pendingSeekSec = (opts.initialPart && opts.initialPart >= 2 && opts.initialPart <= 4)
+      ? getEtsAudioPartTime(tNum, opts.initialPart)
+      : null;
+    let pendingAutoPlay = false;
+
+    const setAudioStatus = (text, cls = '') => {
+      if (!nameEl) return;
+      nameEl.textContent = text;
+      nameEl.title = text;
+      nameEl.classList.remove('is-ready', 'is-error');
+      if (cls) nameEl.classList.add(cls);
+    };
+
+    const highlightActiveAudioPart = (sec) => {
+      const t = Number(sec) || 0;
+      let activePart = 1;
+      for (let p = 4; p >= 1; p--) {
+        if (t + 0.5 >= getEtsAudioPartTime(tNum, p)) {
+          activePart = p;
+          break;
+        }
+      }
+      partBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.audioPart) === activePart));
+    };
+
+    highlightActiveAudioPart(pendingSeekSec || 0);
+
+    audioEl.addEventListener('loadedmetadata', () => {
+      audioEl.playbackRate = Number(speedSel?.value || state.etsAudioSpeed || 1);
+      const durStr = Number.isFinite(audioEl.duration) ? ` · ${formatAudioTime(audioEl.duration)}` : '';
+      if (audioSourceMode === 'custom') {
+        setAudioStatus(`🎧 ${etsAudioName}${durStr}`, 'is-ready');
+      } else if (audioSourceMode === 'local') {
+        setAudioStatus(`💾 ETS 2022 Test ${padded} (Cục bộ)${durStr}`, 'is-ready');
+      } else {
+        setAudioStatus(`☁️ ETS 2022 Test ${padded}${durStr}`, 'is-ready');
+      }
+      if (pendingSeekSec !== null) {
+        const target = Math.min(audioEl.duration || pendingSeekSec, Math.max(0, pendingSeekSec));
+        pendingSeekSec = null;
+        try { audioEl.currentTime = target; } catch {}
+        highlightActiveAudioPart(target);
+        if (pendingAutoPlay) {
+          pendingAutoPlay = false;
+          audioEl.play().catch(() => {});
+        }
+      }
+    });
+
+    audioEl.addEventListener('error', () => {
+      const isLocalHost = window.location.protocol === 'file:'
+        || window.location.hostname === 'localhost'
+        || window.location.hostname === '127.0.0.1';
+      if (audioSourceMode === 'r2' && isLocalHost) {
+        audioSourceMode = 'local';
+        setAudioStatus(`💾 Đang nạp Audio cục bộ Test ${padded}...`);
+        audioEl.src = getEtsAudioLocalUrl(tNum);
+        audioEl.load();
+        return;
+      }
+      setAudioStatus('Chưa nạp được audio trực tuyến — bấm 🎧 Chọn file để mở MP3', 'is-error');
+    });
+
+    partBtns.forEach((btn) => {
+      btn.onclick = () => {
+        const sec = Number(btn.dataset.audioTime) || 0;
+        const p = Number(btn.dataset.audioPart) || 1;
+        highlightActiveAudioPart(sec);
+        if (audioEl.readyState >= 1) {
+          audioEl.currentTime = Math.min(audioEl.duration || sec, Math.max(0, sec));
+          audioEl.play().catch(() => {});
+        } else {
+          pendingSeekSec = sec;
+          pendingAutoPlay = true;
+          audioEl.load();
+          audioEl.play().catch(() => {});
+        }
+        showToast(`🎧 Nhảy Audio tới Part ${p} (${formatAudioTime(sec)})`, 'success');
+      };
+    });
 
     const refreshLoopUI = () => {
       const { loopA, loopB, loopActive } = etsAudioState;
@@ -5024,7 +5154,7 @@
 
     const refreshBookmarksUI = () => {
       if (!bmStrip) return;
-      bmStrip.innerHTML = buildEtsBookmarksHtml(testNum);
+      bmStrip.innerHTML = buildEtsBookmarksHtml(tNum);
       $$('[data-bm-jump]', bmStrip).forEach((btn) => {
         btn.onclick = () => {
           if (!audioEl.src) {
@@ -5038,7 +5168,7 @@
       });
       $$('[data-bm-del]', bmStrip).forEach((btn) => {
         btn.onclick = () => {
-          removeEtsBookmark(testNum, btn.dataset.bmDel);
+          removeEtsBookmark(tNum, btn.dataset.bmDel);
           refreshBookmarksUI();
           showToast('Đã xóa mốc thời gian.');
         };
@@ -5047,7 +5177,7 @@
 
     const requireAudioLoaded = () => {
       if (!audioEl.src) {
-        showToast('Chưa chọn file Audio MP3. Nhấn "🎧 Chọn Audio" trước nhé!', 'warning');
+        showToast('Chưa nạp Audio MP3. Nhấn "🎧 Chọn file" trước nhé!', 'warning');
         return false;
       }
       return true;
@@ -5113,7 +5243,7 @@
     const addCurrentBookmark = () => {
       if (!requireAudioLoaded()) return;
       const label = inpBmLabel ? inpBmLabel.value.trim() : '';
-      saveEtsBookmark(testNum, audioEl.currentTime, label);
+      saveEtsBookmark(tNum, audioEl.currentTime, label);
       if (inpBmLabel) inpBmLabel.value = '';
       refreshBookmarksUI();
       showToast(`Đã lưu mốc tại ${formatAudioTime(audioEl.currentTime)}!`, 'success');
@@ -5128,18 +5258,40 @@
         if (etsAudioBlobUrl) URL.revokeObjectURL(etsAudioBlobUrl);
         etsAudioBlobUrl = URL.createObjectURL(f);
         etsAudioName = f.name;
+        etsAudioCustomTestNum = tNum;
+        audioSourceMode = 'custom';
+        pendingSeekSec = null;
         resetEtsAudioLoop();
         audioEl.src = etsAudioBlobUrl;
         audioEl.playbackRate = Number(speedSel?.value || state.etsAudioSpeed || 1);
         audioEl.load();
-        const nameEl = $('#etsAudioName', root);
-        if (nameEl) { nameEl.textContent = f.name; nameEl.title = f.name; }
+        setAudioStatus(`🎧 ${f.name}`, 'is-ready');
+        if (btnUseDefault) btnUseDefault.classList.remove('hidden');
         refreshLoopUI();
-        showToast(`Đã nạp Audio: ${f.name}`, 'success');
+        showToast(`Đã nạp Audio từ máy: ${f.name}`, 'success');
+      };
+    }
+
+    if (btnUseDefault) {
+      btnUseDefault.onclick = () => {
+        if (etsAudioBlobUrl) { URL.revokeObjectURL(etsAudioBlobUrl); etsAudioBlobUrl = null; }
+        etsAudioName = '';
+        etsAudioCustomTestNum = null;
+        audioSourceMode = 'r2';
+        pendingSeekSec = null;
+        resetEtsAudioLoop();
+        audioEl.src = getEtsAudioR2Url(tNum);
+        audioEl.playbackRate = Number(speedSel?.value || state.etsAudioSpeed || 1);
+        audioEl.load();
+        setAudioStatus(`☁️ ETS 2022 Test ${padded} (Audio sẵn sàng)`);
+        btnUseDefault.classList.add('hidden');
+        refreshLoopUI();
+        showToast(`Đã chuyển về Audio ETS 2022 Test ${padded} mặc định.`, 'success');
       };
     }
 
     audioEl.addEventListener('timeupdate', () => {
+      highlightActiveAudioPart(audioEl.currentTime);
       const { loopA, loopB, loopActive } = etsAudioState;
       if (loopActive && loopA !== null && loopB !== null && loopB > loopA) {
         if (audioEl.currentTime >= loopB || audioEl.currentTime < loopA - 0.35) {
@@ -5495,8 +5647,9 @@
     if (mobileTimerBtn) mobileTimerBtn.onclick = handleTimerToggle;
     if (focusTimerBtn) focusTimerBtn.onclick = handleTimerToggle;
 
-    // Bind upgraded ETS audio player (seek ±5s/±10s, speed, A-B loop, bookmarks)
-    bindEtsAudioPlayer(runner, s.testNum);
+    // Bind upgraded ETS audio player (auto-load R2 + Part 1-4 jumps + seek ±5s/±10s + speed + A-B loop + bookmarks)
+    const runnerListenPart = (s.selectedParts || []).find((p) => p <= 4) || 1;
+    bindEtsAudioPlayer(runner, s.testNum, { initialPart: runnerListenPart });
 
     // Switch Listening / Reading tab WITHOUT reloading PDF or interrupting Audio
     const switchEtsSheetTab = (tabName) => {

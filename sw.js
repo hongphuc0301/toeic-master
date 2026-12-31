@@ -1,12 +1,12 @@
 /* TOEIC Master — Service Worker (PWA & Offline Support) */
-const SHELL_CACHE = 'toeic-master-shell-v32';
+const SHELL_CACHE = 'toeic-master-shell-v33';
 const PDF_CACHE = 'toeic-master-pdfs-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './style.css?v=28',
-  './app.js?v=25',
+  './style.css?v=29',
+  './app.js?v=26',
   './manifest.json',
   './icon.svg',
   './icon-180.png',
@@ -44,10 +44,11 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // Let partial/range requests (e.g. PDF byte-range streaming) hit network directly
+  // Let partial/range requests (e.g. PDF/Audio byte-range streaming) hit network directly
   if (req.headers.has('range')) return;
 
   const url = new URL(req.url);
+  if (/\.(mp3|m4a|wav|ogg|aac)$/i.test(url.pathname)) return;
   const isSameOrigin = url.origin === self.location.origin;
   const isPdfJsCdn = url.hostname === 'cdnjs.cloudflare.com' && url.pathname.includes('/pdf.js/');
   const isSupabaseCdn = url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/@supabase/supabase-js');
