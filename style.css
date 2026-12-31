@@ -1599,6 +1599,37 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 /* PDF Toolbar Part Jumps & PDF.js Canvas Viewer */
+.ets-doc-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+.ets-doc-tab {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ets-doc-tab:hover {
+  color: var(--text);
+}
+.ets-doc-tab.active {
+  background: var(--primary);
+  color: #fff;
+}
 .ets-part-jumps {
   display: flex;
   flex-wrap: wrap;
@@ -2939,6 +2970,8 @@ button, a, .flashcard-wrapper, .option-item, .ets-opt, .p-btn {
   }
   .ets-workspace .ets-part-jumps::-webkit-scrollbar { display: none; }
   .ets-workspace .ets-part-jumps > strong { display: none; }
+  .ets-workspace .ets-doc-switch { margin-right: 2px; padding: 1px; }
+  .ets-workspace .ets-doc-tab { padding: 2px 6px; font-size: 0.71rem; }
   .ets-workspace .ets-part-jump-btn {
     flex: 1 0 auto;
     padding: 2px 5px;

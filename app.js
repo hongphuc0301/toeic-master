@@ -2952,6 +2952,15 @@
     const map = ETS_AUDIO_PART_TIMES[Number(testNum)];
     return map && typeof map[Number(part)] === 'number' ? map[Number(part)] : 0;
   }
+  const ETS_SCRIPT_PART_PAGES = { 1: 1, 2: 2, 3: 10, 4: 20 };
+  let etsViewerDocState = { testNum: null, examPage: 1, scriptPage: 1 };
+  function getEtsScriptR2Url(testNum) {
+    const padded = String(Number(testNum)).padStart(2, '0');
+    return `${ETS_AUDIO_R2_BASE}/ETS-2022-Test-${padded}-Script.pdf`;
+  }
+  function getEtsScriptPartStartPage(testNum, part) {
+    return ETS_SCRIPT_PART_PAGES[Number(part)] || 1;
+  }
   const ETS_PART_RANGES = [
     { part: 1, section: 'listening', start: 1, end: 6, label: 'Part 1: Photographs (1–6)' },
     { part: 2, section: 'listening', start: 7, end: 31, label: 'Part 2: Question-Response (7–31)' },
@@ -2995,16 +3004,16 @@
     }
   }
 
-  function getTestPdfInk(testNum) {
+  function getTestPdfInk(inkKey) {
     const all = loadAllPdfInk();
-    const key = String(Number(testNum) || 1);
+    const key = typeof inkKey === 'string' && inkKey.trim() ? inkKey.trim() : String(Number(inkKey) || 1);
     return (all[key] && typeof all[key] === 'object') ? all[key] : {};
   }
 
-  function saveTestPdfInk(testNum, pagesMap) {
+  function saveTestPdfInk(inkKey, pagesMap) {
     try {
       const all = loadAllPdfInk();
-      const key = String(Number(testNum) || 1);
+      const key = typeof inkKey === 'string' && inkKey.trim() ? inkKey.trim() : String(Number(inkKey) || 1);
       const cleaned = {};
       Object.entries(pagesMap || {}).forEach(([pg, arr]) => {
         if (Array.isArray(arr) && arr.length) cleaned[pg] = arr;
@@ -3030,9 +3039,21 @@
     return d;
   }
 
-  function mountEtsPdfViewer(container, testNum, pdfSrcBase, initialPage, onPageChange) {
+  function mountEtsPdfViewer(container, testNum, pdfSrcBase, initialPage, onPageChange, viewerOpts = {}) {
     if (!container) return null;
-    let currentPage = Math.max(1, Number(initialPage) || 1);
+    const tNum = Number(testNum) || 1;
+    const docMode = viewerOpts.docMode === 'script' ? 'script' : 'exam';
+    const isScriptMode = docMode === 'script';
+    const activePdfUrl = isScriptMode ? getEtsScriptR2Url(tNum) : pdfSrcBase;
+    const inkStorageKey = isScriptMode ? `script_${tNum}` : String(tNum);
+
+    if (etsViewerDocState.testNum !== tNum) {
+      etsViewerDocState = { testNum: tNum, examPage: Math.max(1, Number(initialPage) || 1), scriptPage: 1 };
+    }
+    let currentPage = Math.max(1, Number(initialPage) || (isScriptMode ? etsViewerDocState.scriptPage : etsViewerDocState.examPage) || 1);
+    if (isScriptMode) etsViewerDocState.scriptPage = currentPage;
+    else etsViewerDocState.examPage = currentPage;
+
     let zoomScale = window.innerWidth <= 768 ? 1.0 : 1.15;
     let pdfDoc = null;
     let observer = null;
@@ -3047,20 +3068,26 @@
     let renderGen = 0;
     let destroyed = false;
     let drawTool = 'none'; // 'none' | 'pen' | 'highlighter'
-    const pageAnnotations = getTestPdfInk(testNum);
+    const pageAnnotations = getTestPdfInk(inkStorageKey);
     const strokeHistory = []; // track page order for Undo
     const engine = getEffectivePdfEngine();
 
-    const partButtons = [1, 2, 3, 4, 5, 6, 7].map((p) => {
-      const pg = getEtsPartStartPage(testNum, p);
+    const partList = isScriptMode ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6, 7];
+    const getModePartPage = (p) => (isScriptMode ? getEtsScriptPartStartPage(tNum, p) : getEtsPartStartPage(tNum, p));
+    const partButtons = partList.map((p) => {
+      const pg = getModePartPage(p);
       return `<button type="button" class="ets-part-jump-btn" data-pdf-part="${p}" title="Nhảy tới Part ${p} (Trang ${pg})">P${p}</button>`;
     }).join('');
 
-    const nativeUrl = (p) => `${pdfSrcBase}#page=${p}&navpanes=0&pagemode=none&view=FitH`;
+    const nativeUrl = (p) => `${activePdfUrl}#page=${p}&navpanes=0&pagemode=none&view=FitH`;
 
     container.innerHTML = `
       <div class="ets-pdf-toolbar">
         <div class="ets-part-jumps">
+          <div class="ets-doc-switch" role="tablist" aria-label="Chuyển Đề thi và Script nghe">
+            <button type="button" class="ets-doc-tab${!isScriptMode ? ' active' : ''}" data-pdf-docmode="exam" title="Xem đề thi ETS 2022 Test ${tNum}">📄 Đề</button>
+            <button type="button" class="ets-doc-tab${isScriptMode ? ' active' : ''}" data-pdf-docmode="script" title="Xem Tapescript &amp; đáp án chi tiết Listening (P1–P4)">📜 Script</button>
+          </div>
           <strong class="small" style="margin-right:2px;">Part:</strong>
           ${partButtons}
         </div>
@@ -3091,8 +3118,8 @@
           <span class="js-pdf-draw-hint-text">✏️ Chế độ vẽ đang bật — vẽ trực tiếp lên trang PDF</span>
           <button type="button" class="pdf-draw-done-btn js-pdf-draw-done">Xong</button>
         </div>
-        <div class="pdfjs-container js-pdfjs-box"><div class="pdfjs-loading">Đang tải đề PDF (tối ưu RAM cho PC, iPad &amp; iPhone)...</div></div>
-      ` : `<iframe class="ets-pdf-frame" src="${esc(nativeUrl(currentPage))}" title="ETS 2022 Test ${testNum} PDF"></iframe>`}
+        <div class="pdfjs-container js-pdfjs-box"><div class="pdfjs-loading">${isScriptMode ? `Đang tải Tapescript Listening Test ${tNum}...` : 'Đang tải đề PDF (tối ưu RAM cho PC, iPad &amp; iPhone)...'}</div></div>
+      ` : `<iframe class="ets-pdf-frame" src="${esc(nativeUrl(currentPage))}" title="ETS 2022 Test ${tNum} ${isScriptMode ? 'Script' : 'PDF'}"></iframe>`}
     `;
 
     const pageInp = $('.js-pdf-page-inp', container);
@@ -3106,9 +3133,9 @@
     const drawDoneBtn = $('.js-pdf-draw-done', container);
 
     const setActivePartHighlight = (pg) => {
-      let activeP = 1;
-      for (let p = 1; p <= 7; p++) {
-        if (pg >= getEtsPartStartPage(testNum, p)) activeP = p;
+      let activeP = partList[0];
+      for (const p of partList) {
+        if (pg >= getModePartPage(p)) activeP = p;
       }
       $$('[data-pdf-part]', container).forEach((b) => {
         b.classList.toggle('active', Number(b.dataset.pdfPart) === activeP);
@@ -3184,7 +3211,7 @@
         if (!Array.isArray(pageAnnotations[key])) pageAnnotations[key] = [];
         pageAnnotations[key].push({ tool: drawTool, points: pts });
         strokeHistory.push(pageNum);
-        saveTestPdfInk(testNum, pageAnnotations);
+        saveTestPdfInk(inkStorageKey, pageAnnotations);
         renderPageSvgStrokes(pageNum, svgEl);
       };
       svgEl.addEventListener('pointerup', finish);
@@ -3337,10 +3364,12 @@
       }
       if (bestPg !== currentPage) {
         currentPage = bestPg;
+        if (isScriptMode) etsViewerDocState.scriptPage = currentPage;
+        else etsViewerDocState.examPage = currentPage;
         if (pageInp && document.activeElement !== pageInp) pageInp.value = currentPage;
         if (openLink) openLink.href = nativeUrl(currentPage);
         setActivePartHighlight(currentPage);
-        if (typeof onPageChange === 'function') onPageChange(currentPage);
+        if (!isScriptMode && typeof onPageChange === 'function') onPageChange(currentPage);
       }
     };
 
@@ -3486,10 +3515,12 @@
     const jumpToPage = (p) => {
       const safeP = Math.max(1, Number(p) || 1);
       currentPage = pdfDoc ? Math.min(safeP, pdfDoc.numPages) : safeP;
+      if (isScriptMode) etsViewerDocState.scriptPage = currentPage;
+      else etsViewerDocState.examPage = currentPage;
       if (pageInp) pageInp.value = currentPage;
       if (openLink) openLink.href = nativeUrl(currentPage);
       setActivePartHighlight(currentPage);
-      if (typeof onPageChange === 'function') onPageChange(currentPage);
+      if (!isScriptMode && typeof onPageChange === 'function') onPageChange(currentPage);
 
       const box = $('.js-pdfjs-box', container);
       if (box && pdfDoc) {
@@ -3509,9 +3540,21 @@
       }
     };
 
-    // Bind toolbar controls & Ink tools
+    // Bind Đề thi / Script nghe switcher & Part jump controls & Ink tools
+    $$('[data-pdf-docmode]', container).forEach((btn) => {
+      btn.onclick = () => {
+        const nextMode = btn.dataset.pdfDocmode === 'script' ? 'script' : 'exam';
+        if (nextMode === docMode) return;
+        const nextPage = nextMode === 'script' ? (etsViewerDocState.scriptPage || 1) : (etsViewerDocState.examPage || 1);
+        destroy();
+        activePdfViewer = mountEtsPdfViewer(container, tNum, pdfSrcBase, nextPage, onPageChange, { ...viewerOpts, docMode: nextMode });
+        if (nextMode === 'script') {
+          showToast(`📜 Đang xem Script nghe ETS Test ${tNum} (P1–P4) — Audio & OMR vẫn giữ nguyên`, 'success');
+        }
+      };
+    });
     $$('[data-pdf-part]', container).forEach((btn) => {
-      btn.onclick = () => jumpToPage(getEtsPartStartPage(testNum, btn.dataset.pdfPart));
+      btn.onclick = () => jumpToPage(getModePartPage(btn.dataset.pdfPart));
     });
     if (penBtn) {
       penBtn.onclick = () => { drawTool = drawTool === 'pen' ? 'none' : 'pen'; syncDrawToolUI(); };
@@ -3537,7 +3580,7 @@
           }
         }
         pageAnnotations[String(targetPg)].pop();
-        saveTestPdfInk(testNum, pageAnnotations);
+        saveTestPdfInk(inkStorageKey, pageAnnotations);
         const svg = container.querySelector(`.pdfjs-page-wrap[data-page="${targetPg}"] .pdf-annotation-layer`);
         renderPageSvgStrokes(targetPg, svg);
       };
@@ -3551,7 +3594,7 @@
           return;
         }
         delete pageAnnotations[key];
-        saveTestPdfInk(testNum, pageAnnotations);
+        saveTestPdfInk(inkStorageKey, pageAnnotations);
         const svg = container.querySelector(`.pdfjs-page-wrap[data-page="${currentPage}"] .pdf-annotation-layer`);
         renderPageSvgStrokes(currentPage, svg);
         showToast(`Đã xóa nét vẽ trên Trang ${currentPage}.`);
@@ -3593,7 +3636,7 @@
         state.etsPdfEngine = nextEng;
         saveState();
         destroy();
-        activePdfViewer = mountEtsPdfViewer(container, testNum, pdfSrcBase, currentPage, onPageChange);
+        activePdfViewer = mountEtsPdfViewer(container, tNum, pdfSrcBase, currentPage, onPageChange, viewerOpts);
       };
     }
 
@@ -3615,7 +3658,7 @@
       try {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         window.pdfjsLib.getDocument({
-          url: pdfSrcBase,
+          url: activePdfUrl,
           disableRange: true,
           disableStream: true
         }).promise
@@ -3626,7 +3669,35 @@
             rebuildPdfJsPages(currentPage);
           })
           .catch(() => {
-            if (!destroyed) fallbackToNative(currentPage);
+            if (destroyed) return;
+            if (isScriptMode) {
+              const box = $('.js-pdfjs-box', container);
+              if (box) {
+                box.innerHTML = `
+                  <div class="pdfjs-loading" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;text-align:center;">
+                    <div>⚠️ Chưa tải được file <strong>ETS-2022-Test-${String(tNum).padStart(2, '0')}-Script.pdf</strong> từ Cloudflare R2.</div>
+                    <div class="small muted">Hãy đảm bảo đã upload 10 file <code>ETS-2022-Test-XX-Script.pdf</code> vào thư mục <code>toeic/ets2022/</code> trên R2 và kiểm tra mạng.</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                      <button type="button" class="btn btn-sm btn-primary js-script-retry">🔄 Thử lại</button>
+                      <a class="btn btn-sm btn-secondary" href="${esc(activePdfUrl)}" target="_blank" rel="noopener">↗ Mở trực tiếp</a>
+                      <button type="button" class="btn btn-sm btn-ghost js-script-back">📄 Quay lại Đề thi</button>
+                    </div>
+                  </div>
+                `;
+                const rBtn = $('.js-script-retry', box);
+                if (rBtn) rBtn.onclick = () => {
+                  destroy();
+                  activePdfViewer = mountEtsPdfViewer(container, tNum, pdfSrcBase, currentPage, onPageChange, { ...viewerOpts, docMode: 'script' });
+                };
+                const bBtn = $('.js-script-back', box);
+                if (bBtn) bBtn.onclick = () => {
+                  destroy();
+                  activePdfViewer = mountEtsPdfViewer(container, tNum, pdfSrcBase, etsViewerDocState.examPage || 1, onPageChange, { ...viewerOpts, docMode: 'exam' });
+                };
+              }
+              return;
+            }
+            fallbackToNative(currentPage);
           });
       } catch {
         fallbackToNative(currentPage);
