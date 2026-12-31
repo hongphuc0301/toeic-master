@@ -3,6 +3,7 @@ Full 10 Test ETS 2022 Raw-1.pdf
 *.zip
 ets2022-audio/
 TOEIC-R2-Upload/
+temp/
 
 # OS & editor files
 .DS_Store

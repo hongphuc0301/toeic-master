@@ -7,23 +7,48 @@
     "level": "Cơ bản · Tần suất rất cao",
     "formula": "Khẳng định: S + V(s/es) | Phủ định: S + do/does + not + V1 | Bị động: S + am/is/are + V3/ed",
     "usage": "Diễn tả sự thật hiển nhiên, lịch trình cố định (tàu/xe/họp), thói quen, chính sách công ty hoặc dùng trong mệnh đề thời gian/điều kiện loại 1.",
-    "signals": ["every day/week/month", "always", "usually", "often", "regularly", "annually", "quarterly", "on Mondays"],
+    "signals": [
+      "every day/week/month",
+      "always",
+      "usually",
+      "often",
+      "regularly",
+      "annually",
+      "quarterly",
+      "on Mondays"
+    ],
     "toeicTip": "Trong mệnh đề trạng ngữ chỉ thời gian (when, once, until, as soon as, before, after) hoặc mệnh đề If loại 1, dù nói về tương lai vẫn chia Hiện tại đơn, KHÔNG dùng 'will'.",
     "commonMistake": "Sai: When the manager will arrive, we will start. → Đúng: When the manager arrives, we will start.",
     "examples": [
-      {"en": "The company conducts an internal audit annually.", "vi": "Công ty tiến hành kiểm toán nội bộ hàng năm."},
-      {"en": "If the shipment arrives on time, we will notify the client.", "vi": "Nếu lô hàng đến đúng giờ, chúng tôi sẽ thông báo cho khách hàng."}
+      {
+        "en": "The company conducts an internal audit annually.",
+        "vi": "Công ty tiến hành kiểm toán nội bộ hàng năm."
+      },
+      {
+        "en": "If the shipment arrives on time, we will notify the client.",
+        "vi": "Nếu lô hàng đến đúng giờ, chúng tôi sẽ thông báo cho khách hàng."
+      }
     ],
     "quiz": [
       {
         "q": "The shuttle bus ______ from the main gate every twenty minutes.",
-        "options": ["depart", "departs", "departing", "is departed"],
+        "options": [
+          "depart",
+          "departs",
+          "departing",
+          "is departed"
+        ],
         "answer": "B",
         "explain": "Chủ ngữ số ít 'The shuttle bus' + dấu hiệu lịch trình 'every twenty minutes' → chia Hiện tại đơn 'departs'."
       },
       {
         "q": "Please contact HR as soon as your visa application ______ approved.",
-        "options": ["is", "will be", "was", "being"],
+        "options": [
+          "is",
+          "will be",
+          "was",
+          "being"
+        ],
         "answer": "A",
         "explain": "Sau mệnh đề thời gian 'as soon as' dùng Hiện tại đơn (bị động: is approved), không dùng 'will be'."
       }
@@ -37,17 +62,35 @@
     "level": "Cơ bản · Tần suất cao",
     "formula": "Chủ động: S + am/is/are + V-ing | Bị động: S + am/is/are + being + V3/ed",
     "usage": "Diễn tả hành động đang diễn ra ngay lúc nói, dự án đang tiến hành trong giai đoạn hiện tại, hoặc kế hoạch tương lai đã chốt lịch.",
-    "signals": ["currently", "at the moment", "at present", "now", "this week/month", "for the time being"],
+    "signals": [
+      "currently",
+      "at the moment",
+      "at present",
+      "now",
+      "this week/month",
+      "for the time being"
+    ],
     "toeicTip": "Cực hay xuất hiện trong Part 1 (mô tả tranh đang làm gì) và Part 5 với trạng từ 'currently' (đang tiến hành).",
     "commonMistake": "Không chia tiếp diễn với động từ chỉ trạng thái (know, belong, own, include, consist of).",
     "examples": [
-      {"en": "Facilities management is currently renovating the west wing.", "vi": "Ban quản lý cơ sở vật chất hiện đang cải tạo khu cánh tây."},
-      {"en": "The new database is being tested by our IT team.", "vi": "Cơ sở dữ liệu mới đang được đội ngũ CNTT kiểm thử."}
+      {
+        "en": "Facilities management is currently renovating the west wing.",
+        "vi": "Ban quản lý cơ sở vật chất hiện đang cải tạo khu cánh tây."
+      },
+      {
+        "en": "The new database is being tested by our IT team.",
+        "vi": "Cơ sở dữ liệu mới đang được đội ngũ CNTT kiểm thử."
+      }
     ],
     "quiz": [
       {
         "q": "Our marketing department ______ a new loyalty program at the moment.",
-        "options": ["develops", "is developing", "developed", "has developed"],
+        "options": [
+          "develops",
+          "is developing",
+          "developed",
+          "has developed"
+        ],
         "answer": "B",
         "explain": "Có dấu hiệu 'at the moment' → dùng Hiện tại tiếp diễn 'is developing'."
       }
@@ -61,17 +104,36 @@
     "level": "Trọng tâm · Rất hay ra thi",
     "formula": "Chủ động: S + have/has + V3/ed | Bị động: S + have/has + been + V3/ed",
     "usage": "Diễn tả hành động bắt đầu trong quá khứ và còn kéo dài đến hiện tại, hoặc vừa xảy ra và để lại kết quả hiện tại.",
-    "signals": ["since + mốc thời gian / S+V(quá khứ)", "for + khoảng thời gian", "over/in the past + số năm", "recently", "already", "yet", "so far"],
+    "signals": [
+      "since + mốc thời gian / S+V(quá khứ)",
+      "for + khoảng thời gian",
+      "over/in the past + số năm",
+      "recently",
+      "already",
+      "yet",
+      "so far"
+    ],
     "toeicTip": "Thấy 'since' hoặc 'over the past/last 5 years' → 95% chọn Hiện tại hoàn thành (have/has + V3).",
     "commonMistake": "Nhầm lẫn dùng Quá khứ đơn khi có 'since last year' hoặc 'for the past three months'.",
     "examples": [
-      {"en": "Sales have increased by 20 percent since the new director joined.", "vi": "Doanh số đã tăng 20% kể từ khi giám đốc mới gia nhập."},
-      {"en": "Over the past decade, the firm has opened twelve branches.", "vi": "Trong thập kỷ qua, công ty đã mở mười hai chi nhánh."}
+      {
+        "en": "Sales have increased by 20 percent since the new director joined.",
+        "vi": "Doanh số đã tăng 20% kể từ khi giám đốc mới gia nhập."
+      },
+      {
+        "en": "Over the past decade, the firm has opened twelve branches.",
+        "vi": "Trong thập kỷ qua, công ty đã mở mười hai chi nhánh."
+      }
     ],
     "quiz": [
       {
         "q": "Ms. Park ______ as a senior financial analyst here since 2019.",
-        "options": ["works", "worked", "has worked", "will work"],
+        "options": [
+          "works",
+          "worked",
+          "has worked",
+          "will work"
+        ],
         "answer": "C",
         "explain": "Có dấu hiệu 'since 2019' → dùng Hiện tại hoàn thành 'has worked'."
       }
@@ -85,17 +147,35 @@
     "level": "Cơ bản · Tần suất rất cao",
     "formula": "Chủ động: S + V2/ed | Phủ định: S + did + not + V1 | Bị động: S + was/were + V3/ed",
     "usage": "Diễn tả sự việc đã xảy ra và kết thúc hoàn toàn tại một mốc thời gian xác định trong quá khứ.",
-    "signals": ["yesterday", "last week/month/year", "... ago", "in 2021", "previously", "earlier today"],
+    "signals": [
+      "yesterday",
+      "last week/month/year",
+      "... ago",
+      "in 2021",
+      "previously",
+      "earlier today"
+    ],
     "toeicTip": "Nếu có mốc thời gian quá khứ cụ thể (last quarter, in 2020, two weeks ago) mà KHÔNG có 'since/by' → chọn ngay Quá khứ đơn.",
     "commonMistake": "Dùng Hiện tại hoàn thành với mốc quá khứ đã chấm dứt (Sai: has launched last year).",
     "examples": [
-      {"en": "The board approved the merger last Friday.", "vi": "Hội đồng quản trị đã phê duyệt vụ sáp nhập vào thứ Sáu tuần trước."},
-      {"en": "All defective units were replaced two days ago.", "vi": "Tất cả sản phẩm lỗi đã được thay thế hai ngày trước."}
+      {
+        "en": "The board approved the merger last Friday.",
+        "vi": "Hội đồng quản trị đã phê duyệt vụ sáp nhập vào thứ Sáu tuần trước."
+      },
+      {
+        "en": "All defective units were replaced two days ago.",
+        "vi": "Tất cả sản phẩm lỗi đã được thay thế hai ngày trước."
+      }
     ],
     "quiz": [
       {
         "q": "Last quarter, the retail division ______ record revenue across Asia.",
-        "options": ["achieves", "achieved", "has achieved", "will achieve"],
+        "options": [
+          "achieves",
+          "achieved",
+          "has achieved",
+          "will achieve"
+        ],
         "answer": "B",
         "explain": "Mốc thời gian đã kết thúc 'Last quarter' → chia Quá khứ đơn 'achieved'."
       }
@@ -109,17 +189,34 @@
     "level": "Trung cấp · Ăn điểm 700+",
     "formula": "Chủ động: S + had + V3/ed | Bị động: S + had + been + V3/ed",
     "usage": "Diễn tả một hành động xảy ra TRƯỚC một hành động hoặc mốc thời gian khác trong quá khứ.",
-    "signals": ["by + mốc quá khứ", "before + S + V(quá khứ)", "after", "by the time + S + V(quá khứ)", "already (trong ngữ cảnh quá khứ)"],
+    "signals": [
+      "by + mốc quá khứ",
+      "before + S + V(quá khứ)",
+      "after",
+      "by the time + S + V(quá khứ)",
+      "already (trong ngữ cảnh quá khứ)"
+    ],
     "toeicTip": "Cặp đôi kinh điển: 'By the time + Quá khứ đơn, Quá khứ hoàn thành (had + V3)'.",
     "commonMistake": "Dùng had + V3 khi chỉ có một hành động quá khứ đơn lẻ mà không có mốc so sánh.",
     "examples": [
-      {"en": "By the time we reached the hall, the briefing had already started.", "vi": "Vào lúc chúng tôi đến hội trường, buổi họp ngắn đã bắt đầu rồi."},
-      {"en": "She had worked in logistics for six years before moving to HR.", "vi": "Cô ấy đã làm logistics 6 năm trước khi chuyển sang nhân sự."}
+      {
+        "en": "By the time we reached the hall, the briefing had already started.",
+        "vi": "Vào lúc chúng tôi đến hội trường, buổi họp ngắn đã bắt đầu rồi."
+      },
+      {
+        "en": "She had worked in logistics for six years before moving to HR.",
+        "vi": "Cô ấy đã làm logistics 6 năm trước khi chuyển sang nhân sự."
+      }
     ],
     "quiz": [
       {
         "q": "By the time the technician arrived, the staff ______ the backup files.",
-        "options": ["restore", "restores", "had restored", "will restore"],
+        "options": [
+          "restore",
+          "restores",
+          "had restored",
+          "will restore"
+        ],
         "answer": "C",
         "explain": "'By the time + V2 (arrived)' → mệnh đề chính chia Quá khứ hoàn thành 'had restored'."
       }
@@ -133,17 +230,34 @@
     "level": "Trọng tâm · Rất hay ra thi",
     "formula": "Tương lai đơn: S + will + V1 (Bị động: will be + V3) | Tương lai hoàn thành: S + will have + V3/ed",
     "usage": "Tương lai đơn dùng cho thông báo, kế hoạch sắp tới. Tương lai hoàn thành dùng cho hành động sẽ hoàn tất TRƯỚC một mốc thời gian tương lai.",
-    "signals": ["tomorrow", "next week/month", "soon", "upcoming", "by + mốc tương lai (by next Friday / by the end of the year)"],
+    "signals": [
+      "tomorrow",
+      "next week/month",
+      "soon",
+      "upcoming",
+      "by + mốc tương lai (by next Friday / by the end of the year)"
+    ],
     "toeicTip": "Thấy 'by + mốc tương lai' (ví dụ: by next Friday, by 2028) hoặc 'by the time + Hiện tại đơn' → ưu tiên chọn Tương lai hoàn thành (will have + V3).",
     "commonMistake": "Quên chia 'will be + V3' khi chủ ngữ là vật (ví dụ: The report will be submitted).",
     "examples": [
-      {"en": "The software upgrade will take place this Sunday at midnight.", "vi": "Việc nâng cấp phần mềm sẽ diễn ra vào nửa đêm Chủ nhật này."},
-      {"en": "By next June, the team will have completed all three phases.", "vi": "Tính đến tháng Sáu tới, nhóm sẽ đã hoàn thành cả ba giai đoạn."}
+      {
+        "en": "The software upgrade will take place this Sunday at midnight.",
+        "vi": "Việc nâng cấp phần mềm sẽ diễn ra vào nửa đêm Chủ nhật này."
+      },
+      {
+        "en": "By next June, the team will have completed all three phases.",
+        "vi": "Tính đến tháng Sáu tới, nhóm sẽ đã hoàn thành cả ba giai đoạn."
+      }
     ],
     "quiz": [
       {
         "q": "By the end of next month, all employees ______ the mandatory safety course.",
-        "options": ["completed", "have completed", "will have completed", "completing"],
+        "options": [
+          "completed",
+          "have completed",
+          "will have completed",
+          "completing"
+        ],
         "answer": "C",
         "explain": "Có 'By + mốc tương lai (the end of next month)' → dùng Tương lai hoàn thành 'will have completed'."
       }
@@ -157,23 +271,44 @@
     "level": "Số 1 Part 5 (chiếm ~25–30% câu)",
     "formula": "a/an/the + (Adv) + (Adj) + N | S + V + O | Adv bổ nghĩa cho V, Adj, Adv khác hoặc cả câu",
     "usage": "Nhìn từ đứng NGAY TRƯỚC và NGAY SAU chỗ trống để xác định từ loại mà không cần dịch hết cả câu.",
-    "signals": ["Đuôi Danh từ: -tion, -ment, -ness, -ity, -ance/-ence, -er/-or", "Đuôi Tính từ: -al, -ive, -ous, -ful, -able/-ible, -ic", "Đuôi Trạng từ: -ly (trừ friendly, timely, costly là Adj)", "Đuôi Động từ: -ize, -ate, -ify, -en"],
+    "signals": [
+      "Đuôi Danh từ: -tion, -ment, -ness, -ity, -ance/-ence, -er/-or",
+      "Đuôi Tính từ: -al, -ive, -ous, -ful, -able/-ible, -ic",
+      "Đuôi Trạng từ: -ly (trừ friendly, timely, costly là Adj)",
+      "Đuôi Động từ: -ize, -ate, -ify, -en"
+    ],
     "toeicTip": "Mẹo 3 giây: Sau tính từ sở hữu (your/our/its/their) hoặc mạo từ (a/an/the) nếu phía sau là giới từ/dấu chấm → điền Danh từ. Trước tính từ hoặc sau động từ thường → điền Trạng từ.",
     "commonMistake": "Nhầm 'timely', 'costly', 'friendly', 'quarterly' là trạng từ — thực chất chúng là TÍNH TỪ!",
     "examples": [
-      {"en": "We appreciate your prompt cooperation.", "vi": "Chúng tôi cảm kích sự hợp tác nhanh chóng của bạn. (your + Adj + N)"},
-      {"en": "The new system operates remarkably efficiently.", "vi": "Hệ thống mới vận hành cực kỳ hiệu quả. (V + Adv + Adv)"}
+      {
+        "en": "We appreciate your prompt cooperation.",
+        "vi": "Chúng tôi cảm kích sự hợp tác nhanh chóng của bạn. (your + Adj + N)"
+      },
+      {
+        "en": "The new system operates remarkably efficiently.",
+        "vi": "Hệ thống mới vận hành cực kỳ hiệu quả. (V + Adv + Adv)"
+      }
     ],
     "quiz": [
       {
         "q": "All applicants must submit a ______ completed registration form.",
-        "options": ["full", "fully", "fullness", "fill"],
+        "options": [
+          "full",
+          "fully",
+          "fullness",
+          "fill"
+        ],
         "answer": "B",
         "explain": "Đứng trước phân từ/tính từ 'completed' cần Trạng từ 'fully' (hoàn toàn)."
       },
       {
         "q": "The board praised the team for its ______ in reducing operating costs.",
-        "options": ["succeed", "successful", "successfully", "success"],
+        "options": [
+          "succeed",
+          "successful",
+          "successfully",
+          "success"
+        ],
         "answer": "D",
         "explain": "Sau tính từ sở hữu 'its' và trước giới từ 'in' cần Danh từ 'success'."
       }
@@ -187,17 +322,34 @@
     "level": "Trọng tâm Part 5–6",
     "formula": "Chủ ngữ số ít → V(s/es) / is / was / has | Chủ ngữ số nhiều → V1 / are / were / have",
     "usage": "Bỏ qua cụm giới từ xen giữa (of/in/with/along with...) để tìm đúng Danh từ chính làm chủ ngữ.",
-    "signals": ["Each / Every + N số ít → V số ít", "The number of + N nhiều → V số ít", "A number of + N nhiều → V số nhiều", "Neither A nor B / Either A or B → chia theo B", "V-ing / To-V làm chủ ngữ → V số ít"],
+    "signals": [
+      "Each / Every + N số ít → V số ít",
+      "The number of + N nhiều → V số ít",
+      "A number of + N nhiều → V số nhiều",
+      "Neither A nor B / Either A or B → chia theo B",
+      "V-ing / To-V làm chủ ngữ → V số ít"
+    ],
     "toeicTip": "Gặp cấu trúc 'N1 + of/with/in + N2 + [chỗ trống V]' → động từ luôn chia theo N1, KHÔNG chia theo N2 đứng sát nó.",
     "commonMistake": "Chia động từ theo danh từ ngay trước chỗ trống (Sai: The list of items are ready → Đúng: is ready).",
     "examples": [
-      {"en": "The number of online orders has risen sharply this year.", "vi": "Số lượng đơn hàng trực tuyến đã tăng mạnh năm nay. (V số ít)"},
-      {"en": "A number of attendees have requested vegetarian meals.", "vi": "Một số người tham dự đã yêu cầu suất ăn chay. (V số nhiều)"}
+      {
+        "en": "The number of online orders has risen sharply this year.",
+        "vi": "Số lượng đơn hàng trực tuyến đã tăng mạnh năm nay. (V số ít)"
+      },
+      {
+        "en": "A number of attendees have requested vegetarian meals.",
+        "vi": "Một số người tham dự đã yêu cầu suất ăn chay. (V số nhiều)"
+      }
     ],
     "quiz": [
       {
         "q": "Each of the regional branches ______ required to submit a monthly budget.",
-        "options": ["are", "is", "were", "have"],
+        "options": [
+          "are",
+          "is",
+          "were",
+          "have"
+        ],
         "answer": "B",
         "explain": "'Each of + N số nhiều' luôn chia động từ số ít → 'is'."
       }
@@ -211,17 +363,32 @@
     "level": "Trọng tâm Part 1, 5, 6",
     "formula": "Bị động: S + be (chia theo thì) + V3/ed (+ by O)",
     "usage": "Dùng bị động khi chủ ngữ chịu tác động của hành động. Rất phổ biến trong thông báo, chính sách và Part 1.",
-    "signals": ["Chủ ngữ là vật/sự việc", "Sau chỗ trống KHÔNG có tân ngữ (chỉ có giới từ: in, at, by, to, for... hoặc dấu chấm)", "Modal + be + V3 (must be signed, should be sent)"],
+    "signals": [
+      "Chủ ngữ là vật/sự việc",
+      "Sau chỗ trống KHÔNG có tân ngữ (chỉ có giới từ: in, at, by, to, for... hoặc dấu chấm)",
+      "Modal + be + V3 (must be signed, should be sent)"
+    ],
     "toeicTip": "Mẹo nhanh: Nếu động từ là ngoại động từ (submit, approve, complete, send, hold) và ngay sau chỗ trống là giới từ (on/by/for/at) chứ không có Danh từ tân ngữ → chọn Bị động!",
     "commonMistake": "Chia bị động cho nội động từ (occur, happen, arrive, remain, consist) — các động từ này KHÔNG có dạng bị động.",
     "examples": [
-      {"en": "All expense reports must be approved by the department head.", "vi": "Mọi báo cáo chi phí phải được trưởng phòng phê duyệt."},
-      {"en": "The annual conference will be held in Singapore.", "vi": "Hội nghị thường niên sẽ được tổ chức tại Singapore."}
+      {
+        "en": "All expense reports must be approved by the department head.",
+        "vi": "Mọi báo cáo chi phí phải được trưởng phòng phê duyệt."
+      },
+      {
+        "en": "The annual conference will be held in Singapore.",
+        "vi": "Hội nghị thường niên sẽ được tổ chức tại Singapore."
+      }
     ],
     "quiz": [
       {
         "q": "The updated employee handbook ______ to all staff members yesterday.",
-        "options": ["distributed", "was distributed", "distributing", "distributes"],
+        "options": [
+          "distributed",
+          "was distributed",
+          "distributing",
+          "distributes"
+        ],
         "answer": "B",
         "explain": "Chủ ngữ vật 'handbook' + sau chỗ trống là giới từ 'to' (không có tân ngữ) + 'yesterday' → bị động quá khứ đơn 'was distributed'."
       }
@@ -235,17 +402,32 @@
     "level": "Bẫy kinh điển Part 5–6",
     "formula": "Liên từ + Mệnh đề (S + V) | Giới từ + Cụm danh từ / V-ing",
     "usage": "Phân biệt nhóm từ có cùng nghĩa nhưng khác cấu trúc theo sau: Chỉ nguyên nhân, chỉ sự tương phản, chỉ thời gian.",
-    "signals": ["Tương phản: Although / Even though / Though (+ S+V) vs Despite / In spite of (+ N/V-ing)", "Nguyên nhân: Because / Since / As (+ S+V) vs Because of / Due to / Owing to (+ N/V-ing)", "Thời gian: While (+ S+V) vs During (+ N)"],
+    "signals": [
+      "Tương phản: Although / Even though / Though (+ S+V) vs Despite / In spite of (+ N/V-ing)",
+      "Nguyên nhân: Because / Since / As (+ S+V) vs Because of / Due to / Owing to (+ N/V-ing)",
+      "Thời gian: While (+ S+V) vs During (+ N)"
+    ],
     "toeicTip": "Đếm xem sau chỗ trống có Động từ chia thì không: có S+V → chọn Liên từ; chỉ có Cụm danh từ/V-ing → chọn Giới từ.",
     "commonMistake": "Dùng 'Although + heavy rain' hoặc 'Despite + it rained' (ngược cấu trúc).",
     "examples": [
-      {"en": "Despite the budget cuts, the team launched the product on time.", "vi": "Mặc dù bị cắt ngân sách, nhóm vẫn ra mắt sản phẩm đúng hạn."},
-      {"en": "Although the budget was cut, the team launched the product on time.", "vi": "Mặc dù ngân sách bị cắt, nhóm vẫn ra mắt sản phẩm đúng hạn."}
+      {
+        "en": "Despite the budget cuts, the team launched the product on time.",
+        "vi": "Mặc dù bị cắt ngân sách, nhóm vẫn ra mắt sản phẩm đúng hạn."
+      },
+      {
+        "en": "Although the budget was cut, the team launched the product on time.",
+        "vi": "Mặc dù ngân sách bị cắt, nhóm vẫn ra mắt sản phẩm đúng hạn."
+      }
     ],
     "quiz": [
       {
         "q": "______ the flight delay, Mr. Sato arrived in time for the afternoon briefing.",
-        "options": ["Although", "Despite", "Because", "While"],
+        "options": [
+          "Although",
+          "Despite",
+          "Because",
+          "While"
+        ],
         "answer": "B",
         "explain": "'the flight delay' là cụm danh từ (không có động từ chia thì) và mang nghĩa tương phản → chọn giới từ 'Despite'."
       }
@@ -259,17 +441,32 @@
     "level": "Trung cấp – Nâng cao",
     "formula": "N(người) + who/whom | N(vật) + which | N + whose + N | Rút gọn chủ động: V-ing | Rút gọn bị động: V3/ed",
     "usage": "Bổ nghĩa cho danh từ đứng trước. Trong TOEIC đặc biệt hay kiểm tra 'whose + N' và rút gọn mệnh đề quan hệ.",
-    "signals": ["Không dùng 'that' sau dấu phẩy (,) hoặc sau giới từ (in which, for whom)", "whose + Danh từ (sở hữu của cả người và vật)", "V-ing (chủ động) vs V3/ed (bị động)"],
+    "signals": [
+      "Không dùng 'that' sau dấu phẩy (,) hoặc sau giới từ (in which, for whom)",
+      "whose + Danh từ (sở hữu của cả người và vật)",
+      "V-ing (chủ động) vs V3/ed (bị động)"
+    ],
     "toeicTip": "Nếu thấy 1 câu đã có sẵn Động từ chính rồi mà xuất hiện chỗ trống ngay sau Danh từ → thường là Rút gọn mệnh đề quan hệ (chọn V-ing nếu sau có tân ngữ, V3/ed nếu sau là giới từ).",
     "commonMistake": "Dùng 'which' sau dấu phẩy thay vì 'that', hoặc quên rằng 'whose' dùng được cho cả vật (the firm whose headquarters...).",
     "examples": [
-      {"en": "Employees wishing to join the workshop should sign up by Friday.", "vi": "Nhân viên muốn tham gia hội thảo nên đăng ký trước thứ Sáu. (rút gọn chủ động)"},
-      {"en": "The contract signed yesterday takes effect next month.", "vi": "Hợp đồng được ký hôm qua có hiệu lực vào tháng tới. (rút gọn bị động)"}
+      {
+        "en": "Employees wishing to join the workshop should sign up by Friday.",
+        "vi": "Nhân viên muốn tham gia hội thảo nên đăng ký trước thứ Sáu. (rút gọn chủ động)"
+      },
+      {
+        "en": "The contract signed yesterday takes effect next month.",
+        "vi": "Hợp đồng được ký hôm qua có hiệu lực vào tháng tới. (rút gọn bị động)"
+      }
     ],
     "quiz": [
       {
         "q": "Customers ______ orders exceed $500 qualify for complimentary shipping.",
-        "options": ["who", "which", "whose", "whom"],
+        "options": [
+          "who",
+          "which",
+          "whose",
+          "whom"
+        ],
         "answer": "C",
         "explain": "Sau chỗ trống là danh từ 'orders' thuộc sở hữu của 'Customers' → dùng 'whose'."
       }
@@ -283,17 +480,34 @@
     "level": "Trọng tâm 650–850+",
     "formula": "Loại 1: If + HTĐ, will/can/may + V1 (Đảo: Should + S + V1) | Loại 2: If + QKĐ (were), would + V1 (Đảo: Were + S...) | Loại 3: If + had V3, would have V3 (Đảo: Had + S + V3)",
     "usage": "Diễn tả điều kiện có thật ở tương lai, giả định trái hiện tại, hoặc giả định trái quá khứ.",
-    "signals": ["Should you have any questions...", "Were we to expand...", "Had the team checked...", "Unless (= If ... not)", "Provided that / As long as"],
+    "signals": [
+      "Should you have any questions...",
+      "Were we to expand...",
+      "Had the team checked...",
+      "Unless (= If ... not)",
+      "Provided that / As long as"
+    ],
     "toeicTip": "Câu mở đầu bằng 'Should you need / have...' cực kỳ phổ biến trong email thương mại Part 6 & 7 — đây là đảo ngữ câu điều kiện loại 1 (bằng 'If you should need...').",
     "commonMistake": "Chia 'will' ngay trong mệnh đề If loại 1.",
     "examples": [
-      {"en": "Should you require further assistance, please dial extension 105.", "vi": "Nếu quý khách cần hỗ trợ thêm, vui lòng bấm số máy lẻ 105."},
-      {"en": "Had we ordered earlier, the supplies would have arrived by Monday.", "vi": "Nếu chúng ta đặt sớm hơn, vật tư đã đến trước thứ Hai."}
+      {
+        "en": "Should you require further assistance, please dial extension 105.",
+        "vi": "Nếu quý khách cần hỗ trợ thêm, vui lòng bấm số máy lẻ 105."
+      },
+      {
+        "en": "Had we ordered earlier, the supplies would have arrived by Monday.",
+        "vi": "Nếu chúng ta đặt sớm hơn, vật tư đã đến trước thứ Hai."
+      }
     ],
     "quiz": [
       {
         "q": "______ you have any questions regarding your invoice, please reply to this email.",
-        "options": ["Should", "Had", "Were", "Did"],
+        "options": [
+          "Should",
+          "Had",
+          "Were",
+          "Did"
+        ],
         "answer": "A",
         "explain": "Đảo ngữ điều kiện loại 1 trong email công sở: 'Should + S + V1 (have)'."
       }
@@ -307,17 +521,33 @@
     "level": "Trọng tâm Part 5–6",
     "formula": "V + V-ing | V + to-V | Giới từ (in/on/at/of/for/by/without/to*) + V-ing",
     "usage": "Ghi nhớ nhóm động từ và cụm giới từ có 'to' nhưng vẫn đi với V-ing.",
-    "signals": ["+ V-ing: recommend, suggest, consider, avoid, postpone, finish, enjoy", "+ to-V: decide, plan, agree, expect, offer, require, fail, manage", "Cụm 'to + V-ing': look forward to, be dedicated/committed to, object to, be accustomed to", "Giới từ thời gian: at (giờ), on (ngày/thứ), in (tháng/năm), by (hạn chót), until (kéo dài tới), within (trong vòng)"],
+    "signals": [
+      "+ V-ing: recommend, suggest, consider, avoid, postpone, finish, enjoy",
+      "+ to-V: decide, plan, agree, expect, offer, require, fail, manage",
+      "Cụm 'to + V-ing': look forward to, be dedicated/committed to, object to, be accustomed to",
+      "Giới từ thời gian: at (giờ), on (ngày/thứ), in (tháng/năm), by (hạn chót), until (kéo dài tới), within (trong vòng)"
+    ],
     "toeicTip": "Thấy 'look forward to' hoặc 'be committed to' → lập tức chọn V-ing (hoặc Danh từ), KHÔNG bị lừa chọn V1!",
     "commonMistake": "Chọn 'look forward to meet you' thay vì 'look forward to meeting you'.",
     "examples": [
-      {"en": "We look forward to welcoming you at the annual summit.", "vi": "Chúng tôi mong chờ được đón tiếp bạn tại hội nghị thường niên."},
-      {"en": "Please submit your reimbursement claim within 14 days.", "vi": "Vui lòng nộp yêu cầu hoàn chi phí trong vòng 14 ngày."}
+      {
+        "en": "We look forward to welcoming you at the annual summit.",
+        "vi": "Chúng tôi mong chờ được đón tiếp bạn tại hội nghị thường niên."
+      },
+      {
+        "en": "Please submit your reimbursement claim within 14 days.",
+        "vi": "Vui lòng nộp yêu cầu hoàn chi phí trong vòng 14 ngày."
+      }
     ],
     "quiz": [
       {
         "q": "The committee is considering ______ the quarterly meeting to next Tuesday.",
-        "options": ["postpone", "to postpone", "postponing", "postponed"],
+        "options": [
+          "postpone",
+          "to postpone",
+          "postponing",
+          "postponed"
+        ],
         "answer": "C",
         "explain": "Động từ 'consider' luôn đi với V-ing → 'postponing'."
       }
@@ -331,17 +561,33 @@
     "level": "Nguồn: E:\\Toeic · Chinh phục Part 1",
     "formula": "S + be + V-ing | S + be + V3 | S + be + giới từ | There is/are + N | S + have been + V3 | S + be + being + V3 | S + get/have + O + V3",
     "usage": "Áp dụng kỹ thuật 'đầu bút chì': đặt bút ở A — chắc đúng tô luôn, chắc sai chuyển sang B, lưỡng lự giữ nguyên bút để nghe tiếp rồi chọn đáp án ít sai nhất.",
-    "signals": ["Tranh KHÔNG có người + nghe 'she/he' → LOẠI NGAY", "Tranh KHÔNG có người + nghe 'is/are BEING + V3' → 99% SAI", "Phân biệt động từ hành động (putting on) vs trạng thái (wearing)", "Bẫy âm gần giống: raise/erase, dock/duck, filed/piled, writing/riding"],
+    "signals": [
+      "Tranh KHÔNG có người + nghe 'she/he' → LOẠI NGAY",
+      "Tranh KHÔNG có người + nghe 'is/are BEING + V3' → 99% SAI",
+      "Phân biệt động từ hành động (putting on) vs trạng thái (wearing)",
+      "Bẫy âm gần giống: raise/erase, dock/duck, filed/piled, writing/riding"
+    ],
     "toeicTip": "Nguyên tắc 'Sai 1 từ là sai cả câu': đừng bị dụ bởi danh từ quen thuộc có trong tranh — hãy nghe kỹ ĐỘNG TỪ chính và GIỚI TỪ chỉ vị trí.",
     "commonMistake": "Chọn câu có 'is being + V3' cho tranh chỉ có đồ vật không có người tác động (ví dụ: tranh bàn ghế trống mà chọn 'Chairs are being arranged').",
     "examples": [
-      {"en": "Some boxes have been stacked on the warehouse shelves.", "vi": "Một số thùng hàng đã được xếp trên kệ kho. (Trạng thái tĩnh — tranh không có người)"},
-      {"en": "A woman is having her documents copied at the desk.", "vi": "Một người phụ nữ đang nhờ photo tài liệu tại bàn. (Cấu trúc nhờ vả have + O + V3)"}
+      {
+        "en": "Some boxes have been stacked on the warehouse shelves.",
+        "vi": "Một số thùng hàng đã được xếp trên kệ kho. (Trạng thái tĩnh — tranh không có người)"
+      },
+      {
+        "en": "A woman is having her documents copied at the desk.",
+        "vi": "Một người phụ nữ đang nhờ photo tài liệu tại bàn. (Cấu trúc nhờ vả have + O + V3)"
+      }
     ],
     "quiz": [
       {
         "q": "Khi tranh CHỈ có đồ vật (không có con người) và băng đọc 'The chairs are being stacked in the corner', bạn nên làm gì?",
-        "options": ["Chọn ngay vì có từ 'chairs'", "Loại ngay vì bị động tiếp diễn 'being + V3' cần có người đang thực hiện", "Giữ lại vì luôn đúng", "Chỉ loại nếu là tranh ngoài trời"],
+        "options": [
+          "Chọn ngay vì có từ 'chairs'",
+          "Loại ngay vì bị động tiếp diễn 'being + V3' cần có người đang thực hiện",
+          "Giữ lại vì luôn đúng",
+          "Chỉ loại nếu là tranh ngoài trời"
+        ],
         "answer": "B",
         "explain": "Cấu trúc 'be + being + V3' diễn tả hành động ĐANG có người làm — nếu tranh không có người thì 99% là đáp án bẫy."
       }
@@ -355,23 +601,48 @@
     "level": "Nguồn: E:\\Toeic · Ebook Part 2 & Bí kíp 500–650+",
     "formula": "Nghe 3 chữ đầu (Wh- / Trợ động từ) → Loại 3 bẫy (Lặp từ · Lặp âm · Từ cùng chủ đề) → Ưu tiên câu trả lời gián tiếp an toàn",
     "usage": "Với câu cơ bản, bắt đúng từ hỏi để khớp loại đáp án. Với câu nâng cao (600+), chú ý câu trả lời gián tiếp và loại nhanh các đáp án mắc 3 bẫy kinh điển.",
-    "signals": ["Where → in/on/at/across/cabinet", "When → Friday/at 6 P.M./before/as soon as", "Who → tên người / chức vụ / phòng ban", "Which → The one...", "How long → 15 minutes / for an hour", "How often → every / once a week", "Why don't we...? (Đề nghị) → Sounds good / That's a good idea (KHÔNG chọn Because!)", "Câu vạn năng hay đúng: I have no idea / Not that I know of / I'm not sure / It's up to you / Either is fine / Let me check / Let me ask"],
+    "signals": [
+      "Where → in/on/at/across/cabinet",
+      "When → Friday/at 6 P.M./before/as soon as",
+      "Who → tên người / chức vụ / phòng ban",
+      "Which → The one...",
+      "How long → 15 minutes / for an hour",
+      "How often → every / once a week",
+      "Why don't we...? (Đề nghị) → Sounds good / That's a good idea (KHÔNG chọn Because!)",
+      "Câu vạn năng hay đúng: I have no idea / Not that I know of / I'm not sure / It's up to you / Either is fine / Let me check / Let me ask"
+    ],
     "toeicTip": "3 Bẫy loại nhanh Part 2: (1) Lặp lại đúng từ trong câu hỏi (order ↔ alphabetical order), (2) Lặp âm gần giống (high ↔ hi, book ↔ booked, electricity ↔ electronics), (3) Từ cùng chủ đề nhưng lạc nghĩa (catering ↔ meal is delicious).",
     "commonMistake": "Nghe 'Why don't we meet at 7:30?' tưởng là câu hỏi lý do nên chọn 'Because...' — thực ra đó là lời ĐỀ NGHỊ (đáp đúng: 'Sounds good to me').",
     "examples": [
-      {"en": "Q: Why don't we meet at the fitness center around seven thirty? — A: Sounds good to me.", "vi": "Sao chúng ta không gặp ở phòng gym lúc 7:30 nhỉ? — Nghe hay đấy."},
-      {"en": "Q: Did we decide on the large catering order or the small one? — A: We're expecting a big group of people.", "vi": "Đáp án đúng paraphrase 'large' = 'big group', loại bẫy cùng chủ đề 'meal' và bẫy lặp từ 'order'."}
+      {
+        "en": "Q: Why don't we meet at the fitness center around seven thirty? — A: Sounds good to me.",
+        "vi": "Sao chúng ta không gặp ở phòng gym lúc 7:30 nhỉ? — Nghe hay đấy."
+      },
+      {
+        "en": "Q: Did we decide on the large catering order or the small one? — A: We're expecting a big group of people.",
+        "vi": "Đáp án đúng paraphrase 'large' = 'big group', loại bẫy cùng chủ đề 'meal' và bẫy lặp từ 'order'."
+      }
     ],
     "quiz": [
       {
         "q": "Q: 'Why don't we postpone the orientation meeting until Friday?' — Đáp án nào hợp lý nhất?",
-        "options": ["Because the room is too small.", "That sounds like a good idea.", "At the main reception desk.", "Yes, I met him on Friday."],
+        "options": [
+          "Because the room is too small.",
+          "That sounds like a good idea.",
+          "At the main reception desk.",
+          "Yes, I met him on Friday."
+        ],
         "answer": "B",
         "explain": "'Why don't we...' là câu đề nghị (Suggestion), không phải hỏi lý do → chọn 'That sounds like a good idea.'"
       },
       {
         "q": "Q: 'Have you reviewed the book cover designs yet?' — Đáp án nào là bẫy LẶP TỪ nên loại?",
-        "options": ["I've been in meetings all morning.", "Sure, I'll cover the furniture.", "Let me check my inbox.", "Not yet, I'll do it after lunch."],
+        "options": [
+          "I've been in meetings all morning.",
+          "Sure, I'll cover the furniture.",
+          "Let me check my inbox.",
+          "Not yet, I'll do it after lunch."
+        ],
         "answer": "B",
         "explain": "'cover' (bìa sách) bị lặp lại thành 'cover' (che phủ) — đây là bẫy lặp từ kinh điển trong Part 2."
       }
@@ -385,17 +656,32 @@
     "level": "Nguồn: E:\\Toeic · Phá đảo Part 3",
     "formula": "Trước khi nghe: Đọc lướt 3 câu hỏi (gạch nhẩm Keyword + Man/Woman) → Khi nghe: Bám đúng vai người nói → Bắt Paraphrase",
     "usage": "Không cố đọc hết từng chữ của 3 câu hỏi và 12 đáp án. Chỉ đọc từ khóa chính (Where / Problem / What will the woman do next) để não biết cần lọc thông tin từ giọng Nam hay giọng Nữ.",
-    "signals": ["Nhóm 1 — Văn phòng: understaffed, behind schedule, boardroom, mail room, sales figures, outsource, teleconference", "Nhóm 2 — Du lịch/Giải trí: round-trip ticket, connecting flight, estimated time of arrival, discounted package, take time off", "Nhóm 3 — Mua sắm/Nhà hàng: proof of purchase, original receipt, on display, produce section, aisle, bring the check, sales clerk"],
+    "signals": [
+      "Nhóm 1 — Văn phòng: understaffed, behind schedule, boardroom, mail room, sales figures, outsource, teleconference",
+      "Nhóm 2 — Du lịch/Giải trí: round-trip ticket, connecting flight, estimated time of arrival, discounted package, take time off",
+      "Nhóm 3 — Mua sắm/Nhà hàng: proof of purchase, original receipt, on display, produce section, aisle, bring the check, sales clerk"
+    ],
     "toeicTip": "Thứ tự thông tin trong đoạn hội thoại gần như luôn khớp đúng thứ tự 3 câu hỏi (Câu 1 ở đầu, Câu 2 ở giữa, Câu 3 ở cuối — đặc biệt câu 'What will X do next?' luôn nằm ở 1–2 lượt nói cuối).",
     "commonMistake": "Nghe sót câu 1 rồi dừng lại suy nghĩ khiến trôi luôn cả câu 2 và câu 3. Hãy bỏ qua ngay câu bị lỡ và đọc trước 3 câu của đoạn tiếp theo!",
     "examples": [
-      {"en": "We're running a little behind schedule because our department is understaffed.", "vi": "Chúng tôi đang hơi trễ tiến độ vì phòng ban đang thiếu nhân sự."},
-      {"en": "Please bring your proof of purchase to exchange the shirt for a smaller size.", "vi": "Vui lòng mang bằng chứng mua hàng để đổi áo sang cỡ nhỏ hơn."}
+      {
+        "en": "We're running a little behind schedule because our department is understaffed.",
+        "vi": "Chúng tôi đang hơi trễ tiến độ vì phòng ban đang thiếu nhân sự."
+      },
+      {
+        "en": "Please bring your proof of purchase to exchange the shirt for a smaller size.",
+        "vi": "Vui lòng mang bằng chứng mua hàng để đổi áo sang cỡ nhỏ hơn."
+      }
     ],
     "quiz": [
       {
         "q": "Khi câu hỏi Part 3 là 'What does the woman say she will do next?', bạn nên tập trung nghe phần nào nhất?",
-        "options": ["Lời người đàn ông ở đầu đoạn", "Lời người phụ nữ ở gần cuối đoạn hội thoại", "Chỉ nghe địa điểm được nhắc đầu tiên", "Nghe số tiền xuất hiện trong đoạn"],
+        "options": [
+          "Lời người đàn ông ở đầu đoạn",
+          "Lời người phụ nữ ở gần cuối đoạn hội thoại",
+          "Chỉ nghe địa điểm được nhắc đầu tiên",
+          "Nghe số tiền xuất hiện trong đoạn"
+        ],
         "answer": "B",
         "explain": "Nhớ đúng vai (the woman) và vị trí câu hỏi hành động tiếp theo (thường ở cuối hội thoại) giúp bắt đáp án cực chuẩn."
       }
@@ -409,19 +695,1025 @@
     "level": "Nguồn: E:\\Toeic · Chinh phục Part 4 & Luyện nghe bắt Key",
     "formula": "Câu đầu tiên = Bối cảnh/Người nói | Giữa bài = Chi tiết/Vấn đề | Câu cuối = Yêu cầu hành động (Be sure to / Please call...)",
     "usage": "Part 4 chỉ có 1 người nói theo 4 nhóm lớn: (1) Tin nhắn thoại & Hướng dẫn, (2) Giới thiệu diễn giả / Tour tham quan, (3) Tin tức / Phát thanh / Giao thông, (4) Thông báo / Quảng cáo.",
-    "signals": ["Thông báo: Be sure to + V | Be due to + V | We request that S + V | Have A ready to + V", "Tin nhắn thoại: I'm calling on behalf of... | After the tone | Return the call | Extension number", "Giới thiệu / Tour: Guest/Keynote speaker | A round of applause | Historical site | Final stop | Explore on your own", "Giao thông / Tin tức: Severe congestion | Traffic is backed up | Motorists are advised to avoid → detour | Stay tuned"],
+    "signals": [
+      "Thông báo: Be sure to + V | Be due to + V | We request that S + V | Have A ready to + V",
+      "Tin nhắn thoại: I'm calling on behalf of... | After the tone | Return the call | Extension number",
+      "Giới thiệu / Tour: Guest/Keynote speaker | A round of applause | Historical site | Final stop | Explore on your own",
+      "Giao thông / Tin tức: Severe congestion | Traffic is backed up | Motorists are advised to avoid → detour | Stay tuned"
+    ],
     "toeicTip": "Quy trình 5 bước luyện nghe bắt Key (Shadowing): (1) Mở transcript tự đọc trước → (2) Nghe băng để ý nối âm/trọng âm → (3) Nghe + đọc nhẩm theo băng (chỗ nào không kịp thì tua lại) → (4) Tự đọc giống băng và ghi âm nghe lại → (5) Luyện đều 15–20 phút/ngày trong 2 tuần.",
     "commonMistake": "Chờ nghe đúng từ khóa y hệt trong đáp án mà bỏ qua cách nói tương đương (vd: băng nói 'one and a half hours' ↔ đáp án ghi '90 minutes'; băng nói 'avoid Elm Street' ↔ đáp án ghi 'detour').",
     "examples": [
-      {"en": "Motorists are advised to avoid Elm Street due to severe congestion.", "vi": "Người lái xe được khuyên tránh đường Elm do tắc nghẽn nghiêm trọng. (Paraphrase: detour)"},
-      {"en": "We request that all attendees turn off their cell phones before the ceremony begins.", "vi": "Chúng tôi yêu cầu tất cả người tham dự tắt điện thoại trước khi buổi lễ bắt đầu."}
+      {
+        "en": "Motorists are advised to avoid Elm Street due to severe congestion.",
+        "vi": "Người lái xe được khuyên tránh đường Elm do tắc nghẽn nghiêm trọng. (Paraphrase: detour)"
+      },
+      {
+        "en": "We request that all attendees turn off their cell phones before the ceremony begins.",
+        "vi": "Chúng tôi yêu cầu tất cả người tham dự tắt điện thoại trước khi buổi lễ bắt đầu."
+      }
     ],
     "quiz": [
       {
         "q": "Trong bài nói Part 4: 'You should be back at the main entrance in one and a half hours.' Đáp án paraphrase chuẩn nhất là gì?",
-        "options": ["Meet at the gate in 90 minutes.", "Leave the museum immediately.", "Buy tickets at the gift shop.", "Wait for the shuttle for two hours."],
+        "options": [
+          "Meet at the gate in 90 minutes.",
+          "Leave the museum immediately.",
+          "Buy tickets at the gift shop.",
+          "Wait for the shuttle for two hours."
+        ],
         "answer": "A",
         "explain": "'main entrance' = 'gate' và 'one and a half hours' = '90 minutes' (kiểu paraphrase số học rất hay gặp ở Part 4)."
+      }
+    ]
+  },
+  {
+    "id": "g_deep_comparison",
+    "category": "deep_tips",
+    "tag": "Chuyên sâu & Mẹo PMP",
+    "title": "So sánh toàn tập (Bằng · Hơn · Kém · Nhất · Kép & Bất quy tắc)",
+    "level": "Trọng tâm · Rất hay ra Part 5",
+    "formula": "Bằng: as + adj/adv + as | Hơn: short-er / more + long + than | Nhất: the + short-est / the most + long | Kép: The + so sánh hơn, the + so sánh hơn",
+    "usage": "Nhận diện nhanh dấu hiệu so sánh giữa 2 đối tượng (hơn/bằng/kém) hoặc từ 3 đối tượng trở lên (so sánh nhất), so sánh danh từ và so sánh đồng tiến.",
+    "signals": [
+      "as ... as / not so(as) ... as",
+      "than / -er / more / less",
+      "much, far, a lot, a bit, a little, slightly, even + so sánh hơn",
+      "the + -est / the most / the least",
+      "in + nơi chốn/tổ chức · of + thời gian/số lượng",
+      "Of the two + N(nhiều), the + so sánh hơn",
+      "The + so sánh hơn, the + so sánh hơn"
+    ],
+    "toeicTip": "Mẹo ăn điểm nhanh: (1) Trước so sánh hơn chỉ dùng much / far / a lot / a little / slightly / even — KHÔNG dùng very / so / too. (2) Thấy 'Of the two + N(số nhiều)' → dùng 'the + so sánh hơn' (KHÔNG dùng so sánh nhất). (3) Phân biệt further (= thêm nữa, e.g. further information) vs farther (chỉ khoảng cách).",
+    "commonMistake": "Sai: Your computer is very more expensive than mine. → Đúng: much/far more expensive. Sai: fewer money → Đúng: less money (không đếm được) / fewer applicants (đếm được số nhiều).",
+    "tables": [
+      {
+        "title": "Bảng công thức 6 dạng So sánh cốt lõi",
+        "headers": [
+          "Dạng so sánh",
+          "Công thức",
+          "Ví dụ chuẩn TOEIC"
+        ],
+        "rows": [
+          [
+            "So sánh bằng / không bằng",
+            "S + be/V + (not) as/so + Adj/Adv + as",
+            "The new model is as efficient as the previous version."
+          ],
+          [
+            "So sánh hơn (2 đối tượng)",
+            "short Adj/Adv + -er / more + long Adj/Adv + than",
+            "This proposal is much more practical than the old one."
+          ],
+          [
+            "So sánh kém",
+            "less + Adj/Adv + than | the least + Adj/Adv",
+            "Tickets were less expensive than we had expected."
+          ],
+          [
+            "So sánh nhất (≥ 3 đối tượng)",
+            "the / TTSH + short-est / most + long (in + nơi / of + nhóm)",
+            "It is the most profitable branch in the region."
+          ],
+          [
+            "So sánh danh từ",
+            "more / the most + N | less/the least + N(KĐĐ) | fewer/the fewest + N(số nhiều)",
+            "We received fewer complaints and less damage this quarter."
+          ],
+          [
+            "So sánh kép & Of the two",
+            "The + SS hơn, the + SS hơn | Of the two + N, the + SS hơn",
+            "Of the two candidates, Mr. Kim is the better qualified."
+          ]
+        ]
+      },
+      {
+        "title": "Bảng So sánh Bất quy tắc bắt buộc thuộc",
+        "headers": [
+          "Gốc (Adj / Adv)",
+          "So sánh hơn",
+          "So sánh nhất",
+          "Lưu ý TOEIC"
+        ],
+        "rows": [
+          [
+            "good (adj) / well (adv)",
+            "better",
+            "the best",
+            "Hay bẫy chọn well vs good sau V thường / linking V"
+          ],
+          [
+            "bad (adj) / badly (adv)",
+            "worse",
+            "the worst",
+            "My worst score ever"
+          ],
+          [
+            "many / much",
+            "more",
+            "the most",
+            "Dùng được cho cả danh từ"
+          ],
+          [
+            "little",
+            "less",
+            "the least",
+            "Đi với danh từ không đếm được"
+          ],
+          [
+            "far",
+            "farther / further",
+            "farthest / furthest",
+            "further = thêm nữa (further details/information)"
+          ],
+          [
+            "old",
+            "older / elder",
+            "oldest / eldest",
+            "elder dùng trong gia đình, không đi với than"
+          ]
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "en": "If you need further information, please contact our customer service desk.",
+        "vi": "Nếu bạn cần thêm thông tin, vui lòng liên hệ bàn dịch vụ khách hàng."
+      },
+      {
+        "en": "The closer you live to the city center, the more expensive housing becomes.",
+        "vi": "Bạn sống càng gần trung tâm thành phố thì nhà ở càng đắt đỏ."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "The updated software runs ______ faster than the version we used last year.",
+        "options": [
+          "very",
+          "so",
+          "too",
+          "much"
+        ],
+        "answer": "D",
+        "explain": "Nhấn mạnh cho so sánh hơn (faster than) phải dùng much / far / a lot / slightly / even — không dùng very, so, too."
+      },
+      {
+        "q": "Of the two marketing proposals submitted yesterday, Ms. Lin’s plan is ______.",
+        "options": [
+          "effective",
+          "more effective",
+          "the more effective",
+          "the most effective"
+        ],
+        "answer": "C",
+        "explain": "Cấu trúc đặc biệt: Of the two + N(số nhiều) → dùng 'the + so sánh hơn' (the more effective)."
+      },
+      {
+        "q": "Due to the automated checklist, the warehouse reported ______ shipping errors this month.",
+        "options": [
+          "less",
+          "least",
+          "fewer",
+          "little"
+        ],
+        "answer": "C",
+        "explain": "'shipping errors' là danh từ đếm được số nhiều → phải dùng fewer (less chỉ dùng cho danh từ không đếm được)."
+      }
+    ]
+  },
+  {
+    "id": "g_deep_participles",
+    "category": "deep_tips",
+    "tag": "Chuyên sâu & Mẹo PMP",
+    "title": "Phân từ (V-ing vs V3/ed) & Rút gọn mệnh đề chung Chủ ngữ",
+    "level": "Ăn điểm 700+ · Cực hay bẫy",
+    "formula": "Tính chất/chủ động: V-ing | Cảm xúc/bị động: V3/ed | Rút gọn đầu câu: V-ing / V3-ed / Having V3-ed ..., S + V",
+    "usage": "Phân biệt khi nào dùng V-ing hay V3/ed làm tính từ bổ nghĩa danh từ, làm vị ngữ sau Be/Linking V, và cách rút gọn 2 mệnh đề cùng chủ ngữ đứng đầu câu.",
+    "signals": [
+      "Be / Linking V + V3/ed + giới từ (interested in, satisfied with, pleased with)",
+      "Det. + (Adv) + V-ing / V3-ed + Noun",
+      "V-ing ..., S + V (chủ động chung chủ ngữ)",
+      "V3/ed ..., S + V (bị động chung chủ ngữ)",
+      "Having + V3/ed ..., S + V (xảy ra trước)"
+    ],
+    "toeicTip": "3 Mẹo vàng: (1) Thấy 'Be/Linking V + _____ + giới từ (in/with/about/at)' → 90% chọn V3/ed chỉ cảm xúc (excited about, satisfied with). (2) Đầu câu có dấu phẩy '_____, S + V': xem S phía sau tự làm (V-ing) hay bị tác động (V3/ed). (3) Nếu 4 đáp án có cả tính từ chuẩn (-ful/-ive/-al) lẫn V-ing/V3-ed: nếu chỉ có 1 phân từ + 1 adj chuẩn → ưu tiên adj chuẩn; nếu có cả V-ing & V3-ed → xét nghĩa chủ động/bị động!",
+    "commonMistake": "Sai: Please see the enclosing map. → Đúng: the enclosed map (bản đồ ĐƯỢC đính kèm). Sai: Locating near the station, the hotel... → Đúng: Located near the station, the hotel... (khách sạn ĐƯỢC đặt gần ga).",
+    "tables": [
+      {
+        "title": "Cụm Phân từ cố định HAY RA THI NHẤT trong TOEIC (Học thuộc lòng)",
+        "headers": [
+          "Chỉ dùng V-ing + N (Chủ động / Tính chất)",
+          "Chỉ dùng V3/ed + N (Bị động / Trạng thái)"
+        ],
+        "rows": [
+          [
+            "a demanding manager (quản lý khó tính)",
+            "a detailed plan (kế hoạch chi tiết)"
+          ],
+          [
+            "a leading company (công ty hàng đầu)",
+            "an attached / enclosed document (tài liệu đính kèm)"
+          ],
+          [
+            "the existing equipment (thiết bị hiện có)",
+            "an experienced employee (nhân viên giàu kinh nghiệm)"
+          ],
+          [
+            "a remaining seat (ghế còn lại)",
+            "a proposed plan (kế hoạch được đề xuất)"
+          ],
+          [
+            "an opening / closing speech (bài phát biểu khai/bế mạc)",
+            "a motivated employee (nhân viên có động lực)"
+          ],
+          [
+            "a lasting impression (ấn tượng lâu dài)",
+            "a damaged item (món hàng bị hư hỏng)"
+          ],
+          [
+            "a promising employee (nhân viên triển vọng)",
+            "a complicated problem / preferred applicant / expected result"
+          ]
+        ]
+      },
+      {
+        "title": "Cặp tính từ cảm xúc V-ing (bản chất) vs V3/ed (cảm xúc người)",
+        "headers": [
+          "V-ing (gây ra cảm xúc)",
+          "V3/ed (cảm thấy)",
+          "Nghĩa tiếng Việt"
+        ],
+        "rows": [
+          [
+            "interesting / exciting / thrilling",
+            "interested / excited / thrilled",
+            "thú vị / hào hứng / hồi hộp"
+          ],
+          [
+            "satisfying / pleasing / encouraging",
+            "satisfied / pleased / encouraged",
+            "hài lòng / vừa ý / được khích lệ"
+          ],
+          [
+            "confusing / frustrating / disappointing",
+            "confused / frustrated / disappointed",
+            "bối rối / nản lòng / thất vọng"
+          ],
+          [
+            "tiring / exhausting / challenging",
+            "tired / exhausted / challenged",
+            "mệt mỏi / kiệt sức / thử thách"
+          ]
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "en": "Located near the central station, the hotel is convenient for business travelers.",
+        "vi": "Tọa lạc gần ga trung tâm, khách sạn rất thuận tiện cho khách đi công tác."
+      },
+      {
+        "en": "Having reviewed the quarterly report, the board approved the expansion budget.",
+        "vi": "Sau khi đã xem xét báo cáo quý, hội đồng quản trị đã phê duyệt ngân sách mở rộng."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "For detailed directions to the conference venue, please refer to the ______ map.",
+        "options": [
+          "enclose",
+          "enclosing",
+          "enclosed",
+          "enclosure"
+        ],
+        "answer": "C",
+        "explain": "Bản đồ 'được đính kèm' (bị động) → dùng quá khứ phân từ 'enclosed' (the enclosed map)."
+      },
+      {
+        "q": "______ in Japanese, the technical manual had to be translated before distribution.",
+        "options": [
+          "Write",
+          "Writing",
+          "Written",
+          "To write"
+        ],
+        "answer": "C",
+        "explain": "Rút gọn 2 mệnh đề chung chủ ngữ 'the technical manual' (được viết bằng tiếng Nhật → bị động) → chọn Written."
+      },
+      {
+        "q": "Upgrading the ______ equipment will be far more cost-effective than buying new units.",
+        "options": [
+          "exist",
+          "existing",
+          "existed",
+          "existence"
+        ],
+        "answer": "B",
+        "explain": "'existing' (hiện có, đang tồn tại) là tính từ phân từ luôn dùng dạng V-ing + N: the existing equipment."
+      }
+    ]
+  },
+  {
+    "id": "g_deep_verb_patterns",
+    "category": "deep_tips",
+    "tag": "Chuyên sâu & Mẹo PMP",
+    "title": "Dạng thức Động từ (Verb Patterns: Quy tắc 90% To-V & Ngoại lệ V-ing / V0)",
+    "level": "Trọng tâm · Giải nhanh trong 5 giây",
+    "formula": "Câu đã có V chính → 90% chọn TO-V | Ngoại lệ 10%: Modal / Make-Let-Have-Help + V0 | Mind-Avoid-Enjoy-Consider-Postpone-Suggest + V-ing | TO giới từ + V-ing",
+    "usage": "Áp dụng khi 4 đáp án là 4 dạng thức khác nhau của 1 động từ (to V, V-ing, V0, to be V3) và câu đã có động từ chính chia thì.",
+    "signals": [
+      "V + (O) + to V (expect, decide, plan, fail, ask, allow, require)",
+      "Adj + to V · N + to V (ability to, decision to, effort to)",
+      "Modal + V0 · make / let / have / help + O (người) + V0",
+      "avoid, consider, delay, postpone, enjoy, mind, quit, suggest, recommend + V-ing",
+      "look forward to / be committed to / be dedicated to / object to / contribute to + V-ing",
+      "used to + V0 (đã từng) ≠ be/get used to + V-ing (quen với)"
+    ],
+    "toeicTip": "Cạm bẫy kinh điển nhất TOEIC: Thấy 'to ______' đừng vội chọn V0 ngay! Hãy kiểm tra phía trước xem có phải cụm giới từ 'look forward to / be committed to / be dedicated to / be devoted to / object to / be opposed to / contribute to / be used to' không — nếu đúng phải chọn V-ing!",
+    "commonMistake": "Sai: We look forward to meet you. → Đúng: look forward to meeting you. Sai: The company is committed to provide... → Đúng: committed to providing.",
+    "tables": [
+      {
+        "title": "Bảng tổng hợp 3 dạng thức Động từ (To-V · V0 · V-ing)",
+        "headers": [
+          "Dạng thức",
+          "Trường hợp dùng",
+          "Ví dụ chuẩn TOEIC"
+        ],
+        "rows": [
+          [
+            "TO + V0 (90%)",
+            "V + (O) + to V | Adj + to V | N + to V | Chỉ mục đích (in order to)",
+            "We expect to see record attendance. / The ability to cooperate is vital."
+          ],
+          [
+            "V0 (Nguyên mẫu)",
+            "Đứng đầu câu mệnh lệnh | Sau Modal Verbs | Have / Let / Make / Help + O (người) + V0",
+            "The manager had his assistant prepare the agenda."
+          ],
+          [
+            "V-ing (Danh động từ)",
+            "Mind, avoid, enjoy, practice, consider, postpone/delay, quit, suggest/recommend | Spend/waste + time/money | Have difficulty/trouble | Be busy/worth",
+            "We are considering opening a branch in Da Nang. / It is worth reviewing."
+          ],
+          [
+            "TO (giới từ) + V-ing",
+            "Look forward to | Be committed/dedicated/devoted to | Object to / Be opposed to | Contribute to | Be/Get used to",
+            "The firm is committed to providing reliable service."
+          ]
+        ]
+      },
+      {
+        "title": "4 Động từ đổi nghĩa hoàn toàn giữa V-ing và To-V",
+        "headers": [
+          "Động từ",
+          "+ V-ing",
+          "+ To-V"
+        ],
+        "rows": [
+          [
+            "Remember / Forget",
+            "Nhớ / quên việc ĐÃ xảy ra trong quá khứ",
+            "Nhớ / quên việc CẦN PHẢI làm (chưa xảy ra)"
+          ],
+          [
+            "Regret",
+            "Hối tiếc việc đã làm rồi",
+            "Lấy làm tiếc khi sắp thông báo (regret to inform)"
+          ],
+          [
+            "Stop",
+            "Dừng hẳn việc đang làm (stop smoking)",
+            "Dừng lại để làm việc khác (stop to check)"
+          ],
+          [
+            "Try",
+            "Thử làm xem kết quả thế nào",
+            "Cố gắng, nỗ lực làm việc gì"
+          ]
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "en": "We look forward to welcoming all delegates to our annual summit.",
+        "vi": "Chúng tôi mong được chào đón tất cả đại biểu đến với hội nghị thường niên."
+      },
+      {
+        "en": "The supervisor asked the technicians to inspect the conveyor belt before noon.",
+        "vi": "Người giám sát yêu cầu các kỹ thuật viên kiểm tra băng chuyền trước buổi trưa."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Our R&D division is fully committed to ______ energy-efficient appliances.",
+        "options": [
+          "develop",
+          "developing",
+          "developed",
+          "development"
+        ],
+        "answer": "B",
+        "explain": "Cụm 'be committed to' có 'to' là giới từ → sau nó phải cộng V-ing (developing) khi có tân ngữ phía sau."
+      },
+      {
+        "q": "The board is considering ______ the product launch until early next quarter.",
+        "options": [
+          "postpone",
+          "to postpone",
+          "postponing",
+          "postponed"
+        ],
+        "answer": "C",
+        "explain": "Động từ 'consider' luôn đi với V-ing (consider + V-ing = cân nhắc làm gì)."
+      },
+      {
+        "q": "Ms. Ortiz had her assistant ______ copies of the contract for every attendee.",
+        "options": [
+          "make",
+          "to make",
+          "making",
+          "made"
+        ],
+        "answer": "A",
+        "explain": "Cấu trúc truyền khiến chủ động: have + O (người) + V0 (nhờ ai làm gì) → chọn 'make'."
+      }
+    ]
+  },
+  {
+    "id": "g_deep_prep_conj_trans",
+    "category": "deep_tips",
+    "tag": "Chuyên sâu & Mẹo PMP",
+    "title": "Giới từ · Liên từ · Từ chuyển ý (PREP · CONJ · TRANS Toàn tập)",
+    "level": "Trọng tâm · Xuất hiện 5–7 câu/đề",
+    "formula": "PREP + N / V-ing | CONJ + S + V | TRANS (Trạng từ liên kết): . Therefore, S+V hoặc ; however, S+V",
+    "usage": "Phân biệt nhanh vị trí ngữ pháp của 3 nhóm từ nối để loại trừ ngay đáp án sai trong Part 5 & Part 6 mà không cần dịch cả câu.",
+    "signals": [
+      "PREP thời gian: at (giờ), on (ngày/thứ), in (tháng/năm/mùa), during, for/over, since, by (trước hạn), until (đến khi), prior to, within, throughout",
+      "PREP đặc biệt: regarding/concerning (về), without, despite/in spite of, due to/owing to/because of",
+      "CONJ kết hợp: FANBOYS (for, and, nor, but, or, yet, so)",
+      "CONJ tương quan: both...and, not only...but also, either...or, neither...nor, whether...or",
+      "CONJ điều kiện: provided/providing (that), as/so long as, unless, in case, assuming that",
+      "TRANS (dấu phẩy/chấm phẩy): however, therefore, thus, consequently, moreover, furthermore, nevertheless, otherwise, meanwhile"
+    ],
+    "toeicTip": "Mẹo 3 giây Part 5–6: (1) Phía sau là Cụm N / V-ing → chọn Giới từ (despite, due to, during, regarding, within). (2) Phía sau là Mệnh đề S + V → chọn Liên từ (although, because, while, provided that). (3) Chỗ trống nằm sau dấu chấm/chấm phẩy và TRƯỚC dấu phẩy (e.g. '; ______, S + V') → chắc chắn chọn Từ chuyển ý (however, therefore, moreover, otherwise) — KHÔNG chọn because/although/but!",
+    "commonMistake": "Không dùng in/on/at trước each, every, next, last, this, that, today, yesterday, tomorrow (Sai: on next Monday → Đúng: next Monday). Phân biệt besides (ngoài ra — từ chuyển ý/giới từ) ≠ beside (bên cạnh).",
+    "tables": [
+      {
+        "title": "Bảng đối chiếu 3 nhóm từ nối (Loại trừ siêu tốc)",
+        "headers": [
+          "Nhóm nghĩa",
+          "Giới từ (+ N / V-ing)",
+          "Liên từ (+ S + V)",
+          "Từ chuyển ý (; ___, / . ___,)"
+        ],
+        "rows": [
+          [
+            "Nguyên nhân / Hệ quả",
+            "because of, due to, owing to, thanks to, on account of",
+            "because, since, as, now that, given that, inasmuch as",
+            "therefore, thus, consequently, as a result, accordingly"
+          ],
+          [
+            "Nhượng bộ / Tương phản",
+            "despite, in spite of",
+            "although, though, even though, even if, whereas, while",
+            "however, nevertheless, nonetheless, meanwhile, on the other hand, otherwise"
+          ],
+          [
+            "Bổ sung / Liệt kê",
+            "in addition to, besides, as well as",
+            "and, not only ... but also, both ... and",
+            "in addition, furthermore, moreover, besides"
+          ],
+          [
+            "Thời gian / Mốc hạn",
+            "during, for, since, by, until, prior to, within, throughout",
+            "when, while, as soon as, before, after, until, once, by the time",
+            "meanwhile, subsequently, afterward, previously"
+          ],
+          [
+            "Mục đích / Kết quả",
+            "to / in order to / so as to + V0 · too...to / enough...to",
+            "so that / in order that + S+V · so + adj/adv + that · such + (a/an) + adj + N + that",
+            "for this reason, consequently"
+          ]
+        ]
+      },
+      {
+        "title": "Giới từ Nơi chốn & Dịch chuyển hay gặp Part 1 & Part 5",
+        "headers": [
+          "Giới từ",
+          "Cách dùng chính",
+          "Ví dụ"
+        ],
+        "rows": [
+          [
+            "AT / ON / IN (vị trí)",
+            "AT: điểm cụ thể, địa chỉ số nhà | ON: bề mặt, tầng lầu, xe bus/train/plane | IN: không gian khép kín, thành phố, quốc gia",
+            "at 72 Henry St · on the 15th floor · on the train · in the lobby"
+          ],
+          [
+            "BETWEEN vs AMONG",
+            "BETWEEN: giữa 2 đối tượng (between A and B) | AMONG: giữa ≥ 3 đối tượng / đám đông",
+            "between the two buildings · among the attendees"
+          ],
+          [
+            "BY vs UNTIL",
+            "BY: hạn chót hoàn thành trước mốc (submit by Friday) | UNTIL: kéo dài liên tục đến mốc (open until 9 PM)",
+            "Please submit the form by 5 P.M. / The store stays open until 9 P.M."
+          ],
+          [
+            "ACROSS / ALONG / THROUGH / TOWARD",
+            "ACROSS: băng ngang | ALONG: dọc theo | THROUGH: xuyên qua | TOWARD: hướng về phía",
+            "walk across the street · stroll along the river · go through security"
+          ]
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "en": "Passengers must check in at least 45 minutes prior to departure.",
+        "vi": "Hành khách phải làm thủ tục ít nhất 45 phút trước giờ khởi hành."
+      },
+      {
+        "en": "The shipment was delayed by the storm; therefore, we notified all affected clients.",
+        "vi": "Lô hàng bị trì hoãn do cơn bão; vì vậy, chúng tôi đã thông báo cho mọi khách hàng bị ảnh hưởng."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "The vendor failed to meet the deadline; ______, our company had to find a backup supplier.",
+        "options": [
+          "because",
+          "although",
+          "therefore",
+          "despite"
+        ],
+        "answer": "C",
+        "explain": "Đứng giữa dấu chấm phẩy (;) và dấu phẩy (,) nối 2 mệnh đề độc lập theo quan hệ hệ quả → chọn từ chuyển ý 'therefore'."
+      },
+      {
+        "q": "All reimbursement forms must be submitted ______ Friday afternoon to be processed this month.",
+        "options": [
+          "until",
+          "by",
+          "during",
+          "within"
+        ],
+        "answer": "B",
+        "explain": "Hạn chót hoàn thành hành động nộp đơn ('must be submitted') → dùng 'by' + mốc thời gian."
+      },
+      {
+        "q": "Staff members may work remotely two days a week ______ their supervisor approves the schedule.",
+        "options": [
+          "due to",
+          "provided that",
+          "despite",
+          "however"
+        ],
+        "answer": "B",
+        "explain": "Phía sau là mệnh đề đầy đủ (S + V) mang nghĩa điều kiện 'miễn là' → chọn liên từ 'provided that'."
+      }
+    ]
+  },
+  {
+    "id": "g_deep_pronouns_compound",
+    "category": "deep_tips",
+    "tag": "Chuyên sâu & Mẹo PMP",
+    "title": "Đại từ 5 Cột & 40+ Danh từ ghép tủ TOEIC (Pronouns & Compound Nouns)",
+    "level": "Cơ bản → Trung cấp · Chắc chắn có mặt mỗi đề",
+    "formula": "TTSH + N | ĐTSH = TTSH + N (không có N sau) | Phản thân: S = O hoặc nhấn mạnh hoặc by + oneself (= alone) | N1 + N2 (Danh từ ghép)",
+    "usage": "Nhận diện ngay vị trí 5 cột đại từ, nhóm đại từ bất định/phân bổ (another/others/the other/those) và thuộc nằm lòng các danh từ ghép N–N, Ns–N hay gặp nhất trong TOEIC.",
+    "signals": [
+      "Trước N → Tính từ sở hữu (my, your, his, her, its, our, their)",
+      "Sau V / giới từ → Tân ngữ (me, him, her, us, them) hoặc Phản thân khi S = O",
+      "by oneself = alone = on one’s own",
+      "Another + N(ít) · Other + N(nhiều) · Others (đứng một mình) · The other(s) (phần còn lại)",
+      "Everyone / Someone / Everything / Nothing + V số ít",
+      "Those (who/which) + V số nhiều (= people/things)"
+    ],
+    "toeicTip": "2 Mẹo PMP cực nhanh: (1) Nếu danh từ đếm được số ít đứng một mình mà KHÔNG có a/an/the hoặc tính từ sở hữu trước nó → chắc chắn thiếu từ hạn định/TTSH! (2) Các cụm danh từ ghép dạng 'Nouns–Noun' (có chữ -s ở danh từ đầu) hay bẫy nhất: sales department, sales manager, sales target, savings account, sports complex, overseas trip, customs officer.",
+    "commonMistake": "Sai: We attached two files and will send other tomorrow. → Đúng: others (= other files). Sai: Each employees → Đúng: Each employee / Each of the employees.",
+    "tables": [
+      {
+        "title": "Bảng 5 cột Đại từ chuẩn TOEIC",
+        "headers": [
+          "Chủ ngữ (S)",
+          "Tân ngữ (O)",
+          "Tính từ SH (+ N)",
+          "Đại từ SH (đứng riêng)",
+          "Phản thân (S=O / nhấn mạnh)"
+        ],
+        "rows": [
+          [
+            "I",
+            "me",
+            "my",
+            "mine",
+            "myself"
+          ],
+          [
+            "You",
+            "you",
+            "your",
+            "yours",
+            "yourself / yourselves"
+          ],
+          [
+            "He / She / It",
+            "him / her / it",
+            "his / her / its",
+            "his / hers / (không có)",
+            "himself / herself / itself"
+          ],
+          [
+            "We",
+            "us",
+            "our",
+            "ours",
+            "ourselves"
+          ],
+          [
+            "They",
+            "them",
+            "their",
+            "theirs",
+            "themselves"
+          ]
+        ]
+      },
+      {
+        "title": "Bảng Danh từ ghép tủ TOEIC (PMP & Tài liệu chuyên đề)",
+        "headers": [
+          "Nhóm Danh từ ghép",
+          "Các cụm xuất hiện dày đặc trong đề thi"
+        ],
+        "rows": [
+          [
+            "Nhân sự & Văn phòng (N–N)",
+            "application form · job opening · job interview · attendance record · performance evaluation · work schedule · work performance · employee productivity · benefits package · office supplies · company policy"
+          ],
+          [
+            "Khách hàng & Kinh doanh (N–N)",
+            "customer satisfaction · customer service · customer complaint · service desk · information desk · order form · discount coupon · product review · replacement product · expiration date · delivery company"
+          ],
+          [
+            "Tài chính & Sản xuất (N–N)",
+            "bank account · account number · interest rate · membership fee · registration fee · maintenance fee · installment payment · assembly line · production schedule · production capacity · safety standards"
+          ],
+          [
+            "Danh từ ghép có -S đầu (Ns–N)",
+            "sales department · sales force · sales manager · sales representative · sales target · sales figures · savings account · sports complex · overseas trip · customs regulations"
+          ]
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "en": "The director wrote to the clients himself to apologize for the billing error.",
+        "vi": "Chính giám đốc đã viết thư cho khách hàng để xin lỗi về sai sót hóa đơn."
+      },
+      {
+        "en": "All trainees must complete the registration instruction form by themselves.",
+        "vi": "Tất cả học viên phải tự mình hoàn thành mẫu hướng dẫn đăng ký."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Many graphic designers in the survey do not consider ______ to be traditional artists.",
+        "options": [
+          "they",
+          "their",
+          "them",
+          "themselves"
+        ],
+        "answer": "D",
+        "explain": "Chủ ngữ 'many graphic designers' và tân ngữ sau 'consider' cùng chỉ một đối tượng → dùng đại từ phản thân 'themselves'."
+      },
+      {
+        "q": "I will attach two spreadsheets to this email and send ______ before the meeting.",
+        "options": [
+          "other",
+          "another",
+          "others",
+          "the other one"
+        ],
+        "answer": "C",
+        "explain": "Cần đại từ đứng một mình thay cho danh từ số nhiều không xác định ('other spreadsheets') → chọn 'others'."
+      },
+      {
+        "q": "Please submit your completed ______ form to the human resources office by Friday.",
+        "options": [
+          "apply",
+          "applicant",
+          "application",
+          "applied"
+        ],
+        "answer": "C",
+        "explain": "Danh từ ghép chuẩn TOEIC: 'application form' (đơn đăng ký / đơn xin việc)."
+      }
+    ]
+  },
+  {
+    "id": "g_deep_wordfamily_traps",
+    "category": "deep_tips",
+    "tag": "Chuyên sâu & Mẹo PMP",
+    "title": "Hệ thống Mẹo Từ loại PMP: Cụm Danh từ 5 bậc, Hậu tố & 8 Cặp Trạng từ bẫy",
+    "level": "Ăn điểm siêu tốc · 10–12 câu/đề",
+    "formula": "Cụm N 5 bậc: Det. (1) + Adv (4) + Adj (3) + [N* (5)] + N chính (2) | Be/Modal + Adv + V | Adv, S + V",
+    "usage": "Áp dụng hệ thống mẹo PMP và sơ đồ cụm danh từ để chọn đúng Danh từ / Tính từ / Trạng từ / Động từ trong 3–5 giây và tránh toàn bộ bẫy đuôi ngoại lệ.",
+    "signals": [
+      "Mẹo PMP: thấy đáp án 'A' và 'A+ly' → A là Adj, A+ly là Adv",
+      "A/an/the / TTSH / từ định lượng + Adv + Adj + N",
+      "Be + Adv + Adj / V-ing / V3-ed · Modal + Adv + V0 · Have/Has/Had + Adv + V3-ed",
+      "Make / Keep / Find + O + Adj",
+      "Câu đã đủ S + V + (O) → ưu tiên chọn Adv",
+      "Ngoại lệ N đuôi -al/-ive: proposal, arrival, approval, renewal, representative, objective, alternative",
+      "Ngoại lệ Adj đuôi -ly: costly, friendly, timely, lovely, orderly, daily/weekly/monthly/yearly"
+    ],
+    "toeicTip": "Mẹo PMP 'Bỏ Adv không đổi cấu trúc': Khi che chỗ trống đi mà câu vẫn đầy đủ ngữ pháp S + V + O (hoặc nằm giữa trợ động từ và động từ chính như 'will ____ review', 'has ____ been approved'), chọn ngay Trạng từ (-ly)! Nhưng luôn cảnh giác 8 cặp trạng từ bẫy dưới đây!",
+    "commonMistake": "Nhầm 'hardly' là 'chăm chỉ' (Sai! Hardly = hầu như không; chăm chỉ là hard). Nhầm 'timely / friendly / costly' là trạng từ (chúng là Tính từ vì N + ly = Adj!).",
+    "tables": [
+      {
+        "title": "Bảng Hậu tố nhận diện nhanh Word Family & Tiền tố phủ định",
+        "headers": [
+          "Từ loại",
+          "Hậu tố đặc trưng",
+          "Ví dụ tiêu biểu"
+        ],
+        "rows": [
+          [
+            "Danh từ (N) — Vật/Khái niệm",
+            "-tion/-sion, -ment, -ance/-ence, -ity/-ty, -ness, -ship, -cy, -ure, -ism, -th",
+            "production, agreement, performance, quality, efficiency, procedure"
+          ],
+          [
+            "Danh từ (N) — Chỉ người",
+            "-er, -or, -eer, -ant/-ent, -ee, -ist, -ian",
+            "supervisor, engineer, applicant, employee, specialist, technician"
+          ],
+          [
+            "Tính từ (Adj)",
+            "-ful, -less, -al/-ial, -ic/-ical, -ous/-ious, -ive/-ative, -able/-ible, -y, -ing/-ed",
+            "successful, financial, economic, competitive, reliable, available"
+          ],
+          [
+            "Động từ (V)",
+            "-ize/-ise, -ate, -ify, -en",
+            "finalize, negotiate, simplify, clarify, strengthen, shorten"
+          ],
+          [
+            "Tiền tố phủ định",
+            "un-, in-, im-, ir-, il-, dis-, mis-, non-, de-, anti-",
+            "unavailable, incomplete, irregular, discontinue, non-refundable"
+          ]
+        ]
+      },
+      {
+        "title": "8 Cặp Trạng từ BẪY kinh điển trong bài thi TOEIC",
+        "headers": [
+          "Từ gốc (Adj/Adv)",
+          "Nghĩa gốc",
+          "Dạng + -ly (Bẫy!)",
+          "Nghĩa thực tế của dạng -ly"
+        ],
+        "rows": [
+          [
+            "hard",
+            "chăm chỉ, vất vả (work hard)",
+            "hardly",
+            "hầu như KHÔNG (mang nghĩa phủ định)"
+          ],
+          [
+            "late",
+            "muộn, trễ (arrive late)",
+            "lately",
+            "gần đây (= recently, dùng với HTHT)"
+          ],
+          [
+            "high",
+            "cao (về vị trí vật lý)",
+            "highly",
+            "rất, hết sức (highly recommended / qualified)"
+          ],
+          [
+            "near",
+            "gần (về khoảng cách)",
+            "nearly",
+            "gần như, suýt nữa (= almost)"
+          ],
+          [
+            "deep",
+            "sâu (về độ sâu)",
+            "deeply",
+            "sâu sắc, vô cùng (deeply appreciate)"
+          ],
+          [
+            "short",
+            "ngắn",
+            "shortly",
+            "chẳng mấy chốc, sớm thôi (shortly after)"
+          ],
+          [
+            "full",
+            "đầy",
+            "fully",
+            "hoàn toàn (fully refundable / fully booked)"
+          ],
+          [
+            "wide",
+            "rộng lớn",
+            "widely",
+            "rộng rãi, khắp nơi (widely recognized)"
+          ]
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "en": "Ms. Park is highly recommended for the regional sales director position.",
+        "vi": "Cô Park được tiến cử rất cao cho vị trí giám đốc kinh doanh khu vực."
+      },
+      {
+        "en": "The revised budget proposal was unanimously approved by the board.",
+        "vi": "Đề xuất ngân sách sửa đổi đã được hội đồng quản trị nhất trí phê duyệt."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "The new software update will be available to all enterprise subscribers ______ after the conference.",
+        "options": [
+          "short",
+          "shortly",
+          "shorten",
+          "shortness"
+        ],
+        "answer": "B",
+        "explain": "Cụm 'shortly after' = ngay sau khi, chẳng mấy chốc sau khi → chọn trạng từ 'shortly'."
+      },
+      {
+        "q": "The committee reviewed the final ______ before voting on the expansion budget.",
+        "options": [
+          "propose",
+          "proposed",
+          "proposal",
+          "proposing"
+        ],
+        "answer": "C",
+        "explain": "Sau 'the final' (Det + Adj) cần một Danh từ → 'proposal' (bản đề xuất — ngoại lệ danh từ đuôi -al!)."
+      },
+      {
+        "q": "Because of the severe snowstorm, ______ any customers visited the showroom yesterday.",
+        "options": [
+          "hard",
+          "hardly",
+          "harden",
+          "hardship"
+        ],
+        "answer": "B",
+        "explain": "'hardly any' = hầu như không có ai → chọn trạng từ mang nghĩa phủ định 'hardly'."
+      }
+    ]
+  },
+  {
+    "id": "g_deep_tenses_sva_cond",
+    "category": "deep_tips",
+    "tag": "Chuyên sâu & Mẹo PMP",
+    "title": "Mẹo Chia động từ 3 bước, Hòa hợp S–V bẫy & Đảo ngữ Điều kiện / MĐQH",
+    "level": "Chuyên sâu · Ăn chắc điểm 800+",
+    "formula": "Chia V chính: (1) THÌ → (2) CHỦ/BỊ ĐỘNG (nhìn Tân ngữ O) → (3) HÒA HỢP S–V | Đảo ngữ If: Should / Were / Had",
+    "usage": "Tổng hợp quy trình chia động từ 3 bước không bao giờ sai, bảng hòa hợp S–V đặc biệt từ PMP, đảo ngữ câu điều kiện và rút gọn mệnh đề quan hệ nâng cao.",
+    "signals": [
+      "Không có Tân ngữ (O) sau chỗ trống → ưu tiên Bị động (BE + V3/ed)",
+      "The number of + N(nhiều) + V(ít) ≠ A number of + N(nhiều) + V(nhiều)",
+      "N1 + giới từ + N2 → chia V theo N1",
+      "Either A or B / Neither A nor B → chia V theo B",
+      "Đảo ngữ: Should + S + V0 · Were + S + (to V) · Had + S + V3",
+      "MĐQH: the first / last / only / so sánh nhất + N + to V",
+      "S + V, WHICH + V(số ít) (thay thế cả mệnh đề trước)"
+    ],
+    "toeicTip": "Mẹo chia động từ 3 giây: (1) Nhìn ngay sau chỗ trống — nếu có giới từ (by/in/at/on/for/to) mà KHÔNG có tân ngữ trực tiếp (Noun/Pronoun) thì 90% là BỊ ĐỘNG! (2) Thấy '______ + S + not + V3, S + would have V3' ở đầu câu → chọn ngay Đảo ngữ điều kiện loại 3 'Had'! (3) Phối hợp thì: Mệnh đề thời gian (when, before, after, as soon as, once, by the time) KHÔNG bao giờ dùng 'will'.",
+    "commonMistake": "Sai: A number of employees is attending. → Đúng: are attending (A number of = nhiều → V số nhiều; The number of = số lượng → V số ít). Sai: The man with that I worked → Đúng: with whom (THAT không bao giờ đứng sau dấu phẩy hoặc giới từ!).",
+    "tables": [
+      {
+        "title": "Bảng Bẫy Hòa hợp Chủ ngữ – Động từ (PMP Chương IV)",
+        "headers": [
+          "Chia V SỐ ÍT (is / was / has / Vs)",
+          "Chia V SỐ NHIỀU (are / were / have / V0)",
+          "Dạng đặc biệt (Phụ thuộc)"
+        ],
+        "rows": [
+          [
+            "N đếm được số ít · N không đếm được",
+            "N đếm được số nhiều · A and B · Both A and B",
+            "N1 + giới từ + N2 → chia theo N1 (The price of the shirts IS)"
+          ],
+          [
+            "One of the + N(số nhiều)",
+            "A number of + N(số nhiều)",
+            "Either A or B / Neither A nor B → chia theo B"
+          ],
+          [
+            "The number of + N(số nhiều)",
+            "The + Adj (nhóm người: the elderly, the rich)",
+            "Some / All / Most / A lot of + N(KĐĐ) → V ít"
+          ],
+          [
+            "Each / Every + N(ít) · Each of the + N(nhiều)",
+            "Few / A few / Many / Several / A variety of + N(nhiều)",
+            "Some / All / Most / A lot of + N(số nhiều) → V nhiều"
+          ],
+          [
+            "V-ing (Danh động từ) · Đại từ bất định (Everyone...)",
+            "Those (who...) · You / We / They",
+            "Mệnh đề phụ 'S + V, which + V(số ít)' luôn chia V ít"
+          ]
+        ]
+      },
+      {
+        "title": "Bảng Đảo ngữ Câu điều kiện & Rút gọn MĐQH nâng cao",
+        "headers": [
+          "Loại cấu trúc",
+          "Dạng đầy đủ",
+          "Dạng Đảo ngữ / Rút gọn (Hay ra Part 5)"
+        ],
+        "rows": [
+          [
+            "Điều kiện loại 1",
+            "If you have any questions, please call us.",
+            "Should you have any questions, please call us."
+          ],
+          [
+            "Điều kiện loại 2 (be)",
+            "If I were in your position, I would accept.",
+            "Were I in your position, I would accept."
+          ],
+          [
+            "Điều kiện loại 2 (V thường)",
+            "If Mr. Singh applied, he would be hired.",
+            "Were Mr. Singh to apply, he would be hired."
+          ],
+          [
+            "Điều kiện loại 3",
+            "If you had notified us earlier, we would have fixed it.",
+            "Had you notified us earlier, we would have fixed it."
+          ],
+          [
+            "Rút gọn MĐQH (thứ tự/nhất)",
+            "She was the first applicant who passed the test.",
+            "She was the first applicant to pass the test."
+          ],
+          [
+            "Thay thế giới từ + which",
+            "when / where / why / whose",
+            "in/on/at which (= when/where) · for which (= why) · of which (= whose)"
+          ]
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "en": "Should you require further assistance, please do not hesitate to contact our help desk.",
+        "vi": "Nếu bạn cần hỗ trợ thêm, xin đừng ngần ngại liên hệ bộ phận trợ giúp của chúng tôi."
+      },
+      {
+        "en": "The number of online orders has doubled since the mobile app launched last month.",
+        "vi": "Số lượng đơn hàng trực tuyến đã tăng gấp đôi kể từ khi ứng dụng di động ra mắt tháng trước."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "______ you not pointed out the discrepancy in the invoice, we would have overpaid the vendor.",
+        "options": [
+          "Did",
+          "Should",
+          "Were",
+          "Had"
+        ],
+        "answer": "D",
+        "explain": "Mệnh đề chính là 'would have overpaid' (Điều kiện loại 3) → đảo ngữ loại 3 dùng 'Had + S + (not) + V3'."
+      },
+      {
+        "q": "The number of applicants for the engineering internship ______ increased significantly this year.",
+        "options": [
+          "have",
+          "has",
+          "are",
+          "were"
+        ],
+        "answer": "B",
+        "explain": "'The number of + N(số nhiều)' luôn chia động từ số ít + dấu hiệu 'this year' → chọn 'has'."
+      },
+      {
+        "q": "Ms. Kato was the only sales representative ______ the quarterly target ahead of schedule.",
+        "options": [
+          "exceed",
+          "exceeding",
+          "to exceed",
+          "exceeded"
+        ],
+        "answer": "C",
+        "explain": "Rút gọn mệnh đề quan hệ sau 'the only / first / last / so sánh nhất' → dùng 'to V' (to exceed)."
       }
     ]
   }

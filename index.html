@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
-  <link rel="stylesheet" href="style.css?v=30" />
+  <link rel="stylesheet" href="style.css?v=31" />
 </head>
 <body>
   <div class="app-shell">
@@ -406,6 +406,7 @@
                 <button class="btn btn-sm btn-primary" data-gram-cat="all">Tất cả</button>
                 <button class="btn btn-sm btn-secondary" data-gram-cat="tenses">Các thì TOEIC</button>
                 <button class="btn btn-sm btn-secondary" data-gram-cat="rules">Quy tắc vàng</button>
+                <button class="btn btn-sm btn-secondary" data-gram-cat="deep_tips">⚡ Chuyên sâu &amp; Mẹo PMP</button>
                 <button class="btn btn-sm btn-secondary" data-gram-cat="listening_tips">🎧 Bí kíp Listening</button>
                 <button class="btn btn-sm btn-secondary" data-gram-cat="unmastered">Chưa thuộc</button>
               </div>
@@ -436,6 +437,7 @@
         <!-- View 4: Practice Test -->
         <section class="view" id="view-practice" data-view-panel="practice">
           <div id="practicePicker">
+            <div class="card p5-300-hub" id="part5300Hub"></div>
             <div class="card info-callout">
               <strong>Lưu ý về ngân hàng câu hỏi mẫu:</strong> Các câu hỏi dưới đây được biên soạn phục vụ luyện tập theo cấu trúc 7 Part TOEIC (không phải đề thi chính thức của ETS). Bạn có thể import thêm đề JSON tối đa 200 câu ở mục <em>Settings</em>.
             </div>
@@ -445,6 +447,7 @@
             <div class="parts-grid" id="practiceReadingParts"></div>
           </div>
           <div id="practiceRunner" class="hidden"></div>
+          <div id="part5300Runner" class="hidden"></div>
         </section>
 
         <!-- View 5: Full TOEIC Test -->
@@ -942,6 +945,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="app.js?v=27" defer></script>
+  <script src="app.js?v=28" defer></script>
 </body>
 </html>

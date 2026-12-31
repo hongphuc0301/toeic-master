@@ -1,12 +1,12 @@
 /* TOEIC Master — Service Worker (PWA & Offline Support) */
-const SHELL_CACHE = 'toeic-master-shell-v34';
+const SHELL_CACHE = 'toeic-master-shell-v35';
 const PDF_CACHE = 'toeic-master-pdfs-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './style.css?v=30',
-  './app.js?v=27',
+  './style.css?v=31',
+  './app.js?v=28',
   './manifest.json',
   './icon.svg',
   './icon-180.png',
@@ -16,7 +16,8 @@ const PRECACHE_URLS = [
   './data/questions.json',
   './data/ets-answer-keys.json',
   './data/grammar.json',
-  './data/booster.json'
+  './data/booster.json',
+  './data/part5-300.json'
 ];
 
 self.addEventListener('install', (event) => {

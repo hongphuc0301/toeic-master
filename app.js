@@ -50,6 +50,7 @@
     etsNotes: {},
     etsAudioSpeed: 1.0,
     etsAudioBookmarks: {},
+    p5_300Progress: {},
     customVocab: [],
     etsPdfEngine: 'auto',
     customQuestions: null
@@ -64,6 +65,9 @@
   let activeView = 'dashboard';
   let gramQuizState = {};
   let boosterData = { paraphrases: [], minimalPairs: [], indirectPart2: [], dictations: [], collocations: [], wordFamilies: [] };
+  let part5300List = [];
+  let p5300HubMode = null; // null | 'days' | 'tests'
+  let p5300Session = null; // { title, questions, index, answers, instantMode, submitted }
   let boosterTab = 'paraphrase';
   let wfOrder = [];
   let wfPos = 0;
@@ -648,6 +652,16 @@
       // Optional TOEIC booster data
     }
 
+    try {
+      const p5r = await fetch('data/part5-300.json', { cache: 'no-store' });
+      if (p5r.ok) {
+        const parsed = await p5r.json();
+        part5300List = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
+      }
+    } catch {
+      // Optional 300 Part 5 grammar bank
+    }
+
     // If an untouched Practice session was saved before new questions were added, sync its question list
     if (state.activePractice && !state.activePractice.submitted && Object.keys(state.activePractice.answers || {}).length === 0) {
       const latestIds = questionBank.questions.filter((q) => q.part === Number(state.activePractice.part)).map((q) => q.id);
@@ -1044,7 +1058,348 @@
   }
 
   // --- Practice Test ---
+  function getP5300ProgressMap() {
+    if (!state.p5_300Progress || typeof state.p5_300Progress !== 'object') state.p5_300Progress = {};
+    return state.p5_300Progress;
+  }
+
+  function startPart5300Session(title, questions, instantMode = true) {
+    if (!questions || !questions.length) {
+      showToast('Chưa có câu hỏi trong mục này.', 'warning');
+      return;
+    }
+    p5300Session = {
+      title,
+      questions,
+      index: 0,
+      answers: {},
+      instantMode: Boolean(instantMode),
+      submitted: false
+    };
+    renderPracticeView();
+  }
+
+  function renderPart5300Hub() {
+    const hub = $('#part5300Hub');
+    if (!hub) return;
+    if (!part5300List.length) {
+      hub.classList.add('hidden');
+      return;
+    }
+    hub.classList.remove('hidden');
+    const prog = getP5300ProgressMap();
+    let doneCount = 0;
+    let correctCount = 0;
+    const wrongItems = [];
+    part5300List.forEach((q) => {
+      const rec = prog[q.id];
+      if (rec && rec.picked) {
+        doneCount += 1;
+        if (rec.correct) correctCount += 1;
+        else wrongItems.push(q);
+      }
+    });
+    let completedDays = 0;
+    for (let d = 1; d <= 30; d++) {
+      const dayQs = part5300List.filter((q) => q.day === d);
+      if (dayQs.length && dayQs.every((q) => prog[q.id]?.picked)) completedDays += 1;
+    }
+    const pct = Math.round((correctCount / Math.max(part5300List.length, 1)) * 100);
+
+    let pickerHtml = '';
+    if (p5300HubMode === 'days') {
+      const tiles = [];
+      for (let d = 1; d <= 30; d++) {
+        const dayQs = part5300List.filter((q) => q.day === d);
+        const tNum = Math.floor((d - 1) / 3) + 1;
+        const startQ = 101 + ((d - 1) % 3) * 10;
+        const endQ = startQ + 9;
+        const answered = dayQs.filter((q) => prog[q.id]?.picked).length;
+        const ok = dayQs.filter((q) => prog[q.id]?.correct).length;
+        const isDone = dayQs.length > 0 && answered === dayQs.length;
+        tiles.push(`
+          <button type="button" class="p5-300-tile${isDone ? ' is-done' : ''}" data-p5300-day="${d}">
+            <div class="p5-300-tile-top">
+              <span>Ngày ${d}</span>
+              <span>${isDone ? `✅ ${ok}/${dayQs.length}` : answered ? `${answered}/${dayQs.length}` : '10 câu'}</span>
+            </div>
+            <div class="p5-300-tile-sub">Test ${tNum} · Câu ${startQ}–${endQ}</div>
+          </button>
+        `);
+      }
+      pickerHtml = `<div class="p5-300-picker-panel"><div class="small muted" style="margin-bottom:8px;">Chọn 1 ngày (10 câu/ngày — chấm ngay kèm giải thích, loại trừ &amp; dịch nghĩa):</div><div class="p5-300-days-grid">${tiles.join('')}</div></div>`;
+    } else if (p5300HubMode === 'tests') {
+      const tiles = [];
+      for (let t = 1; t <= 10; t++) {
+        const tQs = part5300List.filter((q) => q.test === t);
+        const answered = tQs.filter((q) => prog[q.id]?.picked).length;
+        const ok = tQs.filter((q) => prog[q.id]?.correct).length;
+        const isDone = tQs.length > 0 && answered === tQs.length;
+        tiles.push(`
+          <button type="button" class="p5-300-tile${isDone ? ' is-done' : ''}" data-p5300-test="${t}">
+            <div class="p5-300-tile-top">
+              <span>📝 Test ${t}</span>
+              <span>${answered ? `${ok}/${tQs.length} đúng` : '30 câu'}</span>
+            </div>
+            <div class="p5-300-tile-sub">Câu 101–130 · ${isDone ? `${Math.round((ok / tQs.length) * 100)}%` : 'Chưa xong'}</div>
+          </button>
+        `);
+      }
+      pickerHtml = `<div class="p5-300-picker-panel"><div class="small muted" style="margin-bottom:8px;">Chọn 1 bộ Test đầy đủ (30 câu Part 5):</div><div class="p5-300-tests-grid">${tiles.join('')}</div></div>`;
+    }
+
+    hub.innerHTML = `
+      <div class="p5-300-head">
+        <div>
+          <span class="badge">🔥 Mới bổ sung · 10 Test · 30 Ngày</span>
+          <h3 style="margin:6px 0 4px;">🎯 Luyện Ngữ Pháp qua 300 Câu Part 5 TOEIC</h3>
+          <p class="small muted" style="margin:0;">Trọn bộ 300 câu Part 5 chuẩn format mới, mỗi câu đều có <strong>giải thích chi tiết</strong>, <strong>loại trừ 3 đáp án sai</strong> và <strong>dịch tiếng Việt</strong>.</p>
+        </div>
+        <div class="small" style="text-align:right;">
+          <div><strong>${correctCount} / ${part5300List.length}</strong> câu đúng (${pct}%)</div>
+          <div class="muted">Đã làm: ${doneCount}/300 · Xong ${completedDays}/30 ngày</div>
+        </div>
+      </div>
+      <div class="progress-bar" style="margin-top:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="p5-300-actions">
+        <button type="button" class="btn btn-sm ${p5300HubMode === 'days' ? 'btn-primary' : 'btn-secondary'}" id="btnP5300Days">📅 Lộ trình 30 Ngày (10 câu/ngày)</button>
+        <button type="button" class="btn btn-sm ${p5300HubMode === 'tests' ? 'btn-primary' : 'btn-secondary'}" id="btnP5300Tests">📝 Chọn theo 10 Test (30 câu)</button>
+        <button type="button" class="btn btn-sm btn-primary-soft" id="btnP5300Random">🎲 Luyện nhanh 15 câu</button>
+        ${wrongItems.length ? `<button type="button" class="btn btn-sm btn-danger-soft" id="btnP5300Wrong">🔁 Ôn lại ${wrongItems.length} câu sai</button>` : ''}
+      </div>
+      ${pickerHtml}
+    `;
+
+    $('#btnP5300Days', hub).onclick = () => { p5300HubMode = p5300HubMode === 'days' ? null : 'days'; renderPart5300Hub(); };
+    $('#btnP5300Tests', hub).onclick = () => { p5300HubMode = p5300HubMode === 'tests' ? null : 'tests'; renderPart5300Hub(); };
+    $('#btnP5300Random', hub).onclick = () => {
+      const unseenOrWrong = part5300List.filter((q) => !prog[q.id] || !prog[q.id].correct);
+      const pool = unseenOrWrong.length >= 15 ? unseenOrWrong : part5300List;
+      startPart5300Session('🎲 15 Câu Part 5 Ngẫu nhiên', shuffleArr(pool).slice(0, 15), true);
+    };
+    const btnWrong = $('#btnP5300Wrong', hub);
+    if (btnWrong) {
+      btnWrong.onclick = () => startPart5300Session(`🔁 Ôn lại ${wrongItems.length} câu Part 5 làm sai`, wrongItems, true);
+    }
+    $$('[data-p5300-day]', hub).forEach((b) => {
+      b.onclick = () => {
+        const d = Number(b.dataset.p5300Day);
+        const tNum = Math.floor((d - 1) / 3) + 1;
+        const qs = part5300List.filter((q) => q.day === d);
+        startPart5300Session(`📅 Ngày ${d} · Test ${tNum} (Câu ${qs[0]?.num}–${qs[qs.length - 1]?.num})`, qs, true);
+      };
+    });
+    $$('[data-p5300-test]', hub).forEach((b) => {
+      b.onclick = () => {
+        const t = Number(b.dataset.p5300Test);
+        const qs = part5300List.filter((q) => q.test === t);
+        startPart5300Session(`📝 300 Part 5 — Test ${t} (30 câu)`, qs, true);
+      };
+    });
+  }
+
+  function renderPart5300Runner() {
+    const host = $('#part5300Runner');
+    if (!host || !p5300Session) return;
+    const s = p5300Session;
+    const q = s.questions[s.index];
+    const total = s.questions.length;
+    const picked = s.answers[q.id] || null;
+    const showExplain = Boolean(s.submitted || (s.instantMode && picked));
+
+    let okCount = 0;
+    let badCount = 0;
+    let answeredCount = 0;
+    s.questions.forEach((item) => {
+      const p = s.answers[item.id];
+      if (p) {
+        answeredCount += 1;
+        if (p === item.answer) okCount += 1;
+        else badCount += 1;
+      }
+    });
+
+    const ansIdx = LETTERS.indexOf(q.answer);
+    const ansWord = ansIdx >= 0 ? (q.options[ansIdx] || '') : '';
+    const promptHtml = showExplain && ansWord
+      ? esc(q.prompt).replace(/______/, `<span class="p5-300-blank-fill">${esc(ansWord)}</span>`)
+      : esc(q.prompt);
+
+    const navHtml = s.questions.map((item, idx) => {
+      const p = s.answers[item.id];
+      let cls = 'p5-300-nav-dot';
+      if (idx === s.index) cls += ' current';
+      if (p) {
+        if (s.submitted || s.instantMode) cls += p === item.answer ? ' ok' : ' bad';
+        else cls += ' answered';
+      }
+      return `<button type="button" class="${cls}" data-p5300-goto="${idx}">${item.num}</button>`;
+    }).join('');
+
+    const summaryBanner = s.submitted ? `
+      <div class="card" style="margin-bottom:12px;border:1.5px solid var(--primary);background:var(--primary-soft);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong>🎉 Kết quả: ${okCount} / ${total} câu đúng (${Math.round((okCount / Math.max(total, 1)) * 100)}%)</strong>
+            <div class="small muted">Đúng: ${okCount} · Sai: ${badCount} · Bỏ trống: ${total - answeredCount}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${badCount > 0 ? `<button type="button" class="btn btn-sm btn-danger-soft" id="btnP5300RetryBad">🔁 Làm lại ${badCount} câu sai</button>` : ''}
+            <button type="button" class="btn btn-sm btn-primary" id="btnP5300BackDone">← Chọn bài khác</button>
+          </div>
+        </div>
+      </div>
+    ` : '';
+
+    host.innerHTML = `
+      <div class="card">
+        <div class="p5-300-runner-top">
+          <div>
+            <span class="badge">${esc(s.title)}</span>
+            <span class="small muted" style="margin-left:8px;">Câu <strong>${s.index + 1}/${total}</strong></span>
+            ${(s.instantMode || s.submitted) ? `<span class="small text-success" style="margin-left:8px;">✓ ${okCount}</span><span class="small text-danger" style="margin-left:6px;">✕ ${badCount}</span>` : `<span class="small muted" style="margin-left:8px;">Đã chọn: ${answeredCount}/${total}</span>`}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-sm ${s.instantMode ? 'btn-primary-soft' : 'btn-secondary'}" id="btnP5300ToggleMode" title="Chuyển giữa Chấm ngay từng câu và Nộp cuối bài">
+              ${s.instantMode ? '⚡ Chấm ngay' : '📝 Nộp cuối bài'}
+            </button>
+            ${!s.submitted ? `<button type="button" class="btn btn-sm btn-primary" id="btnP5300Submit">Nộp &amp; Chấm</button>` : ''}
+            <button type="button" class="btn btn-sm btn-ghost" id="btnP5300Exit">← Quay lại</button>
+          </div>
+        </div>
+
+        ${summaryBanner}
+
+        <div class="p5-300-nav-strip">${navHtml}</div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="small muted"><strong>Test ${q.test} · Câu ${q.num}</strong> (Ngày ${q.day})</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm btn-primary-soft" id="btnP5300Speak" title="Nghe phát âm câu tiếng Anh">🔊 Nghe câu</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-quick-add-vocab="Part 5 · Test ${q.test} Q${q.num}">+ Lưu từ</button>
+          </div>
+        </div>
+
+        <div class="p5-300-prompt">${promptHtml}</div>
+
+        <div class="options-list">
+          ${q.options.map((opt, oi) => {
+            const letter = LETTERS[oi];
+            let cls = 'option-item';
+            if (showExplain) {
+              if (letter === q.answer) cls += ' correct';
+              else if (letter === picked) cls += ' wrong';
+            } else if (letter === picked) {
+              cls += ' selected';
+            }
+            const locked = Boolean(s.submitted || (s.instantMode && picked));
+            return `
+              <button type="button" class="${cls}" data-p5300-pick="${letter}"${locked ? ' disabled' : ''}>
+                <span class="opt-letter">${letter}</span>
+                <span>${esc(opt)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${showExplain ? `
+          <div class="p5-300-explain-card">
+            <div>
+              <strong class="${picked === q.answer ? 'text-success' : 'text-danger'}">
+                ${picked === q.answer ? '✓ Chính xác!' : picked ? `✕ Bạn chọn ${picked} — Đáp án đúng: ${q.answer}` : `Đáp án đúng: ${q.answer}`}
+              </strong>
+              — ${esc(q.explain)}
+            </div>
+            ${q.eliminate ? `<div><strong>🔎 Loại trừ:</strong> ${esc(q.eliminate)}</div>` : ''}
+            ${q.translation ? `<div><strong>🇻🇳 Dịch nghĩa:</strong> ${esc(q.translation)}</div>` : ''}
+          </div>
+        ` : ''}
+
+        <div class="p5-300-foot">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnP5300Prev"${s.index === 0 ? ' disabled' : ''}>← Câu trước</button>
+          <span class="small muted">Phím tắt: chọn đáp án hoặc bấm Tiếp theo</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btnP5300Next">
+            ${s.index < total - 1 ? 'Câu tiếp theo →' : (s.submitted ? '✓ Hoàn tất' : 'Nộp & Xem kết quả')}
+          </button>
+        </div>
+      </div>
+    `;
+
+    $$('[data-p5300-pick]', host).forEach((btn) => {
+      btn.onclick = () => {
+        const letter = btn.dataset.p5300Pick;
+        s.answers[q.id] = letter;
+        const prog = getP5300ProgressMap();
+        prog[q.id] = { picked: letter, correct: letter === q.answer, updatedAt: Date.now() };
+        touchStreak();
+        logDaily('questions', 1);
+        saveState();
+        renderPart5300Runner();
+      };
+    });
+
+    $$('[data-p5300-goto]', host).forEach((btn) => {
+      btn.onclick = () => { s.index = Number(btn.dataset.p5300Goto) || 0; renderPart5300Runner(); };
+    });
+
+    $('#btnP5300ToggleMode', host).onclick = () => {
+      s.instantMode = !s.instantMode;
+      showToast(s.instantMode ? '⚡ Đã bật Chấm ngay từng câu.' : '📝 Đã chuyển sang Nộp cuối bài.');
+      renderPart5300Runner();
+    };
+
+    const submitBtn = $('#btnP5300Submit', host);
+    if (submitBtn) {
+      submitBtn.onclick = () => {
+        s.submitted = true;
+        const prog = getP5300ProgressMap();
+        s.questions.forEach((item) => {
+          const p = s.answers[item.id];
+          if (p) prog[item.id] = { picked: p, correct: p === item.answer, updatedAt: Date.now() };
+        });
+        saveState();
+        renderPart5300Runner();
+      };
+    }
+
+    const exitFn = () => { p5300Session = null; renderPracticeView(); };
+    $('#btnP5300Exit', host).onclick = exitFn;
+    if ($('#btnP5300BackDone', host)) $('#btnP5300BackDone', host).onclick = exitFn;
+    if ($('#btnP5300RetryBad', host)) {
+      $('#btnP5300RetryBad', host).onclick = () => {
+        const badQs = s.questions.filter((item) => s.answers[item.id] && s.answers[item.id] !== item.answer);
+        startPart5300Session(`🔁 Làm lại ${badQs.length} câu sai`, badQs, true);
+      };
+    }
+    $('#btnP5300Speak', host).onclick = () => {
+      const sentence = showExplain && ansWord ? q.prompt.replace(/______/, ansWord) : q.prompt.replace(/______/, 'blank');
+      speakText(sentence);
+    };
+    $('#btnP5300Prev', host).onclick = () => { if (s.index > 0) { s.index -= 1; renderPart5300Runner(); } };
+    $('#btnP5300Next', host).onclick = () => {
+      if (s.index < total - 1) {
+        s.index += 1;
+        renderPart5300Runner();
+      } else if (!s.submitted) {
+        s.submitted = true;
+        renderPart5300Runner();
+      } else {
+        exitFn();
+      }
+    };
+  }
+
   function renderPracticeView() {
+    const p5Runner = $('#part5300Runner');
+    if (p5300Session) {
+      $('#practicePicker').classList.add('hidden');
+      $('#practiceRunner').classList.add('hidden');
+      if (p5Runner) p5Runner.classList.remove('hidden');
+      renderPart5300Runner();
+      return;
+    }
+    if (p5Runner) p5Runner.classList.add('hidden');
+
     if (state.activePractice && !state.activePractice.submitted) {
       $('#practicePicker').classList.add('hidden');
       $('#practiceRunner').classList.remove('hidden');
@@ -1054,6 +1409,7 @@
 
     $('#practicePicker').classList.remove('hidden');
     $('#practiceRunner').classList.add('hidden');
+    renderPart5300Hub();
 
     const counts = {};
     questionBank.questions.forEach((q) => { counts[q.part] = (counts[q.part] || 0) + 1; });
@@ -2111,10 +2467,12 @@
     const filtered = grammarList.filter((g) => {
       if (gramCategory === 'tenses' && g.category !== 'tenses') return false;
       if (gramCategory === 'rules' && g.category !== 'rules') return false;
+      if (gramCategory === 'deep_tips' && g.category !== 'deep_tips') return false;
       if (gramCategory === 'listening_tips' && g.category !== 'listening_tips') return false;
       if (gramCategory === 'unmastered' && masteredSet.has(g.id)) return false;
       if (q) {
-        const hay = `${g.title} ${g.formula} ${g.usage} ${(g.signals || []).join(' ')} ${g.toeicTip}`.toLowerCase();
+        const tblTxt = (g.tables || []).map((tb) => `${tb.title || ''} ${(tb.headers || []).join(' ')} ${(tb.rows || []).map((r) => r.join(' ')).join(' ')}`).join(' ');
+        const hay = `${g.title} ${g.formula} ${g.usage} ${(g.signals || []).join(' ')} ${g.toeicTip} ${tblTxt}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -2205,6 +2563,24 @@
         <div class="gram-mistake-box">
           <strong>⚠️ Lỗi sai hay gặp:</strong> ${esc(item.commonMistake)}
         </div>
+
+        ${(item.tables && item.tables.length) ? `
+          <div class="gram-tables-block">
+            ${item.tables.map((tb) => `
+              <div class="gram-table-card">
+                ${tb.title ? `<div class="gram-table-title">📋 ${esc(tb.title)}</div>` : ''}
+                <div class="gram-table-wrap">
+                  <table class="gram-table">
+                    ${tb.headers && tb.headers.length ? `<thead><tr>${tb.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}
+                    <tbody>
+                      ${(tb.rows || []).map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
 
         <div style="margin-top:14px;">
           <strong>Ví dụ chuẩn ngữ cảnh TOEIC:</strong>
@@ -6937,6 +7313,24 @@
     if (mergedGrammar.length > (cloudSt.grammarMastered || []).length) summary.localHadExtra = true;
     if (mergedGrammar.length > (localSt.grammarMastered || []).length) summary.cloudHadExtra = true;
 
+    // 4b. 300 Part 5 progress: per-question merge by latest updatedAt (tie-break by correct=true)
+    const lP5 = localSt.p5_300Progress || {};
+    const cP5 = cloudSt.p5_300Progress || {};
+    const mergedP5 = {};
+    for (const qid of new Set([...Object.keys(lP5), ...Object.keys(cP5)])) {
+      const lp = lP5[qid];
+      const cp = cP5[qid];
+      if (lp && !cp) { mergedP5[qid] = lp; summary.localHadExtra = true; }
+      else if (cp && !lp) { mergedP5[qid] = cp; summary.cloudHadExtra = true; }
+      else {
+        const lt = Number(lp.updatedAt) || 0;
+        const ct = Number(cp.updatedAt) || 0;
+        if (ct > lt) { mergedP5[qid] = cp; summary.cloudHadExtra = true; }
+        else if (lt > ct) { mergedP5[qid] = lp; summary.localHadExtra = true; }
+        else mergedP5[qid] = cp.correct && !lp.correct ? cp : lp;
+      }
+    }
+
     // 5. Booster stats: max counts & dictation union
     const lb = localSt.boosterStats || {};
     const cb = cloudSt.boosterStats || {};
@@ -7064,6 +7458,7 @@
       vocabProgress: mergedVP,
       customVocab: mergedCustomVocab,
       grammarMastered: mergedGrammar,
+      p5_300Progress: mergedP5,
       boosterStats: mergedBooster,
       dailyLog: mergedDaily,
       streak: mergedStreak,
