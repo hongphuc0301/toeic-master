@@ -1,5 +1,6 @@
 /* TOEIC Master — dashboard.js (extracted verbatim from app.js) */
 import { store } from './store.js';
+import { PART_INFO } from './config.js';
 import { $, esc, getTodayLog, getWordProg, statusBadgeHTML, updateStreakUI } from './utils.js';
 import { drawAllCharts } from './charts.js';
 import { isCloudApproved } from './cloud-ai.js';

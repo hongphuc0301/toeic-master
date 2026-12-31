@@ -5,7 +5,7 @@ import { renderDailyPlan } from './dashboard.js';
 import { etsPartOf, getEtsKeyData, getNextUnansweredEtsQuestion, getSessionQuestionNumbers, isTeacherOrAdmin } from './ets.js';
 import { rebuildFlashcardDeck } from './flashcards.js';
 import { renderAll } from './main.js';
-import { ETS_PART_RANGES, LETTERS, SUPABASE_KEY, SUPABASE_URL, getEtsPartStartPage } from './config.js';
+import { ETS_PART_RANGES, LETTERS, SUPABASE_KEY, SUPABASE_URL, defaultState, getEtsPartStartPage } from './config.js';
 
 // --- Supabase Cloud Sync (nihongo-hajime -> public.toeic_progress) ---
 export function isCloudApproved() {

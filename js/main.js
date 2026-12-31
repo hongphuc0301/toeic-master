@@ -1,6 +1,6 @@
 /* TOEIC Master — main.js (extracted verbatim from app.js) */
 import { store } from './store.js';
-import { $, $$, applyTheme, confirmDialog, getViewFromHash, indexQuestionBank, isFocusMode, loadNavSession, loadState, navigateTo, playAudio, populateTopicFilters, rateWord, resolveAccentCode, saveNavSession, saveState, setFocusMode, setSpeechAccent, showToast, speakText, stopAudio, switchView, syncAccentUI, syncVocabList, todayStr } from './utils.js';
+import { $, $$, applyTheme, confirmDialog, getViewFromHash, getWordProg, indexQuestionBank, isFocusMode, loadNavSession, loadState, navigateTo, playAudio, populateTopicFilters, rateWord, resolveAccentCode, saveNavSession, saveState, setFocusMode, setSpeechAccent, showToast, speakText, stopAudio, switchView, syncAccentUI, syncVocabList, todayStr } from './utils.js';
 import { rebuildFlashcardDeck, renderFlashcard, renderVocabTable, setFlashcardSubMode, startVocabQuiz, stopFlashcardAutoplay, toggleFlashcardAutoplay } from './flashcards.js';
 import { STORAGE_KEY, TOEIC_ACCENT_META, defaultState, getEtsPdfPath } from './config.js';
 import { renderDashboard, renderGoalTracker } from './dashboard.js';
