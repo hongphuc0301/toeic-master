@@ -434,6 +434,42 @@
     return meta;
   }
 
+  function findVietnameseVoice() {
+    if (!cachedVoices.length && 'speechSynthesis' in window) {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+    const viList = cachedVoices
+      .filter((v) => normLang(v.lang).startsWith('vi'))
+      .sort((a, b) => scoreVoiceQuality(b) - scoreVoiceQuality(a));
+    return viList[0] || null;
+  }
+
+  function speakVietnamese(text, opts = {}) {
+    if (!text || !('speechSynthesis' in window)) {
+      if (typeof opts.onEnd === 'function') opts.onEnd();
+      return;
+    }
+    const clean = String(text).replace(/\s*\/\s*/g, ', ').replace(/\n+/g, '. ').trim();
+    if (!clean) {
+      if (typeof opts.onEnd === 'function') opts.onEnd();
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'vi-VN';
+    const viVoice = findVietnameseVoice();
+    if (viVoice) utter.voice = viVoice;
+    utter.rate = Number(opts.rate || state.speechRate) || 1.0;
+    if (typeof opts.onEnd === 'function') {
+      let fired = false;
+      const done = () => { if (!fired) { fired = true; clearTimeout(fallback); opts.onEnd(); } };
+      const estMs = Math.max(2000, Math.min(15000, Math.round((clean.length * 95) / (utter.rate || 1)) + 1600));
+      const fallback = setTimeout(done, estMs);
+      utter.onend = done;
+      utter.onerror = done;
+    }
+    window.speechSynthesis.speak(utter);
+  }
+
   // --- Flashcards Hands-free Audio Loop (Autoplay) ---
   function stopFlashcardAutoplay(silent = false) {
     const wasRunning = fcAutoplayActive;
@@ -465,6 +501,7 @@
     renderFlashcard();
 
     const st = $('#fcAutoplayStatus');
+    const readMeaning = Boolean($('#chkFcAutoMeaning') ? $('#chkFcAutoMeaning').checked : true);
     const readExample = Boolean($('#chkFcAutoExample')?.checked);
     const autoFlip = Boolean($('#chkFcAutoFlip')?.checked);
     const gapMs = Number($('#selFcAutoGap')?.value) || 2500;
@@ -478,6 +515,22 @@
       }, gapMs);
     };
 
+    const speakExampleStep = (meta) => {
+      if (!fcAutoplayActive || runId !== fcAutoplayRunId) return;
+      if (readExample && w.example) {
+        if (st) {
+          st.textContent = `🔊 Ví dụ (${fcIndex + 1}/${fcFiltered.length}) ${meta ? '· ' + meta.flag + ' ' + meta.short : ''}`;
+          st.classList.remove('hidden');
+        }
+        speakText(w.example, {
+          accent: meta ? meta.code : undefined,
+          onEnd: () => scheduleNextCard()
+        });
+      } else {
+        scheduleNextCard();
+      }
+    };
+
     const afterWordSpoken = (meta) => {
       if (!fcAutoplayActive || runId !== fcAutoplayRunId) return;
       fcAutoplayTimer = setTimeout(() => {
@@ -486,20 +539,21 @@
           fcFlipped = true;
           renderFlashcard();
         }
-        if (readExample && w.example) {
+        if (readMeaning && w.meaning) {
           if (st) {
-            st.textContent = `🔊 Ví dụ (${fcIndex + 1}/${fcFiltered.length}) ${meta ? '· ' + meta.flag + ' ' + meta.short : ''}`;
+            st.textContent = `🇻🇳 Nghĩa (${fcIndex + 1}/${fcFiltered.length}): "${w.meaning}"`;
             st.classList.remove('hidden');
           }
-          stopAudio();
-          speakText(w.example, {
-            accent: meta ? meta.code : undefined,
-            onEnd: () => scheduleNextCard()
+          speakVietnamese(w.meaning, {
+            onEnd: () => {
+              if (!fcAutoplayActive || runId !== fcAutoplayRunId) return;
+              fcAutoplayTimer = setTimeout(() => speakExampleStep(meta), 650);
+            }
           });
         } else {
-          scheduleNextCard();
+          speakExampleStep(meta);
         }
-      }, 950);
+      }, 750);
     };
 
     stopAudio();
